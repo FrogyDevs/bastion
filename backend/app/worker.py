@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.logging import configure_logging
+from app.detect.engine import run_detection
 from app.ingest.normalize import normalize_pending
 from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
@@ -91,6 +92,23 @@ def apply_retention(factory: sessionmaker[Session], default_days: int) -> None:
     )
 
 
+def detect(factory: sessionmaker[Session]) -> None:
+    """One run of the detection engine (WP-09)."""
+    with factory() as session:
+        stats = run_detection(session, datetime.now(UTC))
+        session.commit()
+    if stats.created or stats.errors:
+        log.info(
+            "detection run",
+            extra={
+                "created": stats.created,
+                "updated": stats.updated,
+                "errors": stats.errors,
+                "failed_rules": dict(stats.failed_rules),
+            },
+        )
+
+
 @dataclass
 class Job:
     name: str
@@ -117,6 +135,12 @@ async def run(settings: Settings, stop: asyncio.Event) -> None:
             settings.worker_normalize_interval_s,
             lambda: normalize_events(factory, settings.worker_normalize_batch),
             start,
+        ),
+        Job(
+            "detect",
+            settings.worker_detect_interval_s,
+            lambda: detect(factory),
+            start + settings.worker_detect_interval_s,
         ),
         Job(
             "retention",

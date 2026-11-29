@@ -14,6 +14,7 @@ Every change is written to the audit log with actor `system:cli`.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import uuid
 from collections.abc import Sequence
@@ -26,6 +27,13 @@ from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.keys import get_secretbox
 from app.core.repositories import SettingRepository, TenantStore
+from app.detect.engine import (
+    RULES_SETTING,
+    load_rule_configs,
+    recent_alerts,
+    validate_override,
+)
+from app.detect.rules import ALL_RULES
 from app.ingest.enrollment import (
     ServerRepository,
     ServerStateError,
@@ -101,6 +109,19 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     iu = ing.add_parser("unknown", help="programs whose lines weren't parsed")
     iu.add_argument("--tenant", required=True)
     iu.add_argument("--hours", type=int, default=24)
+    rl = sub.add_parser("rules").add_subparsers(dest="cmd", required=True)
+    rll = rl.add_parser("list", help="rules with this tenant's effective config")
+    rll.add_argument("--tenant", required=True)
+    rls = rl.add_parser("set", help="override a rule, e.g. --config '{\"enabled\": false}'")
+    rls.add_argument("--tenant", required=True)
+    rls.add_argument("--rule", required=True)
+    rls.add_argument("--config", required=True, help="JSON object; replaces the override")
+
+    al = sub.add_parser("alerts").add_subparsers(dest="cmd", required=True)
+    all_ = al.add_parser("list", help="most recent alerts")
+    all_.add_argument("--tenant", required=True)
+    all_.add_argument("--limit", type=int, default=20)
+
     ie = ing.add_parser("events", help="most recent normalized events")
     ie.add_argument("--tenant", required=True)
     ie.add_argument("--limit", type=int, default=20)
@@ -144,7 +165,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
         )
         return f"{tenant.slug}: events are kept {args.days} days (was {current})"
 
-    if args.cmd == "add":
+    if args.area == "server" and args.cmd == "add":
         server = add_server(
             session,
             tenant.id,
@@ -154,7 +175,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
         )
         return f"added server {server.name} ({server.id}); next: server enroll"
 
-    if args.cmd == "enroll":
+    if args.area == "server" and args.cmd == "enroll":
         server_id = _server_id(session, tenant, args.name)
         offer = create_enrollment(
             session,
@@ -172,7 +193,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             "Add --with-auditd at the end for exec and file-change visibility."
         )
 
-    if args.cmd == "list":
+    if args.area == "server" and args.cmd == "list":
         from app.models import Server
 
         rows = []
@@ -181,7 +202,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             rows.append(f"{x.name}\t{x.status.value}\t{x.reported_hostname or '-'}\t{valid}")
         return "name\tstatus\thostname\tcert valid until\n" + "\n".join(rows)
 
-    if args.cmd == "health":
+    if args.area == "server" and args.cmd == "health":
         now = datetime.now(UTC)
         lines = ["name\tstatus\tlast seen (UTC)\tmsgs/min\tunparsed %"]
         for h in server_health(session, tenant.id, now, window_s=args.window):
@@ -197,6 +218,50 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
         unknown_rows = unknown_by_program(session, tenant.id, since)
         return "program\tstatus\tcount\n" + "\n".join(f"{p}\t{s}\t{n}" for p, s, n in unknown_rows)
 
+    if args.area == "rules" and args.cmd == "list":
+        configs = load_rule_configs(session, tenant.id)
+        lines = ["id\tname\tenabled\tseverity\tconfig"]
+        for rule in ALL_RULES:
+            cfg = configs[rule.id]
+            extra = cfg.model_dump(mode="json", exclude={"enabled", "severity"})
+            sev = (cfg.severity or rule.default_severity).value
+            lines.append(f"{rule.id}\t{rule.name}\t{cfg.enabled}\t{sev}\t{json.dumps(extra)}")
+        return "\n".join(lines)
+
+    if args.area == "rules" and args.cmd == "set":
+        chosen = next((r for r in ALL_RULES if r.id == args.rule), None)
+        if chosen is None:
+            raise CliError(f"no rule {args.rule!r}")
+        try:
+            override = json.loads(args.config)
+            validate_override(chosen, override)
+        except (ValueError, TypeError) as exc:  # ValidationError is a ValueError
+            raise CliError(f"invalid config for {chosen.id}: {exc}") from exc
+        repo = SettingRepository(session, tenant.id)
+        stored = repo.get_value(RULES_SETTING, {})
+        overrides = dict(stored) if isinstance(stored, dict) else {}
+        previous = overrides.get(chosen.id)
+        overrides[chosen.id] = override
+        repo.set_value(RULES_SETTING, overrides)
+        record(
+            session,
+            tenant.id,
+            actor=CLI_ACTOR,
+            event_type=EventType.SETTINGS_CHANGED,
+            target=f"tenant:{tenant.id}",
+            payload={"key": f"{RULES_SETTING}.{chosen.id}", "old": previous, "new": override},
+        )
+        return f"{tenant.slug}: {chosen.id} override set to {json.dumps(override)}"
+
+    if args.area == "alerts" and args.cmd == "list":
+        lines = ["created (UTC)\tid\trule\tseverity\tstatus\tevents\ttitle"]
+        for a in recent_alerts(session, tenant.id, limit=max(1, min(args.limit, 500))):
+            lines.append(
+                f"{a.created_at:%Y-%m-%d %H:%M:%S}\t{a.id}\t{a.rule_id}\t{a.severity.value}\t"
+                f"{a.status.value}\t{a.event_count}\t{_printable(a.title, 120)}"
+            )
+        return "\n".join(lines)
+
     if args.area == "ingest" and args.cmd == "events":
         lines = ["time (UTC)\tserver\ttype\toutcome\tactor\tsource ip\ttarget"]
         for e, name in recent_events(session, tenant.id, limit=max(1, min(args.limit, 500))):
@@ -207,7 +272,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             )
         return "\n".join(lines)
 
-    if args.cmd == "revoke":
+    if args.area == "server" and args.cmd == "revoke":
         server_id = _server_id(session, tenant, args.name)
         server = revoke_server(
             session,

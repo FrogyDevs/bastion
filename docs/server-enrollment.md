@@ -55,7 +55,7 @@ visible in the server's process list while the script runs.
 | `/etc/kmusoc/client.key` (0600, or 0640 group `syslog` on Ubuntu) | This server's private key | yes |
 | `/etc/kmusoc/client.pem`, `/etc/kmusoc/ca.pem` | Its certificate and the KMU-SOC CA | yes |
 | `/etc/kmusoc/enrollment.conf` | Server id and receiver address (for support) | yes |
-| `/etc/rsyslog.d/60-kmusoc.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `local6` (apt/dpkg history via imfile) and `user.notice` over TLS 1.2+ with mutual auth and a 1 GB disk queue | yes |
+| `/etc/rsyslog.d/60-kmusoc.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `syslog` (rsyslog start/stop, for detecting stopped logging), `local6` (apt/dpkg history via imfile) and `user.notice` over TLS 1.2+ with mutual auth and a 1 GB disk queue | yes |
 | `kmusoc-heartbeat.service` + `.timer` | `logger` line every 5 minutes, so KMU-SOC can tell a quiet server from a silenced one | yes |
 | with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-kmusoc.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users | rules yes, packages no |
 

@@ -64,6 +64,19 @@ for image in $IMAGES; do
     echo "FAIL: no normalized events for $name"; fail=1
   fi
 
+  # rsyslog's own "exiting on signal" line is emitted during shutdown and is not
+  # forwarded reliably (no systemd in these containers), so send the same text
+  # through the real forwarding path: event -> normalized -> R00 alert (WP-09).
+  $DOCKER exec "$cid" logger -p syslog.info -t rsyslogd '[origin software="rsyslogd"] exiting on signal 15.'
+  alerted=0
+  for _ in $(seq 1 60); do
+    if cli alerts list --tenant "$TENANT" --limit 50 | awk -F'\t' '$3=="R00"' | grep -q .; then
+      alerted=1; break
+    fi
+    sleep 1
+  done
+  if [ $alerted -eq 1 ]; then echo "detected: R00 alert for stopped rsyslog"; else echo "FAIL: no R00 alert"; fail=1; fi
+
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval
   $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke"

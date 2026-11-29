@@ -89,6 +89,7 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `server.revoked` | a server is revoked (reason) |
 | `server.silent` | an active server stopped sending past its threshold (WP-07) |
 | `server.resumed` | a silent server sent logs again (WP-07) |
+| `detection.alert_created` | a rule raised a new alert: rule id and version, severity, title, event count (WP-09) |
 
 Later work packages add their own types, using the `<area>.<action>` format:
 `server.*` (WP-05, WP-07), `ingest.*` (WP-06), `detection.*` (WP-09), `incident.*` (WP-13), `policy.*` (WP-18),

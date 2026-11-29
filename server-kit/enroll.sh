@@ -10,7 +10,7 @@
 #   3. Sends a certificate request with the token; receives this server's
 #      certificate, the KMU-SOC CA certificate and the receiver address.
 #   4. Checks the CA certificate against the fingerprint from the command.
-#   5. Writes /etc/rsyslog.d/60-kmusoc.conf (forward auth, cron, daemon, kern,
+#   5. Writes /etc/rsyslog.d/60-kmusoc.conf (forward auth, cron, daemon, kern, syslog,
 #      apt history over TLS) and a 5-minute heartbeat timer, then restarts rsyslog.
 # Optional: --with-auditd installs auditd with the KMU-SOC watch rules.
 # Undo:     sh enroll.sh --uninstall
@@ -157,7 +157,7 @@ $IMFILE_LOAD
 input(type="imfile" File="/var/log/apt/history.log" Tag="apt-history" Facility="local6" Severity="info")
 input(type="imfile" File="/var/log/dpkg.log" Tag="dpkg" Facility="local6" Severity="info")
 
-if prifilt("auth,authpriv.*;cron.*;daemon.*;kern.*;local6.*;user.notice") then {
+if prifilt("auth,authpriv.*;cron.*;daemon.*;kern.*;syslog.*;local6.*;user.notice") then {
   action(type="omfwd" target="$RECEIVER_HOST" port="$RECEIVER_PORT" protocol="tcp"
          StreamDriver="gtls" StreamDriverMode="1"
          StreamDriverAuthMode="x509/name" StreamDriverPermittedPeers="$RECEIVER_HOST"
