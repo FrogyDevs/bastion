@@ -44,6 +44,19 @@ uv run mypy                  # strict type check of app/
 uv run pytest                # tests
 ```
 
+Database tests need a PostgreSQL. Start a throwaway one and point the tests at it
+(tests that need it are skipped when `TEST_DATABASE_URL` is unset; CI sets
+`REQUIRE_DB_TESTS=1` so they can never be silently skipped there):
+
+```bash
+eval "$(scripts/test-db.sh up)"    # prefix with DOCKER="sudo docker" if needed
+cd backend && uv run pytest
+scripts/test-db.sh down
+```
+
+Migrations: `cd backend && DATABASE_URL=postgresql://... uv run alembic upgrade head`.
+Data model conventions: `docs/data-model.md`.
+
 ## Frontend
 
 ```bash
