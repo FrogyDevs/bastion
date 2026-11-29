@@ -1,0 +1,39 @@
+# Install once: uvx pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: bash -c 'cd backend && uv run ruff check .'
+        language: system
+        files: ^backend/
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format --check
+        entry: bash -c 'cd backend && uv run ruff format --check .'
+        language: system
+        files: ^backend/
+        pass_filenames: false
+      - id: mypy
+        name: mypy --strict
+        entry: bash -c 'cd backend && uv run mypy'
+        language: system
+        files: ^backend/
+        pass_filenames: false
+      - id: eslint
+        name: eslint
+        entry: bash -c 'cd frontend && npm run --silent lint'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: tsc
+        name: tsc
+        entry: bash -c 'cd frontend && npm run --silent typecheck'
+        language: system
+        files: ^frontend/
+        pass_filenames: false
+      - id: no-env-files
+        name: block .env files
+        entry: bash -c 'echo "Do not commit .env files" && exit 1'
+        language: system
+        files: (^|/)\.env$

@@ -16,7 +16,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 
 ## Index
 ### M0 Foundations
-- [ ] WP-01 Repo and tooling (S)
+- [x] WP-01 Repo and tooling (S)
 - [ ] WP-02 Docker Compose, config and logging (S)
 - [ ] WP-03 Database, tenancy and migrations (M)
 - [ ] WP-04 Append-only audit log (S)
