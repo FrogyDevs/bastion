@@ -16,6 +16,8 @@ import logging
 import signal
 import sys
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -24,6 +26,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.logging import configure_logging
+from app.ingest.normalize import normalize_pending
+from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
 
 log = logging.getLogger("app.worker")
@@ -54,24 +58,88 @@ def check_silent_servers(factory: sessionmaker[Session]) -> int:
     return len(flipped)
 
 
+MAX_NORMALIZE_ROUNDS = 20  # per tick, so one huge backlog can't starve the other jobs
+
+
+def normalize_events(factory: sessionmaker[Session], batch: int) -> int:
+    """One run of the normalization job (WP-08). Returns how many raw events it handled."""
+    handled = 0
+    for _ in range(MAX_NORMALIZE_ROUNDS):
+        with factory() as session:
+            stats = normalize_pending(session, datetime.now(UTC), limit=batch)
+            session.commit()
+        handled += stats.raw
+        if stats.errors:
+            log.warning("normalization errors", extra={"errors": stats.errors})
+        if stats.raw < batch:
+            break
+    return handled
+
+
+def apply_retention(factory: sessionmaker[Session], default_days: int) -> None:
+    """One run of the retention job (WP-08)."""
+    with factory() as session:
+        results = run_retention(session, datetime.now(UTC), default_days)
+        session.commit()
+    log.info(
+        "retention run",
+        extra={
+            "tenants": len(results),
+            "deleted_events": sum(r.events for r in results),
+            "deleted_raw_events": sum(r.raw_events for r in results),
+        },
+    )
+
+
+@dataclass
+class Job:
+    name: str
+    interval_s: float
+    fn: Callable[[], object]
+    next_run: float = 0.0
+
+
 async def run(settings: Settings, stop: asyncio.Event) -> None:
     path = Path(settings.worker_heartbeat_path)
     log.info("worker started", extra={"ai_enabled": settings.ai_enabled})
     engine = make_engine(settings.database_url.get_secret_value())
     factory = make_session_factory(engine)
-    next_silence_check = time.monotonic() + SILENCE_CHECK_INTERVAL_S
+    start = time.monotonic()
+    jobs = [
+        Job(
+            "silence check",
+            SILENCE_CHECK_INTERVAL_S,
+            lambda: check_silent_servers(factory),
+            start + SILENCE_CHECK_INTERVAL_S,
+        ),
+        Job(
+            "normalize",
+            settings.worker_normalize_interval_s,
+            lambda: normalize_events(factory, settings.worker_normalize_batch),
+            start,
+        ),
+        Job(
+            "retention",
+            settings.worker_retention_interval_s,
+            lambda: apply_retention(factory, settings.retention_days_default),
+            start + 300.0,
+        ),
+    ]
+    tick = min(settings.worker_heartbeat_interval_s, *(j.interval_s for j in jobs))
     try:
         while not stop.is_set():
             write_heartbeat(path)
-            if time.monotonic() >= next_silence_check:
+            for job in jobs:
+                if time.monotonic() < job.next_run:
+                    continue
                 try:
-                    await asyncio.to_thread(check_silent_servers, factory)
+                    await asyncio.to_thread(job.fn)
                 except Exception:
                     # A failing job must not stop the worker; it is retried next interval.
-                    log.exception("silence check failed")
-                next_silence_check = time.monotonic() + SILENCE_CHECK_INTERVAL_S
+                    log.exception("job failed", extra={"job": job.name})
+                job.next_run = time.monotonic() + job.interval_s
             with contextlib.suppress(TimeoutError):
-                await asyncio.wait_for(stop.wait(), timeout=settings.worker_heartbeat_interval_s)
+                await asyncio.wait_for(stop.wait(), timeout=tick)
     finally:
         engine.dispose()
     log.info("worker stopped")

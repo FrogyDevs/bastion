@@ -79,9 +79,9 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 |---|---|
 | `tenant.created` | a tenant is created |
 | `tenant.updated` | tenant name/status changes |
-| `settings.changed` | a tenant setting changes |
+| `settings.changed` | a tenant setting changes (key, old, new), e.g. `retention_days` |
 | `user.created` / `user.updated` / `user.deleted` | admin account changes |
-| `retention.run` | the retention job deletes expired data (WP-08) |
+| `retention.run` | a retention run for the tenant: days, cutoff, deleted event and raw event counts (WP-08) |
 | `audit.chain_verified` | a chain verification was run (WP-23) |
 | `server.created` | a server is added to a tenant (WP-05) |
 | `server.enrollment_issued` | a one-time enrollment token is created (only its expiry is logged) |
