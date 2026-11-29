@@ -34,7 +34,7 @@ from app.core.redaction import redact, redact_string
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION
 from app.ingest.parsers import parse_event
 from app.ingest.sink import ReceivedMessage
-from app.models import ParseStatus, RawEvent, Server, ServerStatus
+from app.models import Event, ParseStatus, RawEvent, Server, ServerStatus
 
 SYSTEM_ACTOR = Actor.system("ingest")
 MAX_FIELDS_JSON = 16 * 1024
@@ -132,6 +132,10 @@ def store_batch(session: Session, batch: Sequence[ReceivedMessage]) -> SinkStats
                 target=f"server:{server_id}",
                 payload={"last_seen_at": seen.isoformat()},
             )
+            health_event(
+                session, server_id, tenant_id, "server_resumed", seen,
+                {"last_seen_at": seen.isoformat()},
+            )  # fmt: skip
     return stats
 
 
@@ -179,18 +183,20 @@ def mark_silent_servers(session: Session, now: datetime) -> list[uuid.UUID]:
         if quiet <= timedelta(seconds=server.silence_threshold_s):
             continue
         server.status = ServerStatus.SILENT
+        payload = {
+            "last_seen_at": server.last_seen_at.isoformat() if server.last_seen_at else None,
+            "quiet_s": int(quiet.total_seconds()),
+            "threshold_s": server.silence_threshold_s,
+        }
         record(
             session,
             server.tenant_id,
             actor=SYSTEM_ACTOR,
             event_type=EventType.SERVER_SILENT,
             target=f"server:{server.id}",
-            payload={
-                "last_seen_at": server.last_seen_at.isoformat() if server.last_seen_at else None,
-                "quiet_s": int(quiet.total_seconds()),
-                "threshold_s": server.silence_threshold_s,
-            },
+            payload=payload,
         )
+        health_event(session, server.id, server.tenant_id, "server_silent", now, payload)
         flipped.append(server.id)
     session.flush()
     return flipped
@@ -264,3 +270,37 @@ def unknown_by_program(
         execution_options={TENANT_OPTION: tenant_id},
     )
     return [(r.program or "-", r.parse_status.value, r.n) for r in rows]
+
+
+def health_event(
+    session: Session,
+    server_id: uuid.UUID,
+    tenant_id: uuid.UUID,
+    kind: str,
+    at: datetime,
+    details: dict[str, Any],
+) -> None:
+    """A KMU-SOC-generated event (`server_silent`, `server_resumed`) that rules can read.
+
+    Source `kmusoc`: these come from our own clock and state, not from log content.
+    """
+    key = hashlib.sha256(f"{server_id}|kmusoc|{kind}|{at.isoformat()}".encode()).hexdigest()
+    session.execute(
+        insert(Event)
+        .values(
+            tenant_id=tenant_id,
+            server_id=server_id,
+            event_key=key,
+            schema_version=1,
+            time=at,
+            received_at=at,
+            source="kmusoc",
+            category="logging",
+            type=kind,
+            outcome="unknown",
+            details=details,
+            raw_refs=[],
+        )
+        .on_conflict_do_nothing(constraint="uq_events_tenant_id_event_key"),
+        execution_options={TENANT_OPTION: tenant_id},
+    )

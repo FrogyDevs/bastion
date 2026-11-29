@@ -66,14 +66,14 @@ class MyRule(Rule):
 ## Per-tenant configuration
 
 The tenant setting `rules` holds overrides per rule id:
-`{"R01": {"threshold": 20}, "R00": {"enabled": false, "severity": "high"}}`.
+`{"R01": {"threshold": 20}, "R10": {"enabled": false, "severity": "high"}}`.
 Every rule accepts `enabled` and `severity`, plus its own fields. Overrides are
 validated against the rule's config model (unknown keys rejected). An invalid
 stored override is logged and the rule runs with its defaults.
 
 ```
 python -m app.cli rules list --tenant <slug>
-python -m app.cli rules set --tenant <slug> --rule R00 --config '{"enabled": false}'
+python -m app.cli rules set --tenant <slug> --rule R10 --config '{"enabled": false}'
 python -m app.cli alerts list --tenant <slug>
 ```
 
@@ -97,7 +97,7 @@ python -m app.cli alerts list --tenant <slug>
 
 | Id | Name | Doc |
 |---|---|---|
-| R00 | Logging stopped (demo, folded into rule 10 in WP-12) | [rules/R00-logging-stopped.md](rules/R00-logging-stopped.md) |
+| R00 | Logging stopped (retired in WP-12, see R10) | [rules/R00-logging-stopped.md](rules/R00-logging-stopped.md) |
 | R01 | SSH brute force / password spray | [rules/R01-ssh-brute-force.md](rules/R01-ssh-brute-force.md) |
 | R02 | SSH login after repeated failures | [rules/R02-success-after-failures.md](rules/R02-success-after-failures.md) |
 | R03 | Root, service or disabled account login | [rules/R03-privileged-login.md](rules/R03-privileged-login.md) |
@@ -106,3 +106,7 @@ python -m app.cli alerts list --tenant <slug>
 | R06 | Admin group membership or sudoers change | [rules/R06-admin-rights.md](rules/R06-admin-rights.md) |
 | R07 | SSH authorized key changed or unknown key used | [rules/R07-ssh-keys.md](rules/R07-ssh-keys.md) |
 | R08 | Suspicious privilege use | [rules/R08-privilege-misuse.md](rules/R08-privilege-misuse.md) |
+| R09 | New or changed systemd unit or cron job | [rules/R09-persistence.md](rules/R09-persistence.md) |
+| R10 | Logging stopped, logs tampered with, or server silent | [rules/R10-defense-evasion.md](rules/R10-defense-evasion.md) |
+| R11 | Unusual package change or offensive tooling | [rules/R11-packages.md](rules/R11-packages.md) |
+| R12 | Suspicious command execution | [rules/R12-suspicious-exec.md](rules/R12-suspicious-exec.md) |

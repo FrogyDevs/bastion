@@ -166,10 +166,10 @@ def test_end_to_end_and_idempotent(db_session: Session, tenants: TwoTenants) -> 
     assert (first.created, again.created, again.updated) == (1, 0, 0)
 
     [alert] = _alerts(db_session, tenants.a.id)
-    assert (alert.rule_id, alert.severity, alert.server_id) == ("R00", Severity.MEDIUM, server.id)
+    assert (alert.rule_id, alert.severity, alert.server_id) == ("R10", Severity.MEDIUM, server.id)
     assert alert.event_count == 1 and len(alert.evidence_event_ids) == 1
     [audit] = _alert_audits(db_session, tenants.a.id)
-    assert audit.target == f"alert:{alert.id}" and audit.payload["rule_id"] == "R00"
+    assert audit.target == f"alert:{alert.id}" and audit.payload["rule_id"] == "R10"
 
 
 def test_windowed_alert_grows_instead_of_duplicating(
@@ -234,19 +234,19 @@ def test_alerts_are_tenant_isolated(db_session: Session, tenants: TwoTenants) ->
 def test_cli_rules_and_alerts(db_session: Session, tenants: TwoTenants, settings: Settings) -> None:
     slug = tenants.a.slug
     out = cli.run(["rules", "list", "--tenant", slug], settings, db_session)
-    assert "R00\tLogging stopped\tTrue\tmedium" in out
+    assert "R10\tLogging stopped, logs tampered with, or server silent\tTrue\tmedium" in out
     cli.run(
-        ["rules", "set", "--tenant", slug, "--rule", "R00", "--config", '{"severity": "high"}'],
+        ["rules", "set", "--tenant", slug, "--rule", "R10", "--config", '{"severity": "high"}'],
         settings,
         db_session,
     )
-    assert "R00\tLogging stopped\tTrue\thigh" in cli.run(
+    assert "R10\tLogging stopped, logs tampered with, or server silent\tTrue\thigh" in cli.run(
         ["rules", "list", "--tenant", slug], settings, db_session
     )
     for bad in ('{"severity": "extreme"}', '{"nope": 1}', "[1]", "not json"):
         with pytest.raises(cli.CliError):
             cli.run(
-                ["rules", "set", "--tenant", slug, "--rule", "R00", "--config", bad],
+                ["rules", "set", "--tenant", slug, "--rule", "R10", "--config", bad],
                 settings,
                 db_session,
             )
@@ -261,7 +261,7 @@ def test_cli_rules_and_alerts(db_session: Session, tenants: TwoTenants, settings
     _stop_logging(db_session, server)
     run_detection(db_session, RUN_AT)
     listing = cli.run(["alerts", "list", "--tenant", slug], settings, db_session)
-    assert "R00\thigh\topen\t1\trsyslog stopped" in listing
+    assert "R10\thigh\topen\t1\trsyslog stopped" in listing
 
 
 def test_engine_outcome_filter_and_newest_events_over_the_limit(
@@ -313,7 +313,9 @@ def test_all_rules_on_recorded_fixtures(db_session: Session, tenants: TwoTenants
     assert ("R05", "New local user mallory (uid 1003)") in titles
     assert ("R06", "alice added to admin group sudo") in titles
     assert ("R07", "SSH authorized_keys changed: /root/.ssh/authorized_keys") in titles
-    assert {r for r, _ in titles} >= {"R01", "R02", "R05", "R06", "R07", "R08"}
+    assert ("R09", "crontab of alice changed") in titles
+    assert any(r == "R12" and t.startswith("Reverse shell: bash -c bash -i") for r, t in titles)
+    assert {r for r, _ in titles} >= {"R01", "R02", "R05", "R06", "R07", "R08", "R09", "R12"}
     assert "R03" not in fired and "R04" not in fired  # no root login; no login history
     again = run_detection(db_session, received + timedelta(minutes=3))
     assert again.created == 0  # idempotent on real data

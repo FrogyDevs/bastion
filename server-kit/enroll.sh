@@ -209,6 +209,7 @@ if [ "$WITH_AUDITD" -eq 1 ]; then
 -w /var/spool/cron/ -p wa -k kmusoc_persistence
 -a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k kmusoc_exec
 -a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k kmusoc_exec_root
+-a always,exit -F arch=b64 -S truncate,ftruncate,unlink,unlinkat,rename,renameat -F dir=/var/log -F auid>=1000 -F auid!=unset -k kmusoc_log_tamper
 EOF
   for f in /etc/audit/plugins.d/syslog.conf /etc/audisp/plugins.d/syslog.conf; do
     [ -f "$f" ] && sed -i 's/^active *=.*/active = yes/' "$f"

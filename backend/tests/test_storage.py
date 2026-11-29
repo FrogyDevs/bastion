@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.audit import Actor, verify_chain
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION, UnscopedQueryError
+from app.detect.engine import run_detection
+from app.detect.rules.r10_defense_evasion import DefenseEvasion
 from app.ingest.enrollment import add_server
 from app.ingest.replay import fixture_lines
 from app.ingest.sink import ReceivedMessage
@@ -20,7 +22,7 @@ from app.ingest.storage import (
     unknown_by_program,
 )
 from app.ingest.syslog import parse_syslog
-from app.models import AuditEntry, ParseStatus, RawEvent, Server, ServerStatus
+from app.models import Alert, AuditEntry, Event, ParseStatus, RawEvent, Server, ServerStatus
 from tests.conftest import TwoTenants
 from tests.pki import REPO_ROOT
 
@@ -181,6 +183,20 @@ def test_silence_check_with_fake_clock(db_session: Session, tenants: TwoTenants)
     ).all()
     assert events[-2:] == ["server.silent", "server.resumed"]
     assert verify_chain(db_session, tenants.a.id).ok
+
+    # Both are also events (source kmusoc) that rules read; R10 alerts on the silence.
+    health = db_session.scalars(
+        select(Event).where(Event.source == "kmusoc").order_by(Event.time),
+        execution_options={TENANT_OPTION: tenants.a.id},
+    ).all()
+    assert [(e.type, e.server_id) for e in health] == [
+        ("server_silent", server.id),
+        ("server_resumed", server.id),
+    ]
+    assert health[0].details["quiet_s"] == 901
+    run_detection(db_session, NOW + timedelta(hours=1), rules=(DefenseEvasion(),))
+    alert = db_session.scalars(select(Alert), execution_options={TENANT_OPTION: tenants.a.id}).one()
+    assert (alert.rule_id, alert.title) == ("R10", "Server silent for 15 min")
 
 
 def test_silence_check_ignores_pending_and_revoked(
