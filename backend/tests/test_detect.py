@@ -32,7 +32,7 @@ from app.ingest.normalize import normalize_pending
 from app.models import Alert, AuditEntry, Server
 from tests.conftest import TwoTenants
 from tests.test_normalize import LATER, _ingest, _line
-from tests.test_storage import _active_server
+from tests.test_storage import NOW, _active_server
 
 RUN_AT = LATER + timedelta(seconds=10)
 STOP = "exiting on signal 15."
@@ -261,3 +261,28 @@ def test_cli_rules_and_alerts(db_session: Session, tenants: TwoTenants, settings
     run_detection(db_session, RUN_AT)
     listing = cli.run(["alerts", "list", "--tenant", slug], settings, db_session)
     assert "R00\thigh\topen\t1\trsyslog stopped" in listing
+
+
+def test_engine_outcome_filter_and_newest_events_over_the_limit(
+    db_session: Session, tenants: TwoTenants
+) -> None:
+    from app.detect.engine import load_events
+
+    class SuccessOnly(FailedLoginBurst):
+        id = "T04"
+        outcomes = frozenset({"success"})
+
+    server = _active_server(db_session, tenants.a.id)
+    _failures(db_session, server, range(1, 6))  # received at NOW, times 11:59:01..05
+    ok = _line(
+        "sshd", "Accepted publickey for alice from 203.0.113.5 port 9 ssh2: ED25519 SHA256:x"
+    )
+    _ingest(db_session, server, [ok], at=NOW + timedelta(seconds=5))
+    normalize_pending(db_session, LATER)
+
+    only_ok = load_events(db_session, tenants.a.id, SuccessOnly(), RUN_AT)
+    assert [e.outcome for e in only_ok] == ["success"]
+    newest = load_events(db_session, tenants.a.id, FailedLoginBurst(), RUN_AT, limit=3)
+    # The newest *received* rows are kept (the success arrived last), then sorted by event time.
+    assert len(newest) == 3 and "success" in [e.outcome for e in newest]
+    assert [e.time for e in newest] == sorted(e.time for e in newest)
