@@ -8,7 +8,7 @@ from app.core.db import make_engine
 from app.models import Base
 from tests.db import alembic, temporary_database
 
-CORE_TABLES = {"tenants", "users", "settings"}
+CORE_TABLES = {"tenants", "users", "settings", "audit_log"}
 
 
 def _tables(url: str) -> set[str]:

@@ -38,6 +38,25 @@ def test_secret_keys_redacted_recursively() -> None:
     assert data["client_secret"] == "abc"
 
 
+@pytest.mark.parametrize(
+    "payload",
+    [
+        "x" * 200_000,
+        "a" * 200_000 + "://",
+        "password" * 25_000,
+        "secret_" * 30_000 + "=",
+        "http://" + "u" * 200_000,
+    ],
+)
+def test_redaction_is_linear_on_adversarial_input(payload: str) -> None:
+    # Log content is attacker-controlled; catastrophic backtracking would be a DoS.
+    import time
+
+    start = time.perf_counter()
+    redact(payload)
+    assert time.perf_counter() - start < 1.0
+
+
 def test_harmless_text_unchanged() -> None:
     text = "User alice signed in from 203.0.113.7 using Outlook"
     assert redact(text) == text
