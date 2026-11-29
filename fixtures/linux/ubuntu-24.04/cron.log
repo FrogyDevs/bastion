@@ -1,0 +1,7 @@
+<78>1 2026-11-29T15:11:33.501195+00:00 srv-ubuntu-24 cron 3289 - -  (CRON) INFO (pidfile fd = 3)
+<78>1 2026-11-29T15:11:33.501550+00:00 srv-ubuntu-24 cron 3290 - -  (CRON) STARTUP (fork ok)
+<78>1 2026-11-29T15:11:33.505407+00:00 srv-ubuntu-24 cron 3290 - -  (CRON) INFO (Running @reboot jobs)
+<78>1 2026-11-29T15:11:40.208098+00:00 srv-ubuntu-24 crontab 3393 - -  (root) REPLACE (alice)
+<86>1 2026-11-29T15:12:01.507979+00:00 srv-ubuntu-24 CRON 3490 - -  pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+<78>1 2026-11-29T15:12:01.508461+00:00 srv-ubuntu-24 CRON 3491 - -  (root) CMD (/bin/true)
+<86>1 2026-11-29T15:12:01.510740+00:00 srv-ubuntu-24 CRON 3490 - -  pam_unix(cron:session): session closed for user root

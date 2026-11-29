@@ -1,0 +1,4 @@
+<46>1 2026-11-29T15:09:29.478098+00:00 srv-debian-13 rsyslogd - - -  [origin software="rsyslogd" swVersion="8.2504.0" x-pid="4431" x-info="https://www.rsyslog.com"] start
+<85>1 2026-11-29T15:09:30.109699+00:00 srv-debian-13 unix_chkpwd 4508 - -  password check failed for user (alice)
+<85>1 2026-11-29T15:09:39.611757+00:00 srv-debian-13 unix_chkpwd 4616 - -  password check failed for user (root)
+<85>1 2026-11-29T15:09:49.579029+00:00 srv-debian-13 unix_chkpwd 4625 - -  password check failed for user (alice)

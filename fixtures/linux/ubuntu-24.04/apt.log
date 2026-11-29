@@ -1,0 +1,24 @@
+<182>1 2026-11-29T15:11:42.631561+00:00 srv-ubuntu-24 apt-history - - - Start-Date: 2026-11-29  15:11:42
+<182>1 2026-11-29T15:11:42.631582+00:00 srv-ubuntu-24 apt-history - - - Commandline: apt-get install -y -qq nano
+<182>1 2026-11-29T15:11:42.631584+00:00 srv-ubuntu-24 apt-history - - - Install: nano:arm64 (7.2-2ubuntu0.2)
+<182>1 2026-11-29T15:11:42.651069+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 startup archives unpack
+<182>1 2026-11-29T15:11:42.678845+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 install nano:arm64 <none> 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.679045+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 status half-installed nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.705808+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 status unpacked nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.737442+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 startup packages configure
+<182>1 2026-11-29T15:11:42.737910+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 configure nano:arm64 7.2-2ubuntu0.2 <none>
+<182>1 2026-11-29T15:11:42.737994+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 status unpacked nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.747019+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 status half-configured nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.767352+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:42 status installed nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:42.786344+00:00 srv-ubuntu-24 apt-history - - - End-Date: 2026-11-29  15:11:42
+<182>1 2026-11-29T15:11:45.348186+00:00 srv-ubuntu-24 apt-history - - - Start-Date: 2026-11-29  15:11:45
+<182>1 2026-11-29T15:11:45.348204+00:00 srv-ubuntu-24 apt-history - - - Commandline: apt-get remove -y -qq nano
+<182>1 2026-11-29T15:11:45.348207+00:00 srv-ubuntu-24 apt-history - - - Remove: nano:arm64 (7.2-2ubuntu0.2)
+<182>1 2026-11-29T15:11:45.382074+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 startup packages remove
+<182>1 2026-11-29T15:11:45.382090+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 status installed nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:45.398616+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 remove nano:arm64 7.2-2ubuntu0.2 <none>
+<182>1 2026-11-29T15:11:45.398711+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 status half-configured nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:45.407398+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 status half-installed nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:45.431928+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 status config-files nano:arm64 7.2-2ubuntu0.2
+<182>1 2026-11-29T15:11:45.490169+00:00 srv-ubuntu-24 dpkg - - - 2026-11-29 15:11:45 startup packages configure
+<182>1 2026-11-29T15:11:45.537152+00:00 srv-ubuntu-24 apt-history - - - End-Date: 2026-11-29  15:11:45

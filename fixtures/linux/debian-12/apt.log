@@ -1,0 +1,24 @@
+<182>1 2026-11-29T15:08:17.925983+00:00 srv-debian-12 apt-history - - - Start-Date: 2026-11-29  15:08:17
+<182>1 2026-11-29T15:08:17.926005+00:00 srv-debian-12 apt-history - - - Commandline: apt-get install -y -qq nano
+<182>1 2026-11-29T15:08:17.926007+00:00 srv-debian-12 apt-history - - - Install: nano:arm64 (7.2-1+deb12u1)
+<182>1 2026-11-29T15:08:17.941382+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:17 startup archives unpack
+<182>1 2026-11-29T15:08:17.969829+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:17 install nano:arm64 <none> 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:17.970017+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:17 status half-installed nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:18.038562+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 status unpacked nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:18.073533+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 startup packages configure
+<182>1 2026-11-29T15:08:18.073785+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 configure nano:arm64 7.2-1+deb12u1 <none>
+<182>1 2026-11-29T15:08:18.073789+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 status unpacked nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:18.081454+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 status half-configured nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:18.095803+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:18 status installed nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:18.112174+00:00 srv-debian-12 apt-history - - - End-Date: 2026-11-29  15:08:18
+<182>1 2026-11-29T15:08:19.313392+00:00 srv-debian-12 apt-history - - - Start-Date: 2026-11-29  15:08:19
+<182>1 2026-11-29T15:08:19.313406+00:00 srv-debian-12 apt-history - - - Commandline: apt-get remove -y -qq nano
+<182>1 2026-11-29T15:08:19.313408+00:00 srv-debian-12 apt-history - - - Remove: nano:arm64 (7.2-1+deb12u1)
+<182>1 2026-11-29T15:08:19.329773+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 startup packages remove
+<182>1 2026-11-29T15:08:19.329982+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 status installed nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:19.344195+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 remove nano:arm64 7.2-1+deb12u1 <none>
+<182>1 2026-11-29T15:08:19.344208+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 status half-configured nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:19.352045+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 status half-installed nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:19.370924+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 status config-files nano:arm64 7.2-1+deb12u1
+<182>1 2026-11-29T15:08:19.395034+00:00 srv-debian-12 dpkg - - - 2026-11-29 15:08:19 startup packages configure
+<182>1 2026-11-29T15:08:19.402048+00:00 srv-debian-12 apt-history - - - End-Date: 2026-11-29  15:08:19

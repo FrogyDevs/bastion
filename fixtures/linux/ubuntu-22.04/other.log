@@ -1,0 +1,3 @@
+<46>1 2026-11-29T15:10:30.492462+00:00 srv-ubuntu-22 rsyslogd - - -  rsyslogd's groupid changed to 107
+<46>1 2026-11-29T15:10:30.492474+00:00 srv-ubuntu-22 rsyslogd - - -  rsyslogd's userid changed to 105
+<46>1 2026-11-29T15:10:30.492479+00:00 srv-ubuntu-22 rsyslogd - - -  [origin software="rsyslogd" swVersion="8.2112.0" x-pid="3738" x-info="https://www.rsyslog.com"] start

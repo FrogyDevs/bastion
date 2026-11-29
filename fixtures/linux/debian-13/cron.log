@@ -1,0 +1,12 @@
+<78>1 2026-11-29T15:09:28.491189+00:00 srv-debian-13 cron 4437 - -  (CRON) INFO (pidfile fd = 3)
+<78>1 2026-11-29T15:09:28.491606+00:00 srv-debian-13 cron 4439 - -  (CRON) STARTUP (fork ok)
+<78>1 2026-11-29T15:09:28.492439+00:00 srv-debian-13 cron 4439 - -  (CRON) INFO (Running @reboot jobs)
+<78>1 2026-11-29T15:09:35.412974+00:00 srv-debian-13 crontab 4559 - -  (root) REPLACE (alice)
+<83>1 2026-11-29T15:10:01.499153+00:00 srv-debian-13 CRON 4670 - -  pam_env(cron:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:10:01.499247+00:00 srv-debian-13 CRON 4670 - -  pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+<78>1 2026-11-29T15:10:01.499673+00:00 srv-debian-13 CRON 4674 - -  (root) CMD (/bin/true)
+<86>1 2026-11-29T15:10:01.502013+00:00 srv-debian-13 CRON 4670 - -  pam_unix(cron:session): session closed for user root
+<83>1 2026-11-29T15:10:01.502189+00:00 srv-debian-13 CRON 4671 - -  pam_env(cron:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:10:01.502471+00:00 srv-debian-13 CRON 4671 - -  pam_unix(cron:session): session opened for user alice(uid=1000) by alice(uid=0)
+<78>1 2026-11-29T15:10:01.503635+00:00 srv-debian-13 CRON 4676 - -  (alice) CMD (/bin/date)
+<86>1 2026-11-29T15:10:01.531447+00:00 srv-debian-13 CRON 4671 - -  pam_unix(cron:session): session closed for user alice

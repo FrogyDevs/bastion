@@ -13,6 +13,13 @@ One hardened receiver that accepts logs only from enrolled servers, plus recorde
 - `replay` tool that sends a fixture file to the receiver over TLS (for tests and demos)
 - Error taxonomy: TLS/auth failure, revoked, malformed frame, oversize, rate-limited
 
+## Decisions (2026-11-29)
+- asyncio receiver, TLS handshake done by our own code so every failure is classified.
+- Revocation = deny by default: only the current serial of an active server is accepted (cached 30 s, re-checked on open connections). No CRL file needed.
+- The receiver issues its own server certificate from the CA at start-up; the key stays in memory.
+- Accepted messages go to a pluggable sink; WP-06 ships a counting sink, WP-07 the `raw_events` sink.
+- systemd, kernel/ufw and auditd fixtures are hand-written (`synthetic`): they can't run in unprivileged containers.
+
 ## Acceptance criteria
 - Tests: valid client accepted; no cert, foreign-CA cert and revoked cert rejected; oversize and malformed frames handled without crashing
 - A flood from one server can't starve others (tested)

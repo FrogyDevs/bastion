@@ -1,0 +1,35 @@
+<38>1 2026-11-29T15:11:33.498465+00:00 srv-ubuntu-24 sshd 3287 - -  Server listening on 0.0.0.0 port 22.
+<38>1 2026-11-29T15:11:33.498506+00:00 srv-ubuntu-24 sshd 3287 - -  Server listening on :: port 22.
+<85>1 2026-11-29T15:11:45.833957+00:00 srv-ubuntu-24 sshd 3441 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=root
+<38>1 2026-11-29T15:11:47.349228+00:00 srv-ubuntu-24 sshd 3441 - -  Failed password for root from 203.0.113.11 port 58082 ssh2
+<38>1 2026-11-29T15:11:47.704210+00:00 srv-ubuntu-24 sshd 3441 - -  Connection closed by authenticating user root 203.0.113.11 port 58082 [preauth]
+<38>1 2026-11-29T15:11:47.850728+00:00 srv-ubuntu-24 sshd 3443 - -  Invalid user admin from 203.0.113.11 port 52926
+<85>1 2026-11-29T15:11:47.853005+00:00 srv-ubuntu-24 sshd 3443 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:11:47.853035+00:00 srv-ubuntu-24 sshd 3443 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:11:49.974592+00:00 srv-ubuntu-24 sshd 3443 - -  Failed password for invalid user admin from 203.0.113.11 port 52926 ssh2
+<38>1 2026-11-29T15:11:50.227594+00:00 srv-ubuntu-24 sshd 3443 - -  Connection closed by invalid user admin 203.0.113.11 port 52926 [preauth]
+<38>1 2026-11-29T15:11:50.365527+00:00 srv-ubuntu-24 sshd 3445 - -  Invalid user oracle from 203.0.113.11 port 52930
+<85>1 2026-11-29T15:11:50.368148+00:00 srv-ubuntu-24 sshd 3445 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:11:50.368260+00:00 srv-ubuntu-24 sshd 3445 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:11:52.233742+00:00 srv-ubuntu-24 sshd 3445 - -  Failed password for invalid user oracle from 203.0.113.11 port 52930 ssh2
+<38>1 2026-11-29T15:11:52.537397+00:00 srv-ubuntu-24 sshd 3445 - -  Connection closed by invalid user oracle 203.0.113.11 port 52930 [preauth]
+<38>1 2026-11-29T15:11:52.675596+00:00 srv-ubuntu-24 sshd 3447 - -  Invalid user test from 203.0.113.11 port 52932
+<85>1 2026-11-29T15:11:52.677916+00:00 srv-ubuntu-24 sshd 3447 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:11:52.677948+00:00 srv-ubuntu-24 sshd 3447 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:11:54.820031+00:00 srv-ubuntu-24 sshd 3447 - -  Failed password for invalid user test from 203.0.113.11 port 52932 ssh2
+<38>1 2026-11-29T15:11:55.021903+00:00 srv-ubuntu-24 sshd 3447 - -  Connection closed by invalid user test 203.0.113.11 port 52932 [preauth]
+<85>1 2026-11-29T15:11:55.215321+00:00 srv-ubuntu-24 sshd 3449 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=alice
+<38>1 2026-11-29T15:11:57.769015+00:00 srv-ubuntu-24 sshd 3449 - -  Failed password for alice from 203.0.113.11 port 52938 ssh2
+<38>1 2026-11-29T15:11:58.786381+00:00 srv-ubuntu-24 sshd 3449 - -  Connection closed by authenticating user alice 203.0.113.11 port 52938 [preauth]
+<38>1 2026-11-29T15:11:58.982356+00:00 srv-ubuntu-24 sshd 3451 - -  Accepted password for alice from 203.0.113.11 port 55282 ssh2
+<86>1 2026-11-29T15:11:58.984181+00:00 srv-ubuntu-24 sshd 3451 - -  pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+<83>1 2026-11-29T15:11:58.984647+00:00 srv-ubuntu-24 sshd 3451 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<38>1 2026-11-29T15:11:59.039926+00:00 srv-ubuntu-24 sshd 3462 - -  Received disconnect from 203.0.113.11 port 55282:11: disconnected by user
+<38>1 2026-11-29T15:11:59.040205+00:00 srv-ubuntu-24 sshd 3462 - -  Disconnected from user alice 203.0.113.11 port 55282
+<86>1 2026-11-29T15:11:59.040822+00:00 srv-ubuntu-24 sshd 3451 - -  pam_unix(sshd:session): session closed for user alice
+<38>1 2026-11-29T15:11:59.193308+00:00 srv-ubuntu-24 sshd 3464 - -  Accepted publickey for alice from 203.0.113.11 port 55298 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w
+<86>1 2026-11-29T15:11:59.194703+00:00 srv-ubuntu-24 sshd 3464 - -  pam_unix(sshd:session): session opened for user alice(uid=1001) by alice(uid=0)
+<83>1 2026-11-29T15:11:59.194963+00:00 srv-ubuntu-24 sshd 3464 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<38>1 2026-11-29T15:11:59.249758+00:00 srv-ubuntu-24 sshd 3475 - -  Received disconnect from 203.0.113.11 port 55298:11: disconnected by user
+<38>1 2026-11-29T15:11:59.250017+00:00 srv-ubuntu-24 sshd 3475 - -  Disconnected from user alice 203.0.113.11 port 55298
+<86>1 2026-11-29T15:11:59.250593+00:00 srv-ubuntu-24 sshd 3464 - -  pam_unix(sshd:session): session closed for user alice

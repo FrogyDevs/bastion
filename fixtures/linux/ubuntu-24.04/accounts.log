@@ -1,0 +1,17 @@
+<86>1 2026-11-29T15:11:34.541505+00:00 srv-ubuntu-24 useradd 3292 - -  new group: name=alice, GID=1001
+<86>1 2026-11-29T15:11:34.541588+00:00 srv-ubuntu-24 useradd 3292 - -  new user: name=alice, UID=1001, GID=1001, home=/home/alice, shell=/bin/bash, from=none
+<85>1 2026-11-29T15:11:34.683428+00:00 srv-ubuntu-24 chpasswd 3301 - -  pam_unix(chpasswd:chauthtok): password changed for alice
+<86>1 2026-11-29T15:11:34.711262+00:00 srv-ubuntu-24 useradd 3304 - -  new group: name=bob, GID=1002
+<86>1 2026-11-29T15:11:34.711391+00:00 srv-ubuntu-24 useradd 3304 - -  new user: name=bob, UID=1002, GID=1002, home=/home/bob, shell=/bin/bash, from=none
+<85>1 2026-11-29T15:11:34.823328+00:00 srv-ubuntu-24 chpasswd 3313 - -  pam_unix(chpasswd:chauthtok): password changed for bob
+<86>1 2026-11-29T15:11:34.852439+00:00 srv-ubuntu-24 usermod 3316 - -  add 'alice' to group 'sudo'
+<86>1 2026-11-29T15:11:34.852463+00:00 srv-ubuntu-24 usermod 3316 - -  add 'alice' to shadow group 'sudo'
+<86>1 2026-11-29T15:11:34.889240+00:00 srv-ubuntu-24 groupadd 3323 - -  group added to /etc/group: name=deploy, GID=1003
+<86>1 2026-11-29T15:11:34.895996+00:00 srv-ubuntu-24 groupadd 3323 - -  group added to /etc/gshadow: name=deploy
+<86>1 2026-11-29T15:11:34.898192+00:00 srv-ubuntu-24 groupadd 3323 - -  new group: name=deploy, GID=1003
+<86>1 2026-11-29T15:11:34.927369+00:00 srv-ubuntu-24 gpasswd 3329 - -  user bob added by root to group deploy
+<86>1 2026-11-29T15:11:34.951739+00:00 srv-ubuntu-24 useradd 3335 - -  new group: name=mallory, GID=1004
+<86>1 2026-11-29T15:11:34.951910+00:00 srv-ubuntu-24 useradd 3335 - -  new user: name=mallory, UID=1003, GID=1004, home=/home/mallory, shell=/bin/sh, from=none
+<86>1 2026-11-29T15:11:35.043387+00:00 srv-ubuntu-24 userdel 3350 - -  delete user 'mallory'
+<86>1 2026-11-29T15:11:35.044047+00:00 srv-ubuntu-24 userdel 3350 - -  removed group 'mallory' owned by 'mallory'
+<86>1 2026-11-29T15:11:35.044061+00:00 srv-ubuntu-24 userdel 3350 - -  removed shadow group 'mallory' owned by 'mallory'

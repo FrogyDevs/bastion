@@ -1,0 +1,8 @@
+<78>1 2026-11-29T15:10:29.510394+00:00 srv-ubuntu-22 cron 3745 - -  (CRON) INFO (pidfile fd = 3)
+<78>1 2026-11-29T15:10:29.510727+00:00 srv-ubuntu-22 cron 3746 - -  (CRON) STARTUP (fork ok)
+<78>1 2026-11-29T15:10:29.511228+00:00 srv-ubuntu-22 cron 3746 - -  (CRON) INFO (Running @reboot jobs)
+<78>1 2026-11-29T15:10:36.006707+00:00 srv-ubuntu-22 crontab 3849 - -  (root) REPLACE (alice)
+<83>1 2026-11-29T15:11:01.516506+00:00 srv-ubuntu-22 CRON 3946 - -  pam_env(cron:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:11:01.516678+00:00 srv-ubuntu-22 CRON 3946 - -  pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+<78>1 2026-11-29T15:11:01.518233+00:00 srv-ubuntu-22 CRON 3947 - -  (root) CMD (/bin/true)
+<86>1 2026-11-29T15:11:01.524310+00:00 srv-ubuntu-22 CRON 3946 - -  pam_unix(cron:session): session closed for user root

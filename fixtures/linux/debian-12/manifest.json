@@ -1,0 +1,15 @@
+{
+  "image": "debian-12",
+  "provenance": "recorded",
+  "how": "scripts/record-fixtures.sh in a throwaway container; test users only",
+  "format": "RFC 5424 (RSYSLOG_SyslogProtocol23Format), one message per line",
+  "files": {
+    "accounts.log": 17,
+    "apt.log": 24,
+    "cron.log": 8,
+    "other.log": 1,
+    "sshd.log": 39,
+    "su.log": 39,
+    "sudo.log": 13
+  }
+}

@@ -1,0 +1,32 @@
+<37>1 2026-11-29T15:11:35.092826+00:00 srv-ubuntu-24 su 3360 - -  (to alice) root on none
+<86>1 2026-11-29T15:11:35.093665+00:00 srv-ubuntu-24 su 3360 - -  pam_unix(su:session): session opened for user alice(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:11:35.094900+00:00 srv-ubuntu-24 su 3360 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:11:35.196794+00:00 srv-ubuntu-24 su 3360 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:11:35.203915+00:00 srv-ubuntu-24 su 3365 - -  (to alice) root on none
+<86>1 2026-11-29T15:11:35.206913+00:00 srv-ubuntu-24 su 3365 - -  pam_unix(su:session): session opened for user alice(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:11:35.207234+00:00 srv-ubuntu-24 su 3365 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:11:37.482061+00:00 srv-ubuntu-24 su 3365 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:11:37.485686+00:00 srv-ubuntu-24 su 3369 - -  (to bob) root on none
+<86>1 2026-11-29T15:11:37.486458+00:00 srv-ubuntu-24 su 3369 - -  pam_unix(su:session): session opened for user bob(uid=1002) by (uid=0)
+<83>1 2026-11-29T15:11:37.486696+00:00 srv-ubuntu-24 su 3369 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:11:37.550339+00:00 srv-ubuntu-24 su 3369 - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:11:37.553943+00:00 srv-ubuntu-24 su 3373 - -  (to alice) root on none
+<86>1 2026-11-29T15:11:37.554730+00:00 srv-ubuntu-24 su 3373 - -  pam_unix(su:session): session opened for user alice(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:11:37.555027+00:00 srv-ubuntu-24 su 3373 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:11:37.621940+00:00 srv-ubuntu-24 su 3373 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:11:37.625644+00:00 srv-ubuntu-24 su 3378 - -  (to alice) root on none
+<86>1 2026-11-29T15:11:37.626451+00:00 srv-ubuntu-24 su 3378 - -  pam_unix(su:session): session opened for user alice(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:11:37.626760+00:00 srv-ubuntu-24 su 3378 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:11:37.629331+00:00 srv-ubuntu-24 su 3378 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:11:37.632826+00:00 srv-ubuntu-24 su 3380 - -  (to bob) root on none
+<86>1 2026-11-29T15:11:37.633543+00:00 srv-ubuntu-24 su 3380 - -  pam_unix(su:session): session opened for user bob(uid=1002) by (uid=0)
+<83>1 2026-11-29T15:11:37.633832+00:00 srv-ubuntu-24 su 3380 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:11:37.898946+00:00 srv-ubuntu-24 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:11:37.899057+00:00 srv-ubuntu-24 su 3385 - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:11:38.911452+00:00 srv-ubuntu-24 su 3380 - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:11:38.915266+00:00 srv-ubuntu-24 su 3386 - -  (to bob) root on none
+<86>1 2026-11-29T15:11:38.915926+00:00 srv-ubuntu-24 su 3386 - -  pam_unix(su:session): session opened for user bob(uid=1002) by (uid=0)
+<83>1 2026-11-29T15:11:38.916194+00:00 srv-ubuntu-24 su 3386 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:11:39.184487+00:00 srv-ubuntu-24 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:11:39.184570+00:00 srv-ubuntu-24 su 3391 - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:11:40.200317+00:00 srv-ubuntu-24 su 3386 - -  pam_unix(su:session): session closed for user bob

@@ -1,0 +1,15 @@
+{
+  "image": "ubuntu-24.04",
+  "provenance": "recorded",
+  "how": "scripts/record-fixtures.sh in a throwaway container; test users only",
+  "format": "RFC 5424 (RSYSLOG_SyslogProtocol23Format), one message per line",
+  "files": {
+    "accounts.log": 17,
+    "apt.log": 24,
+    "cron.log": 7,
+    "other.log": 3,
+    "sshd.log": 35,
+    "su.log": 32,
+    "sudo.log": 11
+  }
+}

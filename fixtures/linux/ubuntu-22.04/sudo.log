@@ -1,0 +1,15 @@
+<85>1 2026-11-29T15:10:30.959854+00:00 srv-ubuntu-22 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<87>1 2026-11-29T15:10:30.960168+00:00 srv-ubuntu-22 sudo - - -  pam_limits(sudo:session): Could not set limit for 'core' to soft=-1, hard=-1: Operation not permitted; uid=1000,euid=0
+<83>1 2026-11-29T15:10:30.960274+00:00 srv-ubuntu-22 sudo - - -  pam_env(sudo:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:30.960396+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:10:30.961808+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:session): session closed for user root
+<85>1 2026-11-29T15:10:31.033300+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:auth): authentication failure; logname= uid=1000 euid=0 tty= ruser=alice rhost=  user=alice
+<83>1 2026-11-29T15:10:33.250928+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:auth): conversation failed
+<82>1 2026-11-29T15:10:33.250954+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:auth): auth could not identify password for [alice]
+<81>1 2026-11-29T15:10:33.251100+00:00 srv-ubuntu-22 sudo - - -     alice : 1 incorrect password attempt ; PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<81>1 2026-11-29T15:10:33.320385+00:00 srv-ubuntu-22 sudo - - -       bob : user NOT in sudoers ; PWD=/ ; USER=root ; COMMAND=/usr/bin/id
+<85>1 2026-11-29T15:10:33.386609+00:00 srv-ubuntu-22 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+<87>1 2026-11-29T15:10:33.386903+00:00 srv-ubuntu-22 sudo - - -  pam_limits(sudo:session): Could not set limit for 'core' to soft=-1, hard=-1: Operation not permitted; uid=1000,euid=0
+<83>1 2026-11-29T15:10:33.387004+00:00 srv-ubuntu-22 sudo - - -  pam_env(sudo:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:33.387153+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:10:33.388664+00:00 srv-ubuntu-22 sudo - - -  pam_unix(sudo:session): session closed for user root

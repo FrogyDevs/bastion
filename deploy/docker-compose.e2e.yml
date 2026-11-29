@@ -1,0 +1,17 @@
+# Test override for scripts/test-receiver-e2e.sh: the receiver is reachable on
+# the compose network as receiver.kmusoc.test, with short cache and stats
+# intervals so revocation shows up within seconds.
+services:
+  receiver:
+    environment:
+      RECEIVER_HOST: receiver.kmusoc.test
+      RECEIVER_STATS_INTERVAL_S: "2"
+      RECEIVER_IDENTITY_CACHE_S: "1"
+      RECEIVER_IDENTITY_RECHECK_S: "2"
+    networks:
+      default:
+        aliases: [receiver.kmusoc.test]
+  api:
+    environment:
+      RECEIVER_HOST: receiver.kmusoc.test
+      PUBLIC_URL: http://api:8000

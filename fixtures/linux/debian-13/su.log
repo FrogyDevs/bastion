@@ -1,0 +1,39 @@
+<37>1 2026-11-29T15:09:29.877044+00:00 srv-debian-13 su 4493 - -  (to alice) root on none
+<83>1 2026-11-29T15:09:29.877591+00:00 srv-debian-13 su 4493 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:29.877843+00:00 srv-debian-13 su 4493 - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:09:29.879255+00:00 srv-debian-13 su 4493 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:09:29.991835+00:00 srv-debian-13 su 4493 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:09:29.997781+00:00 srv-debian-13 su 4502 - -  (to alice) root on none
+<83>1 2026-11-29T15:09:29.998393+00:00 srv-debian-13 su 4502 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:29.998618+00:00 srv-debian-13 su 4502 - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:09:29.998875+00:00 srv-debian-13 su 4502 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:09:32.561335+00:00 srv-debian-13 su 4502 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:09:32.569731+00:00 srv-debian-13 su 4513 - -  (to bob) root on none
+<83>1 2026-11-29T15:09:32.570393+00:00 srv-debian-13 su 4513 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:32.570619+00:00 srv-debian-13 su 4513 - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:09:32.570858+00:00 srv-debian-13 su 4513 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:09:32.688263+00:00 srv-debian-13 su 4513 - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:09:32.693752+00:00 srv-debian-13 su 4527 - -  (to alice) root on none
+<83>1 2026-11-29T15:09:32.694313+00:00 srv-debian-13 su 4527 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:32.694530+00:00 srv-debian-13 su 4527 - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:09:32.694770+00:00 srv-debian-13 su 4527 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:09:32.813574+00:00 srv-debian-13 su 4527 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:09:32.826995+00:00 srv-debian-13 su 4539 - -  (to alice) root on none
+<83>1 2026-11-29T15:09:32.828578+00:00 srv-debian-13 su 4539 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:32.830532+00:00 srv-debian-13 su 4539 - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:09:32.832962+00:00 srv-debian-13 su 4539 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:09:32.836710+00:00 srv-debian-13 su 4539 - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:09:32.842553+00:00 srv-debian-13 su 4542 - -  (to bob) root on none
+<83>1 2026-11-29T15:09:32.843069+00:00 srv-debian-13 su 4542 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:32.843378+00:00 srv-debian-13 su 4542 - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:09:32.843658+00:00 srv-debian-13 su 4542 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:09:33.109563+00:00 srv-debian-13 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:09:33.109803+00:00 srv-debian-13 su 4548 - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:09:34.122165+00:00 srv-debian-13 su 4542 - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:09:34.128188+00:00 srv-debian-13 su 4550 - -  (to bob) root on none
+<83>1 2026-11-29T15:09:34.128661+00:00 srv-debian-13 su 4550 - -  pam_env(su:session): Unable to open env file: /etc/default/locale
+<86>1 2026-11-29T15:09:34.128888+00:00 srv-debian-13 su 4550 - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:09:34.129152+00:00 srv-debian-13 su 4550 - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:09:34.394408+00:00 srv-debian-13 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:09:34.394548+00:00 srv-debian-13 su 4556 - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:09:35.406748+00:00 srv-debian-13 su 4550 - -  pam_unix(su:session): session closed for user bob
