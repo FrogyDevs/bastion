@@ -309,6 +309,11 @@ def test_all_rules_on_recorded_fixtures(db_session: Session, tenants: TwoTenants
     assert re.fullmatch(
         r"SSH login as alice from 203.0.113.11 after \d+ failed attempts", fired["R02"]
     )
+    titles = {(a.rule_id, a.title) for a in _alerts(db_session, tenants.a.id)}
+    assert ("R05", "New local user mallory (uid 1003)") in titles
+    assert ("R06", "alice added to admin group sudo") in titles
+    assert ("R07", "SSH authorized_keys changed: /root/.ssh/authorized_keys") in titles
+    assert {r for r, _ in titles} >= {"R01", "R02", "R05", "R06", "R07", "R08"}
     assert "R03" not in fired and "R04" not in fired  # no root login; no login history
     again = run_detection(db_session, received + timedelta(minutes=3))
     assert again.created == 0  # idempotent on real data

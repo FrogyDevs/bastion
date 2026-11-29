@@ -12,6 +12,7 @@ anything but the alert's display text (which `display()` sanitizes).
 from __future__ import annotations
 
 import enum
+import fnmatch
 import ipaddress
 import re
 import uuid
@@ -127,6 +128,11 @@ def network_of(ip: str, prefix_v4: int, prefix_v6: int) -> str:
     addr = ipaddress.ip_address(ip)
     prefix = prefix_v4 if addr.version == 4 else prefix_v6
     return str(ipaddress.ip_network(f"{addr}/{prefix}", strict=False))
+
+
+def matches_any(value: str | None, patterns: Sequence[str]) -> bool:
+    """Shell-style match (`svc-*`, `/usr/bin/ansible*`) against tenant allowlists."""
+    return bool(value) and any(fnmatch.fnmatchcase(str(value), p) for p in patterns)
 
 
 def bucket(time: datetime, window: timedelta) -> int:
