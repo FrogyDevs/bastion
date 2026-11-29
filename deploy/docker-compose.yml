@@ -1,6 +1,16 @@
-# Local / single-server stack: api, worker, db, ui.
-# Usage: cp deploy/.env.example deploy/.env   (then set POSTGRES_PASSWORD)
+# Local / single-server stack: db, migrate (one-shot), api, worker, ui.
+# Usage: cp deploy/.env.example deploy/.env   (then set both passwords)
 #        docker compose -f deploy/docker-compose.yml up -d --build
+#
+# DB roles:
+#   POSTGRES_USER  owner: runs migrations only (migrate service)
+#   APP_DB_USER    login role for api/worker, member of `kmusoc_app`:
+#                  normal access to app tables, SELECT/INSERT only on audit_log
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-development}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  AI_ENABLED: "false"
 
 x-backend: &backend
   build:
@@ -13,13 +23,11 @@ x-backend: &backend
   security_opt:
     - no-new-privileges:true
   environment:
-    APP_ENV: ${APP_ENV:-development}
-    LOG_LEVEL: ${LOG_LEVEL:-INFO}
-    DATABASE_URL: postgresql://${POSTGRES_USER:-kmusoc}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}@db:5432/${POSTGRES_DB:-kmusoc}
-    AI_ENABLED: "false"
+    <<: *app-env
+    DATABASE_URL: postgresql://${APP_DB_USER:-kmusoc_api}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deploy/.env}@db:5432/${POSTGRES_DB:-kmusoc}
   depends_on:
-    db:
-      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
 
 services:
   db:
@@ -29,8 +37,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-kmusoc}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}
       POSTGRES_DB: ${POSTGRES_DB:-kmusoc}
+      APP_DB_USER: ${APP_DB_USER:-kmusoc_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deploy/.env}
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -41,22 +52,22 @@ services:
     <<: *backend
     restart: "no"
     command: ["alembic", "upgrade", "head"]
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kmusoc}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env}@db:5432/${POSTGRES_DB:-kmusoc}
+    depends_on:
+      db:
+        condition: service_healthy
 
   api:
     <<: *backend
     command: ["python", "-m", "app.serve"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
 
   worker:
     <<: *backend
     command: ["python", "-m", "app.worker"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-m", "app.worker", "--check"]
       interval: 15s

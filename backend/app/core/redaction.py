@@ -49,20 +49,31 @@ _STRING_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
         REDACTED,
     ),
     # Credentials in URLs: scheme://user:password@host
-    (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^:/@\s]+):[^@\s]+@"), r"\1:" + REDACTED + "@"),
-    # key=value, key: value, "key": "value" with a secret-looking key
     (
-        re.compile(
-            r"""(?ix)
-            (["']?[\w.-]*(?:"""
-            + "|".join(re.escape(p) for p in _SECRET_KEY_PARTS)
-            + r""")[\w.-]*["']?\s*[:=]\s*)
-            (["']?)([^\s"',;&}]+)\2
-            """
-        ),
-        r"\1\2" + REDACTED + r"\2",
+        re.compile(r"(?i)\b([a-z][a-z0-9+.-]{0,30}://[^:/@\s]{1,256}):[^@\s]{1,256}@"),
+        r"\1:" + REDACTED + "@",
     ),
 )
+
+# key=value, key: value, "key": "value". The key must start at a token
+# boundary (lookbehind), so each position is tried at most once; whether the
+# key is secret-looking is decided in Python, not by regex alternation.
+_KEY_VALUE_RE = re.compile(
+    r"""(?x)
+    (?<![\w.-])
+    (?P<prefix>(?P<q1>["']?)(?P<key>[\w.-]{1,80})(?P=q1)\s{0,5}[:=]\s{0,5})
+    (?P<q2>["']?)(?P<value>[^\s"',;&}]+)(?P=q2)
+    """
+)
+# Every repetition above that can start at any position is bounded. Log content
+# is attacker-controlled, so unbounded backtracking here would be a ReDoS.
+# tests/test_redaction.py::test_redaction_is_linear_on_adversarial_input guards this.
+
+
+def _redact_key_value(match: re.Match[str]) -> str:
+    if not is_secret_key(match["key"]):
+        return match[0]
+    return f"{match['prefix']}{match['q2']}{REDACTED}{match['q2']}"
 
 
 def is_secret_key(key: str) -> bool:
@@ -72,7 +83,7 @@ def is_secret_key(key: str) -> bool:
 def redact_string(value: str) -> str:
     for pattern, replacement in _STRING_PATTERNS:
         value = pattern.sub(replacement, value)
-    return value
+    return _KEY_VALUE_RE.sub(_redact_key_value, value)
 
 
 def redact(value: Any) -> Any:
