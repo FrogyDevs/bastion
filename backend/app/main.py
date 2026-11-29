@@ -20,7 +20,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
-    app = FastAPI(title="KMU-SOC API", version=__version__)
+    # root_path: set when served behind a prefix (the UI proxies /api/ -> api).
+    app = FastAPI(title="KMU-SOC API", version=__version__, root_path=settings.api_root_path)
     app.dependency_overrides[get_settings] = lambda: settings
     app.add_middleware(RequestIdMiddleware)
 

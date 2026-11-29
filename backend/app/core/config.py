@@ -36,6 +36,7 @@ class Settings(BaseSettings):
 
     # Optional
     log_level: LogLevel = "INFO"
+    api_root_path: str = Field(default="", pattern=r"^(/[A-Za-z0-9._-]+)*$")
     worker_heartbeat_path: str = "/tmp/kmusoc-worker-heartbeat"  # noqa: S108
     worker_heartbeat_interval_s: float = Field(default=10.0, gt=0)
 
