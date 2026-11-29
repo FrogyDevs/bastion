@@ -5,6 +5,7 @@ description = "KMU-SOC backend: privacy-first SOC for Microsoft 365 / Entra ID"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi==0.165.0",
+    "psycopg[binary]==3.3.9",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.3",
     "uvicorn[standard]==0.55.0",
