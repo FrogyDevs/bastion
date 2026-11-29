@@ -24,7 +24,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-05 Server enrollment and internal CA (M)
 - [x] WP-06 Syslog TLS receiver with fixtures and replay (M)
 - [x] WP-07 Raw storage, log source parsers and server health (M)
-- [ ] WP-08 Event normalization, dedup and retention (M)
+- [x] WP-08 Event normalization, dedup and retention (M)
 ### M2 Detection
 - [ ] WP-09 Detection engine core (M)
 - [ ] WP-10 Rules A: authentication attacks (M)
