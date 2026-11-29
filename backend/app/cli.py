@@ -25,7 +25,7 @@ from app.audit import Actor, EventType, record
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.keys import get_secretbox
-from app.core.repositories import TenantStore
+from app.core.repositories import SettingRepository, TenantStore
 from app.ingest.enrollment import (
     ServerRepository,
     ServerStateError,
@@ -33,6 +33,9 @@ from app.ingest.enrollment import (
     create_enrollment,
     revoke_server,
 )
+from app.ingest.normalize import recent_events
+from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
+from app.ingest.retention import SETTING_KEY as RETENTION_KEY
 from app.ingest.storage import server_health, unknown_by_program
 from app.models import Tenant
 
@@ -57,6 +60,11 @@ def _server_id(session: Session, tenant: Tenant, name: str) -> uuid.UUID:
     return server.id
 
 
+def _printable(value: str, limit: int = 80) -> str:
+    """Log content shown in a terminal: no control characters (escape sequences), capped."""
+    return "".join(c if c.isprintable() else "?" for c in value[:limit])
+
+
 def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="area", required=True)
@@ -66,6 +74,9 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     tc.add_argument("--name", required=True)
     tc.add_argument("--slug", required=True)
     t.add_parser("list")
+    tr = t.add_parser("retention", help="show or set how long events are kept")
+    tr.add_argument("--tenant", required=True)
+    tr.add_argument("--days", type=int, default=None)
 
     s = sub.add_parser("server").add_subparsers(dest="cmd", required=True)
     sa = s.add_parser("add")
@@ -90,6 +101,9 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     iu = ing.add_parser("unknown", help="programs whose lines weren't parsed")
     iu.add_argument("--tenant", required=True)
     iu.add_argument("--hours", type=int, default=24)
+    ie = ing.add_parser("events", help="most recent normalized events")
+    ie.add_argument("--tenant", required=True)
+    ie.add_argument("--limit", type=int, default=20)
 
     args = parser.parse_args(list(argv))
 
@@ -112,6 +126,23 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
         return "\n".join(f"{x.slug}\t{x.name}\t{x.id}" for x in tenants) or "(no tenants)"
 
     tenant = _tenant(session, args.tenant)
+
+    if args.area == "tenant" and args.cmd == "retention":
+        current = retention_days(session, tenant.id, settings.retention_days_default)
+        if args.days is None:
+            return f"{tenant.slug}: events are kept {current} days"
+        if valid_days(args.days) is None:
+            raise CliError(f"--days must be between {MIN_DAYS} and {MAX_DAYS}")
+        SettingRepository(session, tenant.id).set_value(RETENTION_KEY, args.days)
+        record(
+            session,
+            tenant.id,
+            actor=CLI_ACTOR,
+            event_type=EventType.SETTINGS_CHANGED,
+            target=f"tenant:{tenant.id}",
+            payload={"key": RETENTION_KEY, "old": current, "new": args.days},
+        )
+        return f"{tenant.slug}: events are kept {args.days} days (was {current})"
 
     if args.cmd == "add":
         server = add_server(
@@ -165,6 +196,16 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
         since = datetime.now(UTC) - timedelta(hours=args.hours)
         unknown_rows = unknown_by_program(session, tenant.id, since)
         return "program\tstatus\tcount\n" + "\n".join(f"{p}\t{s}\t{n}" for p, s, n in unknown_rows)
+
+    if args.area == "ingest" and args.cmd == "events":
+        lines = ["time (UTC)\tserver\ttype\toutcome\tactor\tsource ip\ttarget"]
+        for e, name in recent_events(session, tenant.id, limit=max(1, min(args.limit, 500))):
+            target = e.target_user or e.target_package or e.target_unit or e.target_file or "-"
+            lines.append(
+                f"{e.time:%Y-%m-%d %H:%M:%S}\t{name}\t{e.type}\t{e.outcome}\t"
+                f"{_printable(e.actor_user or '-')}\t{e.src_ip or '-'}\t{_printable(target)}"
+            )
+        return "\n".join(lines)
 
     if args.cmd == "revoke":
         server_id = _server_id(session, tenant, args.name)

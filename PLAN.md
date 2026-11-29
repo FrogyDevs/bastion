@@ -115,11 +115,11 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [x] Docker Compose skeleton (api, worker, db, ui)
 - [x] Config, logging, tenancy model, Alembic migrations
 - [x] Append-only audit log module
-### M1 — Linux log ingestion (weeks 2–3)
-- [ ] Server enrollment: internal CA, client certificates, generated rsyslog/auditd config, revoke
-- [ ] Syslog TLS receiver (mTLS, RFC 5425 framing) + recorded Debian/Ubuntu fixtures and a replay tool
-- [ ] Raw event storage, server last-seen/health, parsers per log source
-- [ ] Event normalization schema, dedup, retention setting
+### M1 — Linux log ingestion (weeks 2–3) — done
+- [x] Server enrollment: internal CA, client certificates, generated rsyslog/auditd config, revoke
+- [x] Syslog TLS receiver (mTLS, RFC 5425 framing) + recorded Debian/Ubuntu fixtures and a replay tool
+- [x] Raw event storage, server last-seen/health, parsers per log source
+- [x] Event normalization schema, dedup, retention setting
 ### M2 — Detection engine (weeks 3–5)
 - [ ] Rule engine + first rules with tests
 - [ ] Alerts → incident grouping

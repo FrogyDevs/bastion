@@ -78,6 +78,12 @@ class Settings(BaseSettings):
 
     worker_heartbeat_path: str = "/tmp/kmusoc-worker-heartbeat"  # noqa: S108
     worker_heartbeat_interval_s: float = Field(default=10.0, gt=0)
+    worker_normalize_interval_s: float = Field(default=5.0, gt=0)
+    worker_normalize_batch: int = Field(default=2000, ge=1, le=50000)
+    worker_retention_interval_s: float = Field(default=86400.0, gt=0)
+
+    # Default for tenants without a `retention_days` setting (WP-08).
+    retention_days_default: int = Field(default=90, ge=1, le=3650)
 
     # Reserved for the optional AI add-on (milestone M7). Read but unused in v1.
     ai_enabled: bool = False

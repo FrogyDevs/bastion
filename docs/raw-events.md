@@ -45,7 +45,7 @@ listed in `fixtures/linux/expected-unknown.txt` with a reason
 
 Records that span several lines (apt history transactions, auditd SYSCALL +
 EXECVE + PATH with the same `audit_serial`) are stored line by line. They are
-correlated in WP-08 normalization.
+correlated in WP-08 normalization (see docs/events.md).
 
 ## Server health
 

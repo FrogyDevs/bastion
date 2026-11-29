@@ -50,6 +50,19 @@ for image in $IMAGES; do
   else
     echo "FAIL: nothing stored for $name"; fail=1
   fi
+  # Normalized by the worker into events (WP-08).
+  normalized=0
+  for _ in $(seq 1 30); do
+    n=$(cli ingest events --tenant "$TENANT" --limit 500 | awk -F'\t' -v n="$name" '$2==n' | wc -l)
+    if [ "$n" -gt 0 ]; then normalized=1; break; fi
+    sleep 1
+  done
+  if [ $normalized -eq 1 ]; then
+    echo "normalized: $n events, e.g. $(cli ingest events --tenant "$TENANT" --limit 500 \
+      | awk -F'\t' -v n="$name" '$2==n {print $3}' | sort | uniq -c | sort -rn | head -3 | xargs)"
+  else
+    echo "FAIL: no normalized events for $name"; fail=1
+  fi
 
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval

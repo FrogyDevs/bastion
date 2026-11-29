@@ -9,6 +9,7 @@ from app.models import Base
 from tests.db import alembic, temporary_database
 
 CORE_TABLES = {
+    "events",
     "raw_events",
     "tenants",
     "users",
