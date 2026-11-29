@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "id": "ben-023-web-server-restart",
+ "title": "nginx stopped and started",
+ "description": "A config change restarts nginx (not a logging service).",
+ "tags": [
+  "evasion"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<30>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 systemd 1 - -  Stopped nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.124,
+   "line": "<30>1 2026-11-02T10:00:00.124000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R10"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

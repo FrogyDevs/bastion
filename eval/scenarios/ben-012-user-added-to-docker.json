@@ -1,0 +1,36 @@
+{
+ "schema_version": 1,
+ "id": "ben-012-user-added-to-docker",
+ "title": "User added to a non-admin group",
+ "description": "bob joins the docker and www-data groups.",
+ "tags": [
+  "accounts"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 gpasswd 4919 - -  user bob added by root to group docker"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.031,
+   "line": "<86>1 2026-11-02T10:00:00.031000+00:00 srv-web-1 gpasswd 52749 - -  user bob added by root to group www-data"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R06"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

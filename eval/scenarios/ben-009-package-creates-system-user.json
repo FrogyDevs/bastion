@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "id": "ben-009-package-creates-system-user",
+ "title": "Package install creates a system user",
+ "description": "Installing PostgreSQL creates the postgres system account; tenant reports none.",
+ "tags": [
+  "accounts",
+  "packages",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-12T06:05:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R05": {
+    "report_system_users": false
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.291,
+   "line": "<182>1 2026-10-12T06:05:00.291000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.471,
+   "line": "<182>1 2026-10-12T06:05:00.471000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.721,
+   "line": "<182>1 2026-10-12T06:05:00.721000+00:00 srv-web-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.103,
+   "line": "<182>1 2026-10-12T06:05:01.103000+00:00 srv-web-1 dpkg - - - 2026-10-12 06:05:01 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.397,
+   "line": "<182>1 2026-10-12T06:05:01.397000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-12  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.061,
+   "line": "<182>1 2026-10-19T06:05:00.061000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.317,
+   "line": "<182>1 2026-10-19T06:05:00.317000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.66,
+   "line": "<182>1 2026-10-19T06:05:00.660000+00:00 srv-web-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.669,
+   "line": "<182>1 2026-10-19T06:05:00.669000+00:00 srv-web-1 dpkg - - - 2026-10-19 06:05:00 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.906,
+   "line": "<182>1 2026-10-19T06:05:00.906000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.392,
+   "line": "<182>1 2026-10-26T06:05:00.392000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.514,
+   "line": "<182>1 2026-10-26T06:05:00.514000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.827,
+   "line": "<182>1 2026-10-26T06:05:00.827000+00:00 srv-web-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209601.051,
+   "line": "<182>1 2026-10-26T06:05:01.051000+00:00 srv-web-1 dpkg - - - 2026-10-26 06:05:01 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209601.19,
+   "line": "<182>1 2026-10-26T06:05:01.190000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-26  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.236,
+   "line": "<182>1 2026-10-30T06:05:00.236000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.506,
+   "line": "<182>1 2026-10-30T06:05:00.506000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.742,
+   "line": "<182>1 2026-10-30T06:05:00.742000+00:00 srv-web-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555201.106,
+   "line": "<182>1 2026-10-30T06:05:01.106000+00:00 srv-web-1 dpkg - - - 2026-10-30 06:05:01 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555201.465,
+   "line": "<182>1 2026-10-30T06:05:01.465000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-30  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.0,
+   "line": "<182>1 2026-11-02T06:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  06:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.132,
+   "line": "<182>1 2026-11-02T06:00:00.132000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y postgresql-16"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.215,
+   "line": "<182>1 2026-11-02T06:00:00.215000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.502,
+   "line": "<182>1 2026-11-02T06:00:00.502000+00:00 srv-web-1 apt-history - - - Install: postgresql-16:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.732,
+   "line": "<182>1 2026-11-02T06:00:00.732000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 install postgresql-16:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.998,
+   "line": "<182>1 2026-11-02T06:00:00.998000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  06:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814101.017,
+   "line": "<86>1 2026-11-02T06:00:01.017000+00:00 srv-web-1 useradd 45193 - -  new group: name=postgres, GID=114"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814101.389,
+   "line": "<86>1 2026-11-02T06:00:01.389000+00:00 srv-web-1 useradd 45193 - -  new user: name=postgres, UID=114, GID=114, home=/home/postgres, shell=/bin/bash, from=/dev/pts/0"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R05",
+   "R11"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

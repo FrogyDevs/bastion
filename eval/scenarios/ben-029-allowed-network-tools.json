@@ -1,0 +1,190 @@
+{
+ "schema_version": 1,
+ "id": "ben-029-allowed-network-tools",
+ "title": "Security team installs nmap (allowed)",
+ "description": "The tenant allows nmap; tcpdump is not on the offensive list.",
+ "tags": [
+  "packages",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-12T06:05:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R11": {
+    "allow_packages": [
+     "nmap"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.034,
+   "line": "<182>1 2026-10-12T06:05:00.034000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.401,
+   "line": "<182>1 2026-10-12T06:05:00.401000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.766,
+   "line": "<182>1 2026-10-12T06:05:00.766000+00:00 srv-web-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.158,
+   "line": "<182>1 2026-10-12T06:05:01.158000+00:00 srv-web-1 dpkg - - - 2026-10-12 06:05:01 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.222,
+   "line": "<182>1 2026-10-12T06:05:01.222000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-12  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.103,
+   "line": "<182>1 2026-10-19T06:05:00.103000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.286,
+   "line": "<182>1 2026-10-19T06:05:00.286000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.396,
+   "line": "<182>1 2026-10-19T06:05:00.396000+00:00 srv-web-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.611,
+   "line": "<182>1 2026-10-19T06:05:00.611000+00:00 srv-web-1 dpkg - - - 2026-10-19 06:05:00 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.924,
+   "line": "<182>1 2026-10-19T06:05:00.924000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.336,
+   "line": "<182>1 2026-10-26T06:05:00.336000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.66,
+   "line": "<182>1 2026-10-26T06:05:00.660000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.783,
+   "line": "<182>1 2026-10-26T06:05:00.783000+00:00 srv-web-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.882,
+   "line": "<182>1 2026-10-26T06:05:00.882000+00:00 srv-web-1 dpkg - - - 2026-10-26 06:05:00 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209601.136,
+   "line": "<182>1 2026-10-26T06:05:01.136000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-26  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.167,
+   "line": "<182>1 2026-10-30T06:05:00.167000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.351,
+   "line": "<182>1 2026-10-30T06:05:00.351000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.395,
+   "line": "<182>1 2026-10-30T06:05:00.395000+00:00 srv-web-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.6,
+   "line": "<182>1 2026-10-30T06:05:00.600000+00:00 srv-web-1 dpkg - - - 2026-10-30 06:05:00 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.804,
+   "line": "<182>1 2026-10-30T06:05:00.804000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.0,
+   "line": "<182>1 2026-11-02T06:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  06:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.043,
+   "line": "<182>1 2026-11-02T06:00:00.043000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y nmap tcpdump"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.261,
+   "line": "<182>1 2026-11-02T06:00:00.261000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.359,
+   "line": "<182>1 2026-11-02T06:00:00.359000+00:00 srv-web-1 apt-history - - - Install: nmap:amd64 (1.0.0-1), tcpdump:amd64 (1.1.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.456,
+   "line": "<182>1 2026-11-02T06:00:00.456000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 install nmap:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.826,
+   "line": "<182>1 2026-11-02T06:00:00.826000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 install tcpdump:amd64 <none> 1.1.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.898,
+   "line": "<182>1 2026-11-02T06:00:00.898000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  06:00:00"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R11"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

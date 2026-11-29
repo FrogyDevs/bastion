@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "id": "ben-035-unlocked-then-login",
+ "title": "Account unlocked, then used",
+ "description": "bob returns from leave; IT unlocks him and he logs in.",
+ "tags": [
+  "accounts",
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-23T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-10-23T10:00:00.000000+00:00 srv-web-1 usermod 2166 - -  lock user 'bob' password"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 860400.0,
+   "line": "<86>1 2026-11-02T09:00:00.000000+00:00 srv-web-1 usermod 29789 - -  unlock user 'bob' password"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 864000.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 24541 - -  Accepted password for bob from 198.51.100.20 port 38736 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 864000.32,
+   "line": "<86>1 2026-11-02T10:00:00.320000+00:00 srv-web-1 sshd 24541 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R03"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

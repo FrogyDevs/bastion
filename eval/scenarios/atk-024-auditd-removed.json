@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "id": "atk-024-auditd-removed",
+ "title": "auditd purged",
+ "description": "The audit daemon is purged, blinding exec monitoring.",
+ "tags": [
+  "evasion",
+  "packages"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  10:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.006,
+   "line": "<182>1 2026-11-02T10:00:00.006000+00:00 srv-web-1 apt-history - - - Commandline: apt-get purge -y auditd"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.095,
+   "line": "<182>1 2026-11-02T10:00:00.095000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.468,
+   "line": "<182>1 2026-11-02T10:00:00.468000+00:00 srv-web-1 apt-history - - - Purge: auditd:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.623,
+   "line": "<182>1 2026-11-02T10:00:00.623000+00:00 srv-web-1 dpkg - - - 2026-11-02 10:00:00 remove auditd:amd64 1.0.0-1 <none>"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.681,
+   "line": "<182>1 2026-11-02T10:00:00.681000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  10:00:00"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R11"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R11"
+    ],
+    "severity": "high",
+    "playbook": "investigate"
+   }
+  ],
+  "severity": "high",
+  "playbook": "investigate",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

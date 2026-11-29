@@ -1,0 +1,454 @@
+{
+ "schema_version": 1,
+ "id": "ben-036-two-servers-normal-day",
+ "title": "A normal working day on two servers",
+ "description": "Logins, sudo, package installs and cron on web-1 and db-1.",
+ "tags": [
+  "packages",
+  "privilege",
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-12T06:05:00+00:00",
+ "servers": [
+  "web-1",
+  "db-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-db-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 0.05,
+   "line": "<182>1 2026-10-12T06:05:00.050000+00:00 srv-db-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.356,
+   "line": "<182>1 2026-10-12T06:05:00.356000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 0.373,
+   "line": "<182>1 2026-10-12T06:05:00.373000+00:00 srv-db-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.588,
+   "line": "<182>1 2026-10-12T06:05:00.588000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.637,
+   "line": "<182>1 2026-10-12T06:05:00.637000+00:00 srv-web-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 0.707,
+   "line": "<182>1 2026-10-12T06:05:00.707000+00:00 srv-db-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.77,
+   "line": "<182>1 2026-10-12T06:05:00.770000+00:00 srv-web-1 dpkg - - - 2026-10-12 06:05:00 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 0.876,
+   "line": "<182>1 2026-10-12T06:05:00.876000+00:00 srv-db-1 dpkg - - - 2026-10-12 06:05:00 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.96,
+   "line": "<182>1 2026-10-12T06:05:00.960000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1.043,
+   "line": "<182>1 2026-10-12T06:05:01.043000+00:00 srv-db-1 apt-history - - - End-Date: 2026-10-12  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-db-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.008,
+   "line": "<182>1 2026-10-19T06:05:00.008000+00:00 srv-db-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.188,
+   "line": "<182>1 2026-10-19T06:05:00.188000+00:00 srv-db-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.274,
+   "line": "<182>1 2026-10-19T06:05:00.274000+00:00 srv-db-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.322,
+   "line": "<182>1 2026-10-19T06:05:00.322000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.322,
+   "line": "<182>1 2026-10-19T06:05:00.322000+00:00 srv-db-1 dpkg - - - 2026-10-19 06:05:00 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.606,
+   "line": "<182>1 2026-10-19T06:05:00.606000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 604800.657,
+   "line": "<182>1 2026-10-19T06:05:00.657000+00:00 srv-db-1 apt-history - - - End-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.935,
+   "line": "<182>1 2026-10-19T06:05:00.935000+00:00 srv-web-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604801.189,
+   "line": "<182>1 2026-10-19T06:05:01.189000+00:00 srv-web-1 dpkg - - - 2026-10-19 06:05:01 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604801.324,
+   "line": "<182>1 2026-10-19T06:05:01.324000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-19  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-db-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.019,
+   "line": "<182>1 2026-10-26T06:05:00.019000+00:00 srv-db-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.076,
+   "line": "<182>1 2026-10-26T06:05:00.076000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.399,
+   "line": "<182>1 2026-10-26T06:05:00.399000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.401,
+   "line": "<182>1 2026-10-26T06:05:00.401000+00:00 srv-db-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.658,
+   "line": "<182>1 2026-10-26T06:05:00.658000+00:00 srv-db-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.741,
+   "line": "<182>1 2026-10-26T06:05:00.741000+00:00 srv-web-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.81,
+   "line": "<182>1 2026-10-26T06:05:00.810000+00:00 srv-web-1 dpkg - - - 2026-10-26 06:05:00 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.859,
+   "line": "<182>1 2026-10-26T06:05:00.859000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.896,
+   "line": "<182>1 2026-10-26T06:05:00.896000+00:00 srv-db-1 dpkg - - - 2026-10-26 06:05:00 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1209600.911,
+   "line": "<182>1 2026-10-26T06:05:00.911000+00:00 srv-db-1 apt-history - - - End-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1393680.0,
+   "line": "<38>1 2026-10-28T09:13:00.000000+00:00 srv-db-1 sshd 2106 - -  Accepted publickey for alice from 198.51.100.31 port 42699 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1393680.298,
+   "line": "<86>1 2026-10-28T09:13:00.298000+00:00 srv-db-1 sshd 2106 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1395420.0,
+   "line": "<38>1 2026-10-28T09:42:00.000000+00:00 srv-web-1 sshd 62793 - -  Accepted publickey for alice from 198.51.100.33 port 52031 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1395420.188,
+   "line": "<86>1 2026-10-28T09:42:00.188000+00:00 srv-web-1 sshd 62793 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1479360.0,
+   "line": "<38>1 2026-10-29T09:01:00.000000+00:00 srv-db-1 sshd 53261 - -  Accepted publickey for alice from 198.51.100.40 port 37043 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1479360.129,
+   "line": "<86>1 2026-10-29T09:01:00.129000+00:00 srv-db-1 sshd 53261 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1479900.0,
+   "line": "<38>1 2026-10-29T09:10:00.000000+00:00 srv-web-1 sshd 25631 - -  Accepted publickey for alice from 198.51.100.26 port 45285 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1479900.093,
+   "line": "<86>1 2026-10-29T09:10:00.093000+00:00 srv-web-1 sshd 25631 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-db-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.193,
+   "line": "<182>1 2026-10-30T06:05:00.193000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.372,
+   "line": "<182>1 2026-10-30T06:05:00.372000+00:00 srv-db-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.417,
+   "line": "<182>1 2026-10-30T06:05:00.417000+00:00 srv-db-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.593,
+   "line": "<182>1 2026-10-30T06:05:00.593000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.604,
+   "line": "<182>1 2026-10-30T06:05:00.604000+00:00 srv-db-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.705,
+   "line": "<182>1 2026-10-30T06:05:00.705000+00:00 srv-db-1 dpkg - - - 2026-10-30 06:05:00 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1555200.807,
+   "line": "<182>1 2026-10-30T06:05:00.807000+00:00 srv-db-1 apt-history - - - End-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.881,
+   "line": "<182>1 2026-10-30T06:05:00.881000+00:00 srv-web-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.94,
+   "line": "<182>1 2026-10-30T06:05:00.940000+00:00 srv-web-1 dpkg - - - 2026-10-30 06:05:00 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555201.261,
+   "line": "<182>1 2026-10-30T06:05:01.261000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-30  06:05:01"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1566600.0,
+   "line": "<38>1 2026-10-30T09:15:00.000000+00:00 srv-db-1 sshd 60620 - -  Accepted publickey for alice from 198.51.100.37 port 51628 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1566600.095,
+   "line": "<86>1 2026-10-30T09:15:00.095000+00:00 srv-db-1 sshd 60620 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1567680.0,
+   "line": "<38>1 2026-10-30T09:33:00.000000+00:00 srv-web-1 sshd 27011 - -  Accepted publickey for alice from 198.51.100.26 port 41303 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1567680.068,
+   "line": "<86>1 2026-10-30T09:33:00.068000+00:00 srv-web-1 sshd 27011 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1652760.0,
+   "line": "<38>1 2026-10-31T09:11:00.000000+00:00 srv-web-1 sshd 61519 - -  Accepted publickey for alice from 198.51.100.38 port 49079 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1652760.31,
+   "line": "<86>1 2026-10-31T09:11:00.310000+00:00 srv-web-1 sshd 61519 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1654680.0,
+   "line": "<38>1 2026-10-31T09:43:00.000000+00:00 srv-db-1 sshd 57820 - -  Accepted publickey for alice from 198.51.100.29 port 33050 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1654680.324,
+   "line": "<86>1 2026-10-31T09:43:00.324000+00:00 srv-db-1 sshd 57820 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1739220.0,
+   "line": "<38>1 2026-11-01T09:12:00.000000+00:00 srv-db-1 sshd 59318 - -  Accepted publickey for alice from 198.51.100.36 port 59565 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1739220.157,
+   "line": "<86>1 2026-11-01T09:12:00.157000+00:00 srv-db-1 sshd 59318 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1741260.0,
+   "line": "<38>1 2026-11-01T09:46:00.000000+00:00 srv-web-1 sshd 18946 - -  Accepted publickey for alice from 198.51.100.25 port 47512 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1741260.044,
+   "line": "<86>1 2026-11-01T09:46:00.044000+00:00 srv-web-1 sshd 18946 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.0,
+   "line": "<182>1 2026-11-02T06:15:00.000000+00:00 srv-db-1 apt-history - - - Start-Date: 2026-11-02  06:15:00"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.213,
+   "line": "<182>1 2026-11-02T06:15:00.213000+00:00 srv-db-1 apt-history - - - Commandline: apt-get upgrade -y postgresql-16"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.286,
+   "line": "<182>1 2026-11-02T06:15:00.286000+00:00 srv-db-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.418,
+   "line": "<182>1 2026-11-02T06:15:00.418000+00:00 srv-db-1 apt-history - - - Upgrade: postgresql-16:amd64 (1.0.0-1, 1.0.1-1)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.649,
+   "line": "<182>1 2026-11-02T06:15:00.649000+00:00 srv-db-1 dpkg - - - 2026-11-02 06:15:00 upgrade postgresql-16:amd64 1.0.0-1 1.0.1-1"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1815000.822,
+   "line": "<182>1 2026-11-02T06:15:00.822000+00:00 srv-db-1 apt-history - - - End-Date: 2026-11-02  06:15:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1828500.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 49663 - -  Accepted publickey for alice from 198.51.100.31 port 40662 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1828500.043,
+   "line": "<86>1 2026-11-02T10:00:00.043000+00:00 srv-web-1 sshd 49663 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1828500.087,
+   "line": "<85>1 2026-11-02T10:00:00.087000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl status nginx"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1828500.446,
+   "line": "<86>1 2026-11-02T10:00:00.446000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1828500.669,
+   "line": "<78>1 2026-11-02T10:00:00.669000+00:00 srv-web-1 CRON 56419 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1828500.9,
+   "line": "<38>1 2026-11-02T10:00:00.900000+00:00 srv-db-1 sshd 18767 - -  Accepted publickey for alice from 198.51.100.31 port 48572 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1828501.08,
+   "line": "<86>1 2026-11-02T10:00:01.080000+00:00 srv-db-1 sshd 18767 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1828501.092,
+   "line": "<85>1 2026-11-02T10:00:01.092000+00:00 srv-db-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl status nginx"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1828501.229,
+   "line": "<86>1 2026-11-02T10:00:01.229000+00:00 srv-db-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "db-1",
+   "offset_s": 1828501.39,
+   "line": "<78>1 2026-11-02T10:00:01.390000+00:00 srv-db-1 CRON 57580 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R01",
+   "R04",
+   "R07",
+   "R08",
+   "R11",
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

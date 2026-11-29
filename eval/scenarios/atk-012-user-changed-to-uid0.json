@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "id": "atk-012-user-changed-to-uid0",
+ "title": "Existing account changed to UID 0",
+ "description": "usermod sets the UID of bob to 0.",
+ "tags": [
+  "accounts"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 usermod 56420 - -  change user 'bob' UID from '1001' to '0'"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R05"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R05"
+    ],
+    "severity": "critical",
+    "playbook": "lock_user"
+   }
+  ],
+  "severity": "critical",
+  "playbook": "lock_user",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

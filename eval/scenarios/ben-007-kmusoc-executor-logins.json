@@ -1,0 +1,77 @@
+{
+ "schema_version": 1,
+ "id": "ben-007-kmusoc-executor-logins",
+ "title": "KMU-SOC's own executor logs in",
+ "description": "The kmusoc account logs in with its key to run an approved action.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-29T09:43:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-29T09:43:00.000000+00:00 srv-web-1 sshd 40828 - -  Accepted publickey for kmusoc from 192.0.2.27 port 44001 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.007,
+   "line": "<86>1 2026-10-29T09:43:00.007000+00:00 srv-web-1 sshd 40828 - -  pam_unix(sshd:session): session opened for user kmusoc(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85020.0,
+   "line": "<38>1 2026-10-30T09:20:00.000000+00:00 srv-web-1 sshd 10241 - -  Accepted publickey for kmusoc from 192.0.2.28 port 51896 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85020.267,
+   "line": "<86>1 2026-10-30T09:20:00.267000+00:00 srv-web-1 sshd 10241 - -  pam_unix(sshd:session): session opened for user kmusoc(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 171180.0,
+   "line": "<38>1 2026-10-31T09:16:00.000000+00:00 srv-web-1 sshd 56469 - -  Accepted publickey for kmusoc from 192.0.2.25 port 47960 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 171180.332,
+   "line": "<86>1 2026-10-31T09:16:00.332000+00:00 srv-web-1 sshd 56469 - -  pam_unix(sshd:session): session opened for user kmusoc(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259440.0,
+   "line": "<38>1 2026-11-01T09:47:00.000000+00:00 srv-web-1 sshd 20008 - -  Accepted publickey for kmusoc from 192.0.2.38 port 57215 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259440.016,
+   "line": "<86>1 2026-11-01T09:47:00.016000+00:00 srv-web-1 sshd 20008 - -  pam_unix(sshd:session): session opened for user kmusoc(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 346620.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 62087 - -  Accepted publickey for kmusoc from 192.0.2.3 port 60593 ssh2: ED25519 SHA256:Zx8cV7bN6mQ5wE4rT3yU2iO1pA0sD9fG8hJ7kL6zX5c"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 346620.079,
+   "line": "<86>1 2026-11-02T10:00:00.079000+00:00 srv-web-1 sshd 62087 - -  pam_unix(sshd:session): session opened for user kmusoc(uid=999) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R03",
+   "R07"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

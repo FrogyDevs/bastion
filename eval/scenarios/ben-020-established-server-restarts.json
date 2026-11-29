@@ -1,0 +1,187 @@
+{
+ "schema_version": 1,
+ "id": "ben-020-established-server-restarts",
+ "title": "Known services and timers restart",
+ "description": "An established server restarts its usual services and transient units.",
+ "tags": [
+  "persistence"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-21T13:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<30>1 2026-10-21T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.26,
+   "line": "<30>1 2026-10-21T13:00:00.260000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86400.0,
+   "line": "<30>1 2026-10-22T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86400.136,
+   "line": "<30>1 2026-10-22T13:00:00.136000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.0,
+   "line": "<30>1 2026-10-23T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.028,
+   "line": "<30>1 2026-10-23T13:00:00.028000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259200.0,
+   "line": "<30>1 2026-10-24T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259200.187,
+   "line": "<30>1 2026-10-24T13:00:00.187000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 345600.0,
+   "line": "<30>1 2026-10-25T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 345600.304,
+   "line": "<30>1 2026-10-25T13:00:00.304000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 432000.0,
+   "line": "<30>1 2026-10-26T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 432000.298,
+   "line": "<30>1 2026-10-26T13:00:00.298000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 518400.0,
+   "line": "<30>1 2026-10-27T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 518400.118,
+   "line": "<30>1 2026-10-27T13:00:00.118000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<30>1 2026-10-28T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.351,
+   "line": "<30>1 2026-10-28T13:00:00.351000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 691200.0,
+   "line": "<30>1 2026-10-29T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 691200.024,
+   "line": "<30>1 2026-10-29T13:00:00.024000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 777600.0,
+   "line": "<30>1 2026-10-30T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 777600.213,
+   "line": "<30>1 2026-10-30T13:00:00.213000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 864000.0,
+   "line": "<30>1 2026-10-31T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 864000.353,
+   "line": "<30>1 2026-10-31T13:00:00.353000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 950400.0,
+   "line": "<30>1 2026-11-01T13:00:00.000000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 950400.121,
+   "line": "<30>1 2026-11-01T13:00:00.121000+00:00 srv-web-1 systemd 1 - -  Started postgresql.service - postgresql."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.0,
+   "line": "<30>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 systemd 1 - -  Stopped nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.089,
+   "line": "<30>1 2026-11-02T10:00:00.089000+00:00 srv-web-1 systemd 1 - -  Started nginx.service - nginx."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.247,
+   "line": "<30>1 2026-11-02T10:00:00.247000+00:00 srv-web-1 systemd 1 - -  Started session-42.scope - transient."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.514,
+   "line": "<30>1 2026-11-02T10:00:00.514000+00:00 srv-web-1 systemd 1 - -  Started apt-daily.service - transient."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.797,
+   "line": "<30>1 2026-11-02T10:00:00.797000+00:00 srv-web-1 systemd 1 - -  Started man-db.service - transient."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.862,
+   "line": "<30>1 2026-11-02T10:00:00.862000+00:00 srv-web-1 systemd 1 - -  Started user@1000.service - transient."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026000.873,
+   "line": "<30>1 2026-11-02T10:00:00.873000+00:00 srv-web-1 systemd 1 - -  Started logrotate.service - transient."
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1026001.225,
+   "line": "<30>1 2026-11-02T10:00:01.225000+00:00 srv-web-1 systemd 1 - -  Started systemd-tmpfiles-clean.service - transient."
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R09",
+   "R10"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

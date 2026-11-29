@@ -31,7 +31,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-11 Rules B: accounts, keys and privilege (M)
 - [x] WP-12 Rules C: persistence, defense evasion and execution (M)
 - [x] WP-13 Alerts to incidents grouping (M)
-- [ ] WP-14 Synthetic eval dataset (M)
+- [x] WP-14 Synthetic eval dataset (M)
 ### M3 Triage
 - [ ] WP-15 Offline enrichment (S)
 - [ ] WP-16 Triage interfaces and rule-based triager (M)

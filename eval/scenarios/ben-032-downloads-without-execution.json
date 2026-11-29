@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "id": "ben-032-downloads-without-execution",
+ "title": "Downloads that are not executed",
+ "description": "A signing key and a tarball are downloaded with curl and wget.",
+ "tags": [
+  "auditd",
+  "execution"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<14>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.000:1001): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=2012 pid=49334 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"curl\" exe=\"/usr/bin/curl\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.259,
+   "line": "<14>1 2026-11-02T10:00:00.259000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613600.000:1001): argc=5 a0=\"curl\" a1=\"-fsSL\" a2=\"-o\" a3=\"/usr/share/keyrings/pg.gpg\" a4=\"https://apt.example/key.gpg\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.476,
+   "line": "<14>1 2026-11-02T10:00:00.476000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613600.000:1001): item=0 name=\"/usr/bin/curl\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.782,
+   "line": "<14>1 2026-11-02T10:00:00.782000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.782:1002): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=8101 pid=21734 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"wget\" exe=\"/usr/bin/wget\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.866,
+   "line": "<14>1 2026-11-02T10:00:00.866000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613600.782:1002): argc=2 a0=\"wget\" a1=\"https://files.example/app-1.4.tar.gz\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.104,
+   "line": "<14>1 2026-11-02T10:00:01.104000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613600.782:1002): item=0 name=\"/usr/bin/wget\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.137,
+   "line": "<14>1 2026-11-02T10:00:01.137000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.137:1003): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=4678 pid=59435 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"nc\" exe=\"/usr/bin/nc\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.199,
+   "line": "<14>1 2026-11-02T10:00:01.199000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613601.137:1003): argc=4 a0=\"nc\" a1=\"-z\" a2=\"db-1\" a3=\"5432\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.344,
+   "line": "<14>1 2026-11-02T10:00:01.344000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613601.137:1003): item=0 name=\"/usr/bin/nc\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.538,
+   "line": "<14>1 2026-11-02T10:00:01.538000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.538:1004): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=59316 pid=14424 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"python3\" exe=\"/usr/bin/python3\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.934,
+   "line": "<14>1 2026-11-02T10:00:01.934000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613601.538:1004): argc=4 a0=\"python3\" a1=\"-m\" a2=\"http.server\" a3=\"8000\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2.267,
+   "line": "<14>1 2026-11-02T10:00:02.267000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613601.538:1004): item=0 name=\"/usr/bin/python3\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

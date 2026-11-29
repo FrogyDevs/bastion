@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "id": "ben-018-cron-jobs-running",
+ "title": "Scheduled cron jobs and crontab listing",
+ "description": "Backups and certbot run from cron; an admin lists crontabs.",
+ "tags": [
+  "persistence"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<78>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 CRON 32929 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.221,
+   "line": "<78>1 2026-11-02T10:00:00.221000+00:00 srv-web-1 CRON 23218 - -  (root) CMD (test -x /usr/bin/certbot && certbot -q renew)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1800.271,
+   "line": "<78>1 2026-11-02T10:30:00.271000+00:00 srv-web-1 CRON 47692 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1800.553,
+   "line": "<78>1 2026-11-02T10:30:00.553000+00:00 srv-web-1 CRON 62608 - -  (root) CMD (test -x /usr/bin/certbot && certbot -q renew)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3600.817,
+   "line": "<78>1 2026-11-02T11:00:00.817000+00:00 srv-web-1 CRON 12928 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3601.083,
+   "line": "<78>1 2026-11-02T11:00:01.083000+00:00 srv-web-1 CRON 34856 - -  (root) CMD (test -x /usr/bin/certbot && certbot -q renew)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5401.419,
+   "line": "<78>1 2026-11-02T11:30:01.419000+00:00 srv-web-1 CRON 52892 - -  (root) CMD (/usr/local/bin/backup.sh --quiet)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5401.699,
+   "line": "<78>1 2026-11-02T11:30:01.699000+00:00 srv-web-1 CRON 59299 - -  (root) CMD (test -x /usr/bin/certbot && certbot -q renew)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7201.907,
+   "line": "<78>1 2026-11-02T12:00:01.907000+00:00 srv-web-1 crontab 60546 - -  (alice) LIST (alice)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R09",
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

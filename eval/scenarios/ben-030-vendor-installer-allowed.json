@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "id": "ben-030-vendor-installer-allowed",
+ "title": "Docker install script (allowed)",
+ "description": "The documented 'curl get.docker.com | sh' install, allowed per tenant.",
+ "tags": [
+  "execution",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R12": {
+    "ignore_commands": [
+     "/usr/bin/sh -c curl -fsSL https://get.docker.com | sh"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/sh -c curl -fsSL https://get.docker.com | sh"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.138,
+   "line": "<86>1 2026-11-02T10:00:00.138000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

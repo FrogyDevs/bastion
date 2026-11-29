@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "id": "atk-029-silent-after-compromise",
+ "title": "Server goes silent after a root login",
+ "description": "After a root login the server stops sending logs (rsyslog killed with -9).",
+ "tags": [
+  "evasion",
+  "silence"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 62477 - -  Accepted password for root from 203.0.113.140 port 49741 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.084,
+   "line": "<86>1 2026-11-02T10:00:00.084000+00:00 srv-web-1 sshd 62477 - -  pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1200.394,
+   "action": "silence_check"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R03",
+   "R10"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R03",
+     "R10"
+    ],
+    "severity": "critical",
+    "playbook": "account_takeover"
+   }
+  ],
+  "severity": "critical",
+  "playbook": "account_takeover",
+  "notes": "R10 from KMU-SOC's own silence check; login + defense evasion escalates.",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

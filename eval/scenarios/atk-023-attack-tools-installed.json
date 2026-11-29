@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "id": "atk-023-attack-tools-installed",
+ "title": "Attack tools installed with apt",
+ "description": "nmap and hydra are installed on a web server.",
+ "tags": [
+  "packages"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  10:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.064,
+   "line": "<182>1 2026-11-02T10:00:00.064000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y nmap hydra"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.15,
+   "line": "<182>1 2026-11-02T10:00:00.150000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.264,
+   "line": "<182>1 2026-11-02T10:00:00.264000+00:00 srv-web-1 apt-history - - - Install: nmap:amd64 (1.0.0-1), hydra:amd64 (1.1.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.503,
+   "line": "<182>1 2026-11-02T10:00:00.503000+00:00 srv-web-1 dpkg - - - 2026-11-02 10:00:00 install nmap:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.665,
+   "line": "<182>1 2026-11-02T10:00:00.665000+00:00 srv-web-1 dpkg - - - 2026-11-02 10:00:00 install hydra:amd64 <none> 1.1.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.745,
+   "line": "<182>1 2026-11-02T10:00:00.745000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  10:00:00"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R11"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R11"
+    ],
+    "severity": "high",
+    "playbook": "investigate"
+   }
+  ],
+  "severity": "high",
+  "playbook": "investigate",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

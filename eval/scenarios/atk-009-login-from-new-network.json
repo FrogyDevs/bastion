@@ -1,0 +1,147 @@
+{
+ "schema_version": 1,
+ "id": "atk-009-login-from-new-network",
+ "title": "Login from a network the user never used",
+ "description": "carol logs in every day from the office; today from an unknown provider.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-23T09:34:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-23T09:34:00.000000+00:00 srv-web-1 sshd 50874 - -  Accepted password for carol from 198.51.100.28 port 36209 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.174,
+   "line": "<86>1 2026-10-23T09:34:00.174000+00:00 srv-web-1 sshd 50874 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85680.0,
+   "line": "<38>1 2026-10-24T09:22:00.000000+00:00 srv-web-1 sshd 18483 - -  Accepted password for carol from 198.51.100.28 port 54367 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85680.278,
+   "line": "<86>1 2026-10-24T09:22:00.278000+00:00 srv-web-1 sshd 18483 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172680.0,
+   "line": "<38>1 2026-10-25T09:32:00.000000+00:00 srv-web-1 sshd 6249 - -  Accepted password for carol from 198.51.100.33 port 57739 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172680.388,
+   "line": "<86>1 2026-10-25T09:32:00.388000+00:00 srv-web-1 sshd 6249 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259080.0,
+   "line": "<38>1 2026-10-26T09:32:00.000000+00:00 srv-web-1 sshd 25537 - -  Accepted password for carol from 198.51.100.28 port 58515 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259080.301,
+   "line": "<86>1 2026-10-26T09:32:00.301000+00:00 srv-web-1 sshd 25537 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 344640.0,
+   "line": "<38>1 2026-10-27T09:18:00.000000+00:00 srv-web-1 sshd 22397 - -  Accepted password for carol from 198.51.100.22 port 43258 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 344640.266,
+   "line": "<86>1 2026-10-27T09:18:00.266000+00:00 srv-web-1 sshd 22397 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 432540.0,
+   "line": "<38>1 2026-10-28T09:43:00.000000+00:00 srv-web-1 sshd 45643 - -  Accepted password for carol from 198.51.100.21 port 34936 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 432540.359,
+   "line": "<86>1 2026-10-28T09:43:00.359000+00:00 srv-web-1 sshd 45643 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 517080.0,
+   "line": "<38>1 2026-10-29T09:12:00.000000+00:00 srv-web-1 sshd 38985 - -  Accepted password for carol from 198.51.100.20 port 50083 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 517080.254,
+   "line": "<86>1 2026-10-29T09:12:00.254000+00:00 srv-web-1 sshd 38985 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 602880.0,
+   "line": "<38>1 2026-10-30T09:02:00.000000+00:00 srv-web-1 sshd 25908 - -  Accepted password for carol from 198.51.100.36 port 55721 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 602880.216,
+   "line": "<86>1 2026-10-30T09:02:00.216000+00:00 srv-web-1 sshd 25908 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 689520.0,
+   "line": "<38>1 2026-10-31T09:06:00.000000+00:00 srv-web-1 sshd 23027 - -  Accepted password for carol from 198.51.100.29 port 55493 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 689520.09,
+   "line": "<86>1 2026-10-31T09:06:00.090000+00:00 srv-web-1 sshd 23027 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 776400.0,
+   "line": "<38>1 2026-11-01T09:14:00.000000+00:00 srv-web-1 sshd 61563 - -  Accepted password for carol from 198.51.100.23 port 43196 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 776400.289,
+   "line": "<86>1 2026-11-01T09:14:00.289000+00:00 srv-web-1 sshd 61563 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 865560.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 57781 - -  Accepted password for carol from 203.0.113.140 port 38861 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 865560.257,
+   "line": "<86>1 2026-11-02T10:00:00.257000+00:00 srv-web-1 sshd 57781 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R04"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R04"
+    ],
+    "severity": "low",
+    "playbook": "investigate"
+   }
+  ],
+  "severity": "low",
+  "playbook": "investigate",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

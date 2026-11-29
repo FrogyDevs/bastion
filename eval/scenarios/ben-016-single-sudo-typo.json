@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "id": "ben-016-single-sudo-typo",
+ "title": "One sudo typo, then success",
+ "description": "bob mistypes his sudo password once and then succeeds.",
+ "tags": [
+  "privilege"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<81>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    bob : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/systemctl reload nginx"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5.276,
+   "line": "<85>1 2026-11-02T10:00:05.276000+00:00 srv-web-1 sudo - - -    bob : PWD=/home/bob ; USER=root ; COMMAND=/usr/bin/systemctl reload nginx"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5.304,
+   "line": "<86>1 2026-11-02T10:00:05.304000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by bob(uid=1001)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5.514,
+   "line": "<37>1 2026-11-02T10:00:05.514000+00:00 srv-web-1 su 58809 - -  (to root) bob on pts/0"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R08"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "id": "ben-022-reading-logs",
+ "title": "Admins read and follow logs",
+ "description": "tail, less and journalctl over /var/log, audited as exec.",
+ "tags": [
+  "auditd",
+  "evasion"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<14>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.000:1001): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=18585 pid=55010 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=7 comm=\"tail\" exe=\"/usr/bin/tail\" subj=unconfined key=\"kmusoc_exec_root\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.011,
+   "line": "<14>1 2026-11-02T10:00:00.011000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613600.000:1001): argc=3 a0=\"tail\" a1=\"-f\" a2=\"/var/log/syslog\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.271,
+   "line": "<14>1 2026-11-02T10:00:00.271000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613600.000:1001): item=0 name=\"/usr/bin/tail\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 20.423,
+   "line": "<14>1 2026-11-02T10:00:20.423000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613620.423:1002): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=28075 pid=32813 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=7 comm=\"less\" exe=\"/usr/bin/less\" subj=unconfined key=\"kmusoc_exec_root\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 20.478,
+   "line": "<14>1 2026-11-02T10:00:20.478000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613620.423:1002): argc=2 a0=\"less\" a1=\"/var/log/auth.log\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 20.663,
+   "line": "<14>1 2026-11-02T10:00:20.663000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613620.423:1002): item=0 name=\"/usr/bin/less\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 40.988,
+   "line": "<14>1 2026-11-02T10:00:40.988000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613640.988:1003): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=43763 pid=32962 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=7 comm=\"journalctl\" exe=\"/usr/bin/journalctl\" subj=unconfined key=\"kmusoc_exec_root\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 41.035,
+   "line": "<14>1 2026-11-02T10:00:41.035000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613640.988:1003): argc=3 a0=\"journalctl\" a1=\"-u\" a2=\"ssh\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 41.288,
+   "line": "<14>1 2026-11-02T10:00:41.288000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613640.988:1003): item=0 name=\"/usr/bin/journalctl\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 61.68,
+   "line": "<14>1 2026-11-02T10:01:01.680000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613661.680:1004): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=14877 pid=6903 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=7 comm=\"auditctl\" exe=\"/usr/bin/auditctl\" subj=unconfined key=\"kmusoc_exec_root\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 61.713,
+   "line": "<14>1 2026-11-02T10:01:01.713000+00:00 srv-web-1 audisp-syslog 901 - -  type=EXECVE msg=audit(1793613661.680:1004): argc=2 a0=\"auditctl\" a1=\"-l\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 61.741,
+   "line": "<14>1 2026-11-02T10:01:01.741000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613661.680:1004): item=0 name=\"/usr/bin/auditctl\" inode=1310801 dev=08:01 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R10",
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

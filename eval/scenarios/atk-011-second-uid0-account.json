@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "id": "atk-011-second-uid0-account",
+ "title": "Second UID 0 account",
+ "description": "An account 'toor' is created with UID 0, a hidden root.",
+ "tags": [
+  "accounts"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 useradd 37107 - -  new group: name=toor, GID=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.393,
+   "line": "<86>1 2026-11-02T10:00:00.393000+00:00 srv-web-1 useradd 37107 - -  new user: name=toor, UID=0, GID=0, home=/home/toor, shell=/bin/bash, from=/dev/pts/0"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R05"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R05"
+    ],
+    "severity": "critical",
+    "playbook": "lock_user"
+   }
+  ],
+  "severity": "critical",
+  "playbook": "lock_user",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

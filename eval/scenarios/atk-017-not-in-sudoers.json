@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "id": "atk-017-not-in-sudoers",
+ "title": "Service account tries sudo",
+ "description": "www-data, which has no sudo rights, tries sudo (typical after a web shell).",
+ "tags": [
+  "privilege",
+  "webshell"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<81>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    www-data : user NOT in sudoers ; TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/usr/bin/id"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R08"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R08"
+    ],
+    "severity": "high",
+    "playbook": "contain_execution"
+   }
+  ],
+  "severity": "high",
+  "playbook": "contain_execution",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

@@ -1,0 +1,65 @@
+{
+ "schema_version": 1,
+ "id": "ben-006-root-from-jump-host",
+ "title": "root login from the admin jump host",
+ "description": "Configuration runs log in as root from the jump host, allowed by tenant config.",
+ "tags": [
+  "ssh",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R03": {
+    "allow_root_from": [
+     "192.0.2.0/28"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 40765 - -  Accepted publickey for root from 192.0.2.10 port 58618 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.327,
+   "line": "<86>1 2026-11-02T10:00:00.327000+00:00 srv-web-1 sshd 40765 - -  pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1200.338,
+   "line": "<38>1 2026-11-02T10:20:00.338000+00:00 srv-web-1 sshd 12564 - -  Accepted publickey for root from 192.0.2.10 port 46156 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1200.453,
+   "line": "<86>1 2026-11-02T10:20:00.453000+00:00 srv-web-1 sshd 12564 - -  pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2400.529,
+   "line": "<38>1 2026-11-02T10:40:00.529000+00:00 srv-web-1 sshd 29411 - -  Accepted publickey for root from 192.0.2.10 port 45734 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2400.839,
+   "line": "<86>1 2026-11-02T10:40:00.839000+00:00 srv-web-1 sshd 29411 - -  pam_unix(sshd:session): session opened for user root(uid=0) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R03"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

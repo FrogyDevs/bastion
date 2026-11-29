@@ -1,0 +1,181 @@
+{
+ "schema_version": 1,
+ "id": "ben-026-unattended-upgrades",
+ "title": "Nightly unattended upgrades",
+ "description": "unattended-upgrades upgrades packages at 06:00 as every day.",
+ "tags": [
+  "packages"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-12T06:05:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.249,
+   "line": "<182>1 2026-10-12T06:05:00.249000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.365,
+   "line": "<182>1 2026-10-12T06:05:00.365000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.548,
+   "line": "<182>1 2026-10-12T06:05:00.548000+00:00 srv-web-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.912,
+   "line": "<182>1 2026-10-12T06:05:00.912000+00:00 srv-web-1 dpkg - - - 2026-10-12 06:05:00 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.052,
+   "line": "<182>1 2026-10-12T06:05:01.052000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-12  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.318,
+   "line": "<182>1 2026-10-19T06:05:00.318000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.565,
+   "line": "<182>1 2026-10-19T06:05:00.565000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.95,
+   "line": "<182>1 2026-10-19T06:05:00.950000+00:00 srv-web-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604801.128,
+   "line": "<182>1 2026-10-19T06:05:01.128000+00:00 srv-web-1 dpkg - - - 2026-10-19 06:05:01 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604801.489,
+   "line": "<182>1 2026-10-19T06:05:01.489000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-19  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.022,
+   "line": "<182>1 2026-10-26T06:05:00.022000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.186,
+   "line": "<182>1 2026-10-26T06:05:00.186000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.308,
+   "line": "<182>1 2026-10-26T06:05:00.308000+00:00 srv-web-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.528,
+   "line": "<182>1 2026-10-26T06:05:00.528000+00:00 srv-web-1 dpkg - - - 2026-10-26 06:05:00 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.73,
+   "line": "<182>1 2026-10-26T06:05:00.730000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.066,
+   "line": "<182>1 2026-10-30T06:05:00.066000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.256,
+   "line": "<182>1 2026-10-30T06:05:00.256000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.478,
+   "line": "<182>1 2026-10-30T06:05:00.478000+00:00 srv-web-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.874,
+   "line": "<182>1 2026-10-30T06:05:00.874000+00:00 srv-web-1 dpkg - - - 2026-10-30 06:05:00 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555201.154,
+   "line": "<182>1 2026-10-30T06:05:01.154000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-30  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.0,
+   "line": "<182>1 2026-11-02T06:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  06:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.241,
+   "line": "<182>1 2026-11-02T06:00:00.241000+00:00 srv-web-1 apt-history - - - Commandline: /usr/bin/unattended-upgrade"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.488,
+   "line": "<182>1 2026-11-02T06:00:00.488000+00:00 srv-web-1 apt-history - - - Upgrade: openssl:amd64 (1.0.0-1, 1.0.1-1), libssl3:amd64 (1.1.0-1, 1.1.1-1), curl:amd64 (1.2.0-1, 1.2.1-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.606,
+   "line": "<182>1 2026-11-02T06:00:00.606000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 upgrade openssl:amd64 1.0.0-1 1.0.1-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.754,
+   "line": "<182>1 2026-11-02T06:00:00.754000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 upgrade libssl3:amd64 1.1.0-1 1.1.1-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.828,
+   "line": "<182>1 2026-11-02T06:00:00.828000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:00:00 upgrade curl:amd64 1.2.0-1 1.2.1-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814100.899,
+   "line": "<182>1 2026-11-02T06:00:00.899000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  06:00:00"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R11"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "schema_version": 1,
+ "id": "ben-011-onboarding-new-admin",
+ "title": "A new admin is added to sudo during onboarding",
+ "description": "IT adds the new colleague 'ops-jo' to sudo; tenant ignores ops-* accounts.",
+ "tags": [
+  "accounts",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R05": {
+    "ignore_users": [
+     "ops-*"
+    ]
+   },
+   "R06": {
+    "ignore_users": [
+     "ops-*"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 useradd 24369 - -  new group: name=ops-jo, GID=1006"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.067,
+   "line": "<86>1 2026-11-02T10:00:00.067000+00:00 srv-web-1 useradd 24369 - -  new user: name=ops-jo, UID=1006, GID=1006, home=/home/ops-jo, shell=/bin/bash, from=/dev/pts/0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.347,
+   "line": "<86>1 2026-11-02T10:00:00.347000+00:00 srv-web-1 usermod 59090 - -  add 'ops-jo' to group 'sudo'"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.721,
+   "line": "<86>1 2026-11-02T10:00:00.721000+00:00 srv-web-1 usermod 59090 - -  add 'ops-jo' to shadow group 'sudo'"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R06"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

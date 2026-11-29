@@ -1,0 +1,107 @@
+{
+ "schema_version": 1,
+ "id": "atk-016-unknown-key-login",
+ "title": "Login with a key never seen for that user",
+ "description": "deploy logs in with the same key every day; today with a different key.",
+ "tags": [
+  "ssh-keys"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-27T09:41:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-27T09:41:00.000000+00:00 srv-web-1 sshd 57829 - -  Accepted publickey for deploy from 192.0.2.23 port 41514 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.388,
+   "line": "<86>1 2026-10-27T09:41:00.388000+00:00 srv-web-1 sshd 57829 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 84960.0,
+   "line": "<38>1 2026-10-28T09:17:00.000000+00:00 srv-web-1 sshd 44302 - -  Accepted publickey for deploy from 192.0.2.34 port 48102 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 84960.185,
+   "line": "<86>1 2026-10-28T09:17:00.185000+00:00 srv-web-1 sshd 44302 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172680.0,
+   "line": "<38>1 2026-10-29T09:39:00.000000+00:00 srv-web-1 sshd 17899 - -  Accepted publickey for deploy from 192.0.2.22 port 35495 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172680.374,
+   "line": "<86>1 2026-10-29T09:39:00.374000+00:00 srv-web-1 sshd 17899 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 258720.0,
+   "line": "<38>1 2026-10-30T09:33:00.000000+00:00 srv-web-1 sshd 53290 - -  Accepted publickey for deploy from 192.0.2.27 port 57652 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 258720.027,
+   "line": "<86>1 2026-10-30T09:33:00.027000+00:00 srv-web-1 sshd 53290 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 344940.0,
+   "line": "<38>1 2026-10-31T09:30:00.000000+00:00 srv-web-1 sshd 21947 - -  Accepted publickey for deploy from 192.0.2.32 port 52856 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 344940.306,
+   "line": "<86>1 2026-10-31T09:30:00.306000+00:00 srv-web-1 sshd 21947 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 430440.0,
+   "line": "<38>1 2026-11-01T09:15:00.000000+00:00 srv-web-1 sshd 51312 - -  Accepted publickey for deploy from 192.0.2.33 port 34519 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 430440.265,
+   "line": "<86>1 2026-11-01T09:15:00.265000+00:00 srv-web-1 sshd 51312 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 519540.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 33667 - -  Accepted publickey for deploy from 192.0.2.25 port 51291 ssh2: ED25519 SHA256:Zx8cV7bN6mQ5wE4rT3yU2iO1pA0sD9fG8hJ7kL6zX5c"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 519540.229,
+   "line": "<86>1 2026-11-02T10:00:00.229000+00:00 srv-web-1 sshd 33667 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R07"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R07"
+    ],
+    "severity": "medium",
+    "playbook": "remove_ssh_key"
+   }
+  ],
+  "severity": "medium",
+  "playbook": "remove_ssh_key",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

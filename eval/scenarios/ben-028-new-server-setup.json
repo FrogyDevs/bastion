@@ -1,0 +1,97 @@
+{
+ "schema_version": 1,
+ "id": "ben-028-new-server-setup",
+ "title": "New server's initial setup",
+ "description": "A fresh server installs its stack on day one at an odd hour.",
+ "tags": [
+  "new-server",
+  "packages"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-01T23:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-11-01T23:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-01  23:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.037,
+   "line": "<182>1 2026-11-01T23:00:00.037000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y nginx postgresql-16 redis-server"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.354,
+   "line": "<182>1 2026-11-01T23:00:00.354000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.666,
+   "line": "<182>1 2026-11-01T23:00:00.666000+00:00 srv-web-1 apt-history - - - Install: nginx:amd64 (1.0.0-1), postgresql-16:amd64 (1.1.0-1), redis-server:amd64 (1.2.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.805,
+   "line": "<182>1 2026-11-01T23:00:00.805000+00:00 srv-web-1 dpkg - - - 2026-11-01 23:00:00 install nginx:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.985,
+   "line": "<182>1 2026-11-01T23:00:00.985000+00:00 srv-web-1 dpkg - - - 2026-11-01 23:00:00 install postgresql-16:amd64 <none> 1.1.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.213,
+   "line": "<182>1 2026-11-01T23:00:01.213000+00:00 srv-web-1 dpkg - - - 2026-11-01 23:00:01 install redis-server:amd64 <none> 1.2.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1.454,
+   "line": "<182>1 2026-11-01T23:00:01.454000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-01  23:00:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39600.0,
+   "line": "<182>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  10:00:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39600.256,
+   "line": "<182>1 2026-11-02T10:00:00.256000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y certbot"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39600.598,
+   "line": "<182>1 2026-11-02T10:00:00.598000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39600.872,
+   "line": "<182>1 2026-11-02T10:00:00.872000+00:00 srv-web-1 apt-history - - - Install: certbot:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39600.901,
+   "line": "<182>1 2026-11-02T10:00:00.901000+00:00 srv-web-1 dpkg - - - 2026-11-02 10:00:00 install certbot:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 39601.156,
+   "line": "<182>1 2026-11-02T10:00:01.156000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  10:00:01"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R11"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

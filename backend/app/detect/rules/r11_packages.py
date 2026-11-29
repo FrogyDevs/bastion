@@ -73,7 +73,7 @@ class Packages(Rule):
         drafts: dict[str, AlertDraft] = {}
 
         def flag(e: EventView, kind: str, title: str, severity: Severity) -> None:
-            pkg = e.target_package or "?"
+            pkg = (e.target_package or "?").partition(":")[0]
             op = e.type.removeprefix("package_")
             key = f"{kind}:{e.server_id}:{pkg}:{op}:{bucket(e.time, timedelta(hours=1))}"
             if key in drafts:  # apt and dpkg both log the same change
@@ -99,7 +99,9 @@ class Packages(Rule):
             )
 
         for e in events:
-            server, pkg = str(e.server_id), e.target_package
+            server = str(e.server_id)
+            # apt and dpkg log "name:arch" (nmap:amd64); lists hold bare names.
+            pkg = (e.target_package or "").partition(":")[0]
             if not pkg or e.type not in CHANGES:
                 continue
             first.setdefault(server, e.time)
@@ -126,7 +128,7 @@ class Packages(Rule):
 
         out = list(drafts.values())
         for (server, b), group in unusual.items():
-            names = sorted({e.target_package or "?" for e in group})
+            names = sorted({(e.target_package or "?").partition(":")[0] for e in group})
             out.append(
                 AlertDraft(
                     dedup_key=f"unusual:{server}:{b}",

@@ -1,0 +1,489 @@
+{
+ "schema_version": 1,
+ "id": "ben-003-monitoring-key-logins",
+ "title": "Monitoring logs in every five minutes",
+ "description": "nagios logs in with its key from the monitoring host all day.",
+ "tags": [
+  "monitoring",
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-01T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-11-01T10:00:00.000000+00:00 srv-web-1 sshd 11588 - -  Accepted publickey for nagios from 192.0.2.50 port 47147 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.344,
+   "line": "<86>1 2026-11-01T10:00:00.344000+00:00 srv-web-1 sshd 11588 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 300.403,
+   "line": "<38>1 2026-11-01T10:05:00.403000+00:00 srv-web-1 sshd 41901 - -  Accepted publickey for nagios from 192.0.2.50 port 48452 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 300.427,
+   "line": "<86>1 2026-11-01T10:05:00.427000+00:00 srv-web-1 sshd 41901 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 600.58,
+   "line": "<38>1 2026-11-01T10:10:00.580000+00:00 srv-web-1 sshd 39651 - -  Accepted publickey for nagios from 192.0.2.50 port 50519 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 600.857,
+   "line": "<86>1 2026-11-01T10:10:00.857000+00:00 srv-web-1 sshd 39651 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 901.051,
+   "line": "<38>1 2026-11-01T10:15:01.051000+00:00 srv-web-1 sshd 23216 - -  Accepted publickey for nagios from 192.0.2.50 port 36660 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 901.423,
+   "line": "<86>1 2026-11-01T10:15:01.423000+00:00 srv-web-1 sshd 23216 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1201.612,
+   "line": "<38>1 2026-11-01T10:20:01.612000+00:00 srv-web-1 sshd 48635 - -  Accepted publickey for nagios from 192.0.2.50 port 41615 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1201.811,
+   "line": "<86>1 2026-11-01T10:20:01.811000+00:00 srv-web-1 sshd 48635 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1502.079,
+   "line": "<38>1 2026-11-01T10:25:02.079000+00:00 srv-web-1 sshd 50537 - -  Accepted publickey for nagios from 192.0.2.50 port 45881 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1502.431,
+   "line": "<86>1 2026-11-01T10:25:02.431000+00:00 srv-web-1 sshd 50537 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1802.738,
+   "line": "<38>1 2026-11-01T10:30:02.738000+00:00 srv-web-1 sshd 12067 - -  Accepted publickey for nagios from 192.0.2.50 port 55860 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1802.863,
+   "line": "<86>1 2026-11-01T10:30:02.863000+00:00 srv-web-1 sshd 12067 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2102.874,
+   "line": "<38>1 2026-11-01T10:35:02.874000+00:00 srv-web-1 sshd 44315 - -  Accepted publickey for nagios from 192.0.2.50 port 58035 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2103.149,
+   "line": "<86>1 2026-11-01T10:35:03.149000+00:00 srv-web-1 sshd 44315 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2403.469,
+   "line": "<38>1 2026-11-01T10:40:03.469000+00:00 srv-web-1 sshd 59345 - -  Accepted publickey for nagios from 192.0.2.50 port 37620 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2403.793,
+   "line": "<86>1 2026-11-01T10:40:03.793000+00:00 srv-web-1 sshd 59345 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2704.167,
+   "line": "<38>1 2026-11-01T10:45:04.167000+00:00 srv-web-1 sshd 8902 - -  Accepted publickey for nagios from 192.0.2.50 port 48560 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 2704.417,
+   "line": "<86>1 2026-11-01T10:45:04.417000+00:00 srv-web-1 sshd 8902 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3004.689,
+   "line": "<38>1 2026-11-01T10:50:04.689000+00:00 srv-web-1 sshd 21949 - -  Accepted publickey for nagios from 192.0.2.50 port 32895 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3005.048,
+   "line": "<86>1 2026-11-01T10:50:05.048000+00:00 srv-web-1 sshd 21949 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3305.411,
+   "line": "<38>1 2026-11-01T10:55:05.411000+00:00 srv-web-1 sshd 9413 - -  Accepted publickey for nagios from 192.0.2.50 port 43270 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3305.565,
+   "line": "<86>1 2026-11-01T10:55:05.565000+00:00 srv-web-1 sshd 9413 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3605.662,
+   "line": "<38>1 2026-11-01T11:00:05.662000+00:00 srv-web-1 sshd 46931 - -  Accepted publickey for nagios from 192.0.2.50 port 34919 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3605.932,
+   "line": "<86>1 2026-11-01T11:00:05.932000+00:00 srv-web-1 sshd 46931 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3906.243,
+   "line": "<38>1 2026-11-01T11:05:06.243000+00:00 srv-web-1 sshd 47141 - -  Accepted publickey for nagios from 192.0.2.50 port 54637 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 3906.414,
+   "line": "<86>1 2026-11-01T11:05:06.414000+00:00 srv-web-1 sshd 47141 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4206.524,
+   "line": "<38>1 2026-11-01T11:10:06.524000+00:00 srv-web-1 sshd 55098 - -  Accepted publickey for nagios from 192.0.2.50 port 36774 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4206.558,
+   "line": "<86>1 2026-11-01T11:10:06.558000+00:00 srv-web-1 sshd 55098 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4506.892,
+   "line": "<38>1 2026-11-01T11:15:06.892000+00:00 srv-web-1 sshd 23430 - -  Accepted publickey for nagios from 192.0.2.50 port 58140 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4507.052,
+   "line": "<86>1 2026-11-01T11:15:07.052000+00:00 srv-web-1 sshd 23430 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4807.129,
+   "line": "<38>1 2026-11-01T11:20:07.129000+00:00 srv-web-1 sshd 56216 - -  Accepted publickey for nagios from 192.0.2.50 port 47500 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4807.28,
+   "line": "<86>1 2026-11-01T11:20:07.280000+00:00 srv-web-1 sshd 56216 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5107.459,
+   "line": "<38>1 2026-11-01T11:25:07.459000+00:00 srv-web-1 sshd 16402 - -  Accepted publickey for nagios from 192.0.2.50 port 57235 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5107.511,
+   "line": "<86>1 2026-11-01T11:25:07.511000+00:00 srv-web-1 sshd 16402 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5407.717,
+   "line": "<38>1 2026-11-01T11:30:07.717000+00:00 srv-web-1 sshd 4963 - -  Accepted publickey for nagios from 192.0.2.50 port 43075 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5408.082,
+   "line": "<86>1 2026-11-01T11:30:08.082000+00:00 srv-web-1 sshd 4963 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5708.18,
+   "line": "<38>1 2026-11-01T11:35:08.180000+00:00 srv-web-1 sshd 50600 - -  Accepted publickey for nagios from 192.0.2.50 port 38516 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 5708.474,
+   "line": "<86>1 2026-11-01T11:35:08.474000+00:00 srv-web-1 sshd 50600 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6008.547,
+   "line": "<38>1 2026-11-01T11:40:08.547000+00:00 srv-web-1 sshd 27463 - -  Accepted publickey for nagios from 192.0.2.50 port 38943 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6008.765,
+   "line": "<86>1 2026-11-01T11:40:08.765000+00:00 srv-web-1 sshd 27463 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6308.836,
+   "line": "<38>1 2026-11-01T11:45:08.836000+00:00 srv-web-1 sshd 4091 - -  Accepted publickey for nagios from 192.0.2.50 port 56333 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6308.853,
+   "line": "<86>1 2026-11-01T11:45:08.853000+00:00 srv-web-1 sshd 4091 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6609.081,
+   "line": "<38>1 2026-11-01T11:50:09.081000+00:00 srv-web-1 sshd 13874 - -  Accepted publickey for nagios from 192.0.2.50 port 49932 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6609.174,
+   "line": "<86>1 2026-11-01T11:50:09.174000+00:00 srv-web-1 sshd 13874 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6909.347,
+   "line": "<38>1 2026-11-01T11:55:09.347000+00:00 srv-web-1 sshd 1317 - -  Accepted publickey for nagios from 192.0.2.50 port 60281 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 6909.645,
+   "line": "<86>1 2026-11-01T11:55:09.645000+00:00 srv-web-1 sshd 1317 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7210.006,
+   "line": "<38>1 2026-11-01T12:00:10.006000+00:00 srv-web-1 sshd 25285 - -  Accepted publickey for nagios from 192.0.2.50 port 47170 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7210.119,
+   "line": "<86>1 2026-11-01T12:00:10.119000+00:00 srv-web-1 sshd 25285 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7510.48,
+   "line": "<38>1 2026-11-01T12:05:10.480000+00:00 srv-web-1 sshd 48919 - -  Accepted publickey for nagios from 192.0.2.50 port 43830 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7510.531,
+   "line": "<86>1 2026-11-01T12:05:10.531000+00:00 srv-web-1 sshd 48919 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7810.789,
+   "line": "<38>1 2026-11-01T12:10:10.789000+00:00 srv-web-1 sshd 12482 - -  Accepted publickey for nagios from 192.0.2.50 port 50799 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 7810.848,
+   "line": "<86>1 2026-11-01T12:10:10.848000+00:00 srv-web-1 sshd 12482 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8111.174,
+   "line": "<38>1 2026-11-01T12:15:11.174000+00:00 srv-web-1 sshd 34068 - -  Accepted publickey for nagios from 192.0.2.50 port 48142 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8111.459,
+   "line": "<86>1 2026-11-01T12:15:11.459000+00:00 srv-web-1 sshd 34068 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8411.711,
+   "line": "<38>1 2026-11-01T12:20:11.711000+00:00 srv-web-1 sshd 27534 - -  Accepted publickey for nagios from 192.0.2.50 port 57176 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8411.854,
+   "line": "<86>1 2026-11-01T12:20:11.854000+00:00 srv-web-1 sshd 27534 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8712.143,
+   "line": "<38>1 2026-11-01T12:25:12.143000+00:00 srv-web-1 sshd 60112 - -  Accepted publickey for nagios from 192.0.2.50 port 49881 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8712.268,
+   "line": "<86>1 2026-11-01T12:25:12.268000+00:00 srv-web-1 sshd 60112 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9012.4,
+   "line": "<38>1 2026-11-01T12:30:12.400000+00:00 srv-web-1 sshd 38061 - -  Accepted publickey for nagios from 192.0.2.50 port 37427 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9012.669,
+   "line": "<86>1 2026-11-01T12:30:12.669000+00:00 srv-web-1 sshd 38061 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9313.061,
+   "line": "<38>1 2026-11-01T12:35:13.061000+00:00 srv-web-1 sshd 15013 - -  Accepted publickey for nagios from 192.0.2.50 port 33312 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9313.44,
+   "line": "<86>1 2026-11-01T12:35:13.440000+00:00 srv-web-1 sshd 15013 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9613.68,
+   "line": "<38>1 2026-11-01T12:40:13.680000+00:00 srv-web-1 sshd 6209 - -  Accepted publickey for nagios from 192.0.2.50 port 55926 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9613.982,
+   "line": "<86>1 2026-11-01T12:40:13.982000+00:00 srv-web-1 sshd 6209 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9914.158,
+   "line": "<38>1 2026-11-01T12:45:14.158000+00:00 srv-web-1 sshd 22182 - -  Accepted publickey for nagios from 192.0.2.50 port 34394 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9914.354,
+   "line": "<86>1 2026-11-01T12:45:14.354000+00:00 srv-web-1 sshd 22182 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10214.679,
+   "line": "<38>1 2026-11-01T12:50:14.679000+00:00 srv-web-1 sshd 31736 - -  Accepted publickey for nagios from 192.0.2.50 port 59045 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10214.929,
+   "line": "<86>1 2026-11-01T12:50:14.929000+00:00 srv-web-1 sshd 31736 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10515.322,
+   "line": "<38>1 2026-11-01T12:55:15.322000+00:00 srv-web-1 sshd 40969 - -  Accepted publickey for nagios from 192.0.2.50 port 48199 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10515.594,
+   "line": "<86>1 2026-11-01T12:55:15.594000+00:00 srv-web-1 sshd 40969 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10815.743,
+   "line": "<38>1 2026-11-01T13:00:15.743000+00:00 srv-web-1 sshd 29610 - -  Accepted publickey for nagios from 192.0.2.50 port 47129 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 10815.952,
+   "line": "<86>1 2026-11-01T13:00:15.952000+00:00 srv-web-1 sshd 29610 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11116.079,
+   "line": "<38>1 2026-11-01T13:05:16.079000+00:00 srv-web-1 sshd 34711 - -  Accepted publickey for nagios from 192.0.2.50 port 42113 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11116.265,
+   "line": "<86>1 2026-11-01T13:05:16.265000+00:00 srv-web-1 sshd 34711 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11416.307,
+   "line": "<38>1 2026-11-01T13:10:16.307000+00:00 srv-web-1 sshd 21662 - -  Accepted publickey for nagios from 192.0.2.50 port 39556 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11416.441,
+   "line": "<86>1 2026-11-01T13:10:16.441000+00:00 srv-web-1 sshd 21662 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11716.727,
+   "line": "<38>1 2026-11-01T13:15:16.727000+00:00 srv-web-1 sshd 6549 - -  Accepted publickey for nagios from 192.0.2.50 port 57700 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 11717.007,
+   "line": "<86>1 2026-11-01T13:15:17.007000+00:00 srv-web-1 sshd 6549 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86400.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 19181 - -  Accepted publickey for nagios from 192.0.2.50 port 39853 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86400.113,
+   "line": "<86>1 2026-11-02T10:00:00.113000+00:00 srv-web-1 sshd 19181 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86700.272,
+   "line": "<38>1 2026-11-02T10:05:00.272000+00:00 srv-web-1 sshd 7172 - -  Accepted publickey for nagios from 192.0.2.50 port 58959 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86700.439,
+   "line": "<86>1 2026-11-02T10:05:00.439000+00:00 srv-web-1 sshd 7172 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87000.718,
+   "line": "<38>1 2026-11-02T10:10:00.718000+00:00 srv-web-1 sshd 8101 - -  Accepted publickey for nagios from 192.0.2.50 port 41983 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87001.033,
+   "line": "<86>1 2026-11-02T10:10:01.033000+00:00 srv-web-1 sshd 8101 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87301.292,
+   "line": "<38>1 2026-11-02T10:15:01.292000+00:00 srv-web-1 sshd 6785 - -  Accepted publickey for nagios from 192.0.2.50 port 50642 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87301.501,
+   "line": "<86>1 2026-11-02T10:15:01.501000+00:00 srv-web-1 sshd 6785 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87601.686,
+   "line": "<38>1 2026-11-02T10:20:01.686000+00:00 srv-web-1 sshd 60085 - -  Accepted publickey for nagios from 192.0.2.50 port 51920 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87602.066,
+   "line": "<86>1 2026-11-02T10:20:02.066000+00:00 srv-web-1 sshd 60085 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87902.162,
+   "line": "<38>1 2026-11-02T10:25:02.162000+00:00 srv-web-1 sshd 7103 - -  Accepted publickey for nagios from 192.0.2.50 port 34980 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87902.279,
+   "line": "<86>1 2026-11-02T10:25:02.279000+00:00 srv-web-1 sshd 7103 - -  pam_unix(sshd:session): session opened for user nagios(uid=1004) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R01",
+   "R04",
+   "R07"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

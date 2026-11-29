@@ -1,0 +1,267 @@
+{
+ "schema_version": 1,
+ "id": "ben-002-office-nat-typos",
+ "title": "Several office users mistype once",
+ "description": "Four people behind the office NAT each fail once and log in.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-29T09:11:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-29T09:11:00.000000+00:00 srv-web-1 sshd 62202 - -  Accepted password for deploy from 198.51.100.23 port 43228 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.115,
+   "line": "<86>1 2026-10-29T09:11:00.115000+00:00 srv-web-1 sshd 62202 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 240.0,
+   "line": "<38>1 2026-10-29T09:15:00.000000+00:00 srv-web-1 sshd 60110 - -  Accepted password for carol from 198.51.100.38 port 45367 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 240.033,
+   "line": "<86>1 2026-10-29T09:15:00.033000+00:00 srv-web-1 sshd 60110 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1080.0,
+   "line": "<38>1 2026-10-29T09:29:00.000000+00:00 srv-web-1 sshd 36172 - -  Accepted password for alice from 198.51.100.35 port 40648 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1080.35,
+   "line": "<86>1 2026-10-29T09:29:00.350000+00:00 srv-web-1 sshd 36172 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1620.0,
+   "line": "<38>1 2026-10-29T09:38:00.000000+00:00 srv-web-1 sshd 23404 - -  Accepted password for bob from 198.51.100.36 port 53677 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1620.305,
+   "line": "<86>1 2026-10-29T09:38:00.305000+00:00 srv-web-1 sshd 23404 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86640.0,
+   "line": "<38>1 2026-10-30T09:15:00.000000+00:00 srv-web-1 sshd 18651 - -  Accepted password for carol from 198.51.100.29 port 51870 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 86640.159,
+   "line": "<86>1 2026-10-30T09:15:00.159000+00:00 srv-web-1 sshd 18651 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87060.0,
+   "line": "<38>1 2026-10-30T09:22:00.000000+00:00 srv-web-1 sshd 50834 - -  Accepted password for bob from 198.51.100.20 port 34834 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87060.072,
+   "line": "<86>1 2026-10-30T09:22:00.072000+00:00 srv-web-1 sshd 50834 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 88200.0,
+   "line": "<38>1 2026-10-30T09:41:00.000000+00:00 srv-web-1 sshd 41398 - -  Accepted password for alice from 198.51.100.21 port 33691 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 88200.248,
+   "line": "<86>1 2026-10-30T09:41:00.248000+00:00 srv-web-1 sshd 41398 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 88620.0,
+   "line": "<38>1 2026-10-30T09:48:00.000000+00:00 srv-web-1 sshd 21994 - -  Accepted password for deploy from 198.51.100.27 port 47297 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 88620.364,
+   "line": "<86>1 2026-10-30T09:48:00.364000+00:00 srv-web-1 sshd 21994 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.0,
+   "line": "<38>1 2026-10-31T09:11:00.000000+00:00 srv-web-1 sshd 61798 - -  Accepted password for deploy from 198.51.100.28 port 38033 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.066,
+   "line": "<86>1 2026-10-31T09:11:00.066000+00:00 srv-web-1 sshd 61798 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 173760.0,
+   "line": "<38>1 2026-10-31T09:27:00.000000+00:00 srv-web-1 sshd 21307 - -  Accepted password for carol from 198.51.100.23 port 34542 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 173760.185,
+   "line": "<86>1 2026-10-31T09:27:00.185000+00:00 srv-web-1 sshd 21307 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174480.0,
+   "line": "<38>1 2026-10-31T09:39:00.000000+00:00 srv-web-1 sshd 4722 - -  Accepted password for alice from 198.51.100.21 port 46046 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174480.029,
+   "line": "<86>1 2026-10-31T09:39:00.029000+00:00 srv-web-1 sshd 4722 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174540.0,
+   "line": "<38>1 2026-10-31T09:40:00.000000+00:00 srv-web-1 sshd 9445 - -  Accepted password for bob from 198.51.100.28 port 52682 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174540.35,
+   "line": "<86>1 2026-10-31T09:40:00.350000+00:00 srv-web-1 sshd 9445 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 258540.0,
+   "line": "<38>1 2026-11-01T09:00:00.000000+00:00 srv-web-1 sshd 61542 - -  Accepted password for bob from 198.51.100.35 port 38960 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 258540.008,
+   "line": "<86>1 2026-11-01T09:00:00.008000+00:00 srv-web-1 sshd 61542 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259440.0,
+   "line": "<38>1 2026-11-01T09:15:00.000000+00:00 srv-web-1 sshd 56288 - -  Accepted password for alice from 198.51.100.24 port 38477 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259440.119,
+   "line": "<86>1 2026-11-01T09:15:00.119000+00:00 srv-web-1 sshd 56288 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 261240.0,
+   "line": "<38>1 2026-11-01T09:45:00.000000+00:00 srv-web-1 sshd 43854 - -  Accepted password for deploy from 198.51.100.31 port 56986 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 261240.159,
+   "line": "<86>1 2026-11-01T09:45:00.159000+00:00 srv-web-1 sshd 43854 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 261360.0,
+   "line": "<38>1 2026-11-01T09:47:00.000000+00:00 srv-web-1 sshd 37530 - -  Accepted password for carol from 198.51.100.20 port 45716 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 261360.3,
+   "line": "<86>1 2026-11-01T09:47:00.300000+00:00 srv-web-1 sshd 37530 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348540.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 56335 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=alice  user=198.51.100.20"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348540.222,
+   "line": "<38>1 2026-11-02T10:00:00.222000+00:00 srv-web-1 sshd 56335 - -  Failed password for 198.51.100.20 from alice port 37174 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348560.432,
+   "line": "<38>1 2026-11-02T10:00:20.432000+00:00 srv-web-1 sshd 24878 - -  Accepted password for alice from 198.51.100.20 port 52136 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348560.501,
+   "line": "<86>1 2026-11-02T10:00:20.501000+00:00 srv-web-1 sshd 24878 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348680.798,
+   "line": "<85>1 2026-11-02T10:02:20.798000+00:00 srv-web-1 sshd 56811 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=bob  user=198.51.100.20"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348681.022,
+   "line": "<38>1 2026-11-02T10:02:21.022000+00:00 srv-web-1 sshd 56811 - -  Failed password for 198.51.100.20 from bob port 33535 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348701.062,
+   "line": "<38>1 2026-11-02T10:02:41.062000+00:00 srv-web-1 sshd 55315 - -  Accepted password for bob from 198.51.100.20 port 49919 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348701.192,
+   "line": "<86>1 2026-11-02T10:02:41.192000+00:00 srv-web-1 sshd 55315 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348821.532,
+   "line": "<85>1 2026-11-02T10:04:41.532000+00:00 srv-web-1 sshd 28654 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=carol  user=198.51.100.20"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348821.921,
+   "line": "<38>1 2026-11-02T10:04:41.921000+00:00 srv-web-1 sshd 28654 - -  Failed password for 198.51.100.20 from carol port 58593 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348842.28,
+   "line": "<38>1 2026-11-02T10:05:02.280000+00:00 srv-web-1 sshd 61107 - -  Accepted password for carol from 198.51.100.20 port 55159 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348842.658,
+   "line": "<86>1 2026-11-02T10:05:02.658000+00:00 srv-web-1 sshd 61107 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348962.712,
+   "line": "<85>1 2026-11-02T10:07:02.712000+00:00 srv-web-1 sshd 44544 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=deploy  user=198.51.100.20"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348962.815,
+   "line": "<38>1 2026-11-02T10:07:02.815000+00:00 srv-web-1 sshd 44544 - -  Failed password for 198.51.100.20 from deploy port 44497 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348983.186,
+   "line": "<38>1 2026-11-02T10:07:23.186000+00:00 srv-web-1 sshd 7855 - -  Accepted password for deploy from 198.51.100.20 port 59101 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348983.559,
+   "line": "<86>1 2026-11-02T10:07:23.559000+00:00 srv-web-1 sshd 7855 - -  pam_unix(sshd:session): session opened for user deploy(uid=1002) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R01",
+   "R02"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "schema_version": 1,
+ "id": "atk-022-auth-log-truncated",
+ "title": "auth.log truncated",
+ "description": "auditd sees a logged-in user truncate /var/log/auth.log.",
+ "tags": [
+  "auditd",
+  "evasion"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<14>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.000:1001): arch=c000003e syscall=76 success=yes exit=3 a0=ffffff9c a1=7ffd a2=441 a3=1b6 items=2 ppid=16498 pid=62215 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=7 comm=\"truncate\" exe=\"/usr/bin/truncate\" subj=unconfined key=\"kmusoc_log_tamper\" ARCH=x86_64 SYSCALL=openat AUID=\"alice\" UID=\"root\" GID=\"root\" EUID=\"root\" SUID=\"root\" FSUID=\"root\" EGID=\"root\" SGID=\"root\" FSGID=\"root\""
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.377,
+   "line": "<14>1 2026-11-02T10:00:00.377000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613600.000:1001): item=0 name=\"/var/log/\" inode=393217 dev=08:01 mode=040755 ouid=0 ogid=0 rdev=00:00 nametype=PARENT cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.689,
+   "line": "<14>1 2026-11-02T10:00:00.689000+00:00 srv-web-1 audisp-syslog 901 - -  type=PATH msg=audit(1793613600.000:1001): item=1 name=\"/var/log/auth.log\" inode=394010 dev=08:01 mode=0100644 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R10"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R10"
+    ],
+    "severity": "high",
+    "playbook": "investigate"
+   }
+  ],
+  "severity": "high",
+  "playbook": "investigate",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

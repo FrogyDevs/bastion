@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "id": "atk-004-spray-then-login",
+ "title": "Password spray ending in a successful login",
+ "description": "A spray from one address finds alice's password and logs in.",
+ "tags": [
+  "ssh",
+  "takeover"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 43284 - -  Invalid user admin from 203.0.113.66 port 41948"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.295,
+   "line": "<38>1 2026-11-02T10:00:00.295000+00:00 srv-web-1 sshd 43284 - -  Failed password for invalid user admin from 203.0.113.66 port 53453 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4.46,
+   "line": "<38>1 2026-11-02T10:00:04.460000+00:00 srv-web-1 sshd 50192 - -  Invalid user test from 203.0.113.66 port 45442"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 4.767,
+   "line": "<38>1 2026-11-02T10:00:04.767000+00:00 srv-web-1 sshd 50192 - -  Failed password for invalid user test from 203.0.113.66 port 52693 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9.036,
+   "line": "<85>1 2026-11-02T10:00:09.036000+00:00 srv-web-1 sshd 4929 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=bob"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 9.255,
+   "line": "<38>1 2026-11-02T10:00:09.255000+00:00 srv-web-1 sshd 4929 - -  Failed password for bob from 203.0.113.66 port 34320 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 13.473,
+   "line": "<85>1 2026-11-02T10:00:13.473000+00:00 srv-web-1 sshd 17092 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=deploy"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 13.706,
+   "line": "<38>1 2026-11-02T10:00:13.706000+00:00 srv-web-1 sshd 17092 - -  Failed password for deploy from 203.0.113.66 port 45099 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 17.86,
+   "line": "<85>1 2026-11-02T10:00:17.860000+00:00 srv-web-1 sshd 16480 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=alice"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 18.048,
+   "line": "<38>1 2026-11-02T10:00:18.048000+00:00 srv-web-1 sshd 16480 - -  Failed password for alice from 203.0.113.66 port 48045 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 22.353,
+   "line": "<85>1 2026-11-02T10:00:22.353000+00:00 srv-web-1 sshd 2983 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=alice"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 22.528,
+   "line": "<38>1 2026-11-02T10:00:22.528000+00:00 srv-web-1 sshd 2983 - -  Failed password for alice from 203.0.113.66 port 51529 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 26.755,
+   "line": "<38>1 2026-11-02T10:00:26.755000+00:00 srv-web-1 sshd 7811 - -  Accepted password for alice from 203.0.113.66 port 40333 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 26.878,
+   "line": "<86>1 2026-11-02T10:00:26.878000+00:00 srv-web-1 sshd 7811 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R01",
+   "R02"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R01",
+     "R02"
+    ],
+    "severity": "high",
+    "playbook": "account_takeover"
+   }
+  ],
+  "severity": "high",
+  "playbook": "account_takeover",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

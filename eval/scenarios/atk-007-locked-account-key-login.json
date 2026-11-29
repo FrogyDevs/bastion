@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "id": "atk-007-locked-account-key-login",
+ "title": "Login to a locked account with an SSH key",
+ "description": "bob was locked when he left; a key login for bob succeeds a week later.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-26T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-10-26T10:00:00.000000+00:00 srv-web-1 usermod 40297 - -  lock user 'bob' password"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 20480 - -  Accepted publickey for bob from 203.0.113.140 port 59777 ssh2: ED25519 SHA256:Zx8cV7bN6mQ5wE4rT3yU2iO1pA0sD9fG8hJ7kL6zX5c"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.314,
+   "line": "<86>1 2026-11-02T10:00:00.314000+00:00 srv-web-1 sshd 20480 - -  pam_unix(sshd:session): session opened for user bob(uid=1001) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R03"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R03"
+    ],
+    "severity": "critical",
+    "playbook": "account_takeover"
+   }
+  ],
+  "severity": "critical",
+  "playbook": "account_takeover",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}
