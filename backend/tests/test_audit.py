@@ -177,7 +177,7 @@ def test_secrets_in_payload_and_target_are_redacted(
         tenants.a.id,
         actor=Actor.system(),
         event_type=EventType.SETTINGS_CHANGED,
-        target="graph connection with password=hunter2",
+        target="server enrollment with password=hunter2",
         payload={
             "client_secret": "s3cr3t",
             "headers": {"Authorization": "Bearer abc.def.ghi"},

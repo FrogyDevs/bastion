@@ -85,7 +85,7 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `audit.chain_verified` | a chain verification was run (WP-23) |
 
 Later work packages add their own types, using the `<area>.<action>` format:
-`m365.*` (WP-05), `detection.*` (WP-09), `incident.*` (WP-13), `policy.*` (WP-18),
+`server.*` (WP-05, WP-07), `ingest.*` (WP-06), `detection.*` (WP-09), `incident.*` (WP-13), `policy.*` (WP-18),
 `response.*` (WP-19/20), `auth.*` (WP-21). Add each new type to `EventType` and to
 this table.
 

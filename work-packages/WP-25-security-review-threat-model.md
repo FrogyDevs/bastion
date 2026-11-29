@@ -2,11 +2,11 @@
 Milestone: M6 · Depends on: WP-23, WP-24 · Size: M
 
 ## Goal
-Make sure a tool with admin power over customer tenants is itself hard to attack.
+Make sure a tool that receives every server's logs and can run actions on customer servers is itself hard to attack.
 
 ## Deliverables
-- Threat model document (assets, trust boundaries, attackers, mitigations), including: stolen admin session, malicious log content, compromised host, abuse of the executor
-- Review of authz, injection (SQL, command, template), SSRF, deserialization, secrets handling, file handling
+- Threat model document (assets, trust boundaries, attackers, mitigations), including: stolen admin session, malicious or forged log content from a compromised server, log floods against the receiver, stolen CA or executor SSH keys, compromised KMU-SOC host, abuse of the executor and of `kmusoc-action`
+- Review of authz, injection (SQL, command, template), SSRF, deserialization, secrets handling, file handling, TLS receiver parsing and limits
 - Dependency audit (pip-audit, npm audit) and pinned versions; container hardening (non-root, minimal images, read-only FS where possible)
 - Security tests added for findings
 - Findings log with severity and status; all high/critical fixed
@@ -14,7 +14,7 @@ Make sure a tool with admin power over customer tenants is itself hard to attack
 ## Acceptance criteria
 - No open high or critical findings
 - Executor cannot be triggered without an approved, policy-checked record (tested)
-- Documentation of every Graph permission matches what the code actually uses
+- Documentation of every server-side privilege (kmusoc account, sudo rules, installed files) matches what the code and server-kit actually use
 
 ## Out of scope
 External pentest (recommended before wider sale; budget separately).

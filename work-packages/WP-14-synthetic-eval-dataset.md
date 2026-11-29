@@ -6,7 +6,7 @@ A labeled set of attack and benign scenarios to measure detection and triage qua
 
 ## Deliverables
 - `/eval/scenarios/`: scenario files (event sequences + expected rules/incidents + expected severity + expected playbook), at least 60 scenarios: ~25 attack chains, ~35 benign/noisy
-- Generator script for reproducible synthetic events (no real customer data)
+- Generator script for reproducible synthetic Debian/Ubuntu log events (no real customer data), reusing the WP-06 fixture formats
 - Schema and README for adding scenarios
 - Label format compatible with analyst feedback exported later from the product
 

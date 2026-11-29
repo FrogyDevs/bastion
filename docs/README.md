@@ -1,3 +1,3 @@
 # Docs
 
-Architecture, data model, Graph permissions and runbooks.
+Architecture, data model, server-side privileges and runbooks.

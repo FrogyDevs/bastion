@@ -17,4 +17,4 @@ One command starts api, worker, db and ui locally, with typed configuration and 
 - Test proves secrets are redacted in logs
 
 ## Out of scope
-Database schema, auth, any M365 code, any AI code.
+Database schema, auth, any log ingestion code, any AI code.

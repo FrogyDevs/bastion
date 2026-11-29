@@ -1,7 +1,7 @@
 [project]
 name = "kmu-soc-backend"
 version = "0.1.0"
-description = "KMU-SOC backend: privacy-first SOC for Microsoft 365 / Entra ID"
+description = "KMU-SOC backend: privacy-first SOC for Linux servers"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic==1.20.1",

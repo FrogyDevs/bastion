@@ -6,7 +6,7 @@ Combine related alerts into one incident so admins see a story, not noise.
 
 ## Deliverables
 - `incidents` table: tenant_id, title, severity, status (new, investigating, resolved, false positive), entities, first/last seen, alert refs
-- Grouping logic: same user and/or IP within a configurable time window; severity escalation when multiple stages appear (e.g. spray → success → inbox rule)
+- Grouping logic: same user, source IP and/or server within a configurable time window; severity escalation when multiple stages appear (e.g. brute force → successful login → new sudoer → new cron job)
 - Incident lifecycle and status transitions with audit entries
 - Unit tests with multi-stage attack scenarios
 

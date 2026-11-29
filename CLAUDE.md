@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Working title: **KMU-SOC** — a privacy-first SOC for small and mid-sized businesses (KMUs).
-It watches Microsoft 365 / Entra ID, detects threats with deterministic rules, and proposes (and, once approved, executes) response actions.
+It watches customers' Linux servers (Debian/Ubuntu, logs forwarded over rsyslog TLS, no agent), detects threats with deterministic rules, and proposes (and, once approved, executes over SSH forced commands) response actions.
 **Version 1 has no AI.** The design leaves clean extension points so a **local LLM** can be added later without rewriting the core. No customer log data ever leaves the customer's network.
 
 See `PLAN.md` for scope, milestones and task order. Do not build outside the current milestone.
@@ -28,8 +28,9 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 - Proposals come from code in v1. If an LLM is added later, it never calls response actions directly: it outputs a structured proposal (JSON, schema-validated), the **policy engine** (code) decides if the action is allowed, and a human approves it.
 - Future LLM output must be constrained by JSON schema / grammar. Reject and log anything that doesn't validate. Never `eval`, never build shell commands or queries from model output.
 - Never log secrets, tokens or full credentials. Redact before storing or prompting.
-- Secrets (Graph client secrets, DB passwords) come from environment variables or a secrets file, never from the repo. Never commit `.env`.
-- Least privilege: the Graph app registration requests only the permissions each feature needs. Document every permission and why.
+- Secrets (CA and executor SSH private keys, DB passwords) come from environment variables or a secrets file, never from the repo. Never commit `.env`.
+- Server identity comes **only** from the mTLS client certificate. Log content can never set or change tenant or server identity, and a compromised server may send forged logs: parse defensively, cap sizes and rates, never drop unknown lines silently.
+- Least privilege on servers: the `kmusoc` account runs only the forced command `kmusoc-action`, which accepts only the fixed action IDs with validated arguments, and its sudo rules allow only the exact commands needed. Document every server-side privilege and why.
 - Multi-tenant isolation: every DB query is scoped by `tenant_id`. Add tests that prove tenant A cannot read tenant B.
 - Dependencies: pin versions, prefer well-maintained libraries, no unnecessary packages.
 
@@ -47,9 +48,9 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
   /app
     /api          FastAPI routers
     /core         config, security, logging, tenancy
-    /ingest       Microsoft Graph / audit log collectors
+    /ingest       syslog TLS receiver, server enrollment (CA), log parsers
     /detect       detection rules (one file per rule) + engine
-    /enrich       IP reputation (offline lists), geo, user context
+    /enrich       IP reputation (offline lists), geo, server and user context
     /triage       Triager protocol, RuleBasedTriager, evidence builder (AI plugs in here later)
     /respond      response actions, playbooks, proposals, policy engine, approvals, executor
     /audit        append-only audit log
@@ -57,6 +58,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
   /tests
 /frontend         React app
 /deploy           docker-compose.yml, env examples
+/server-kit       files installed on monitored servers: rsyslog/auditd config templates, kmusoc-action
 /eval             labeled incident datasets + benchmark scripts
 /docs             architecture, permissions, runbooks
 ```
@@ -64,7 +66,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 ## Conventions
 - Small, focused commits. Conventional commit style (`feat:`, `fix:`, `test:`, `docs:`).
 - Every detection rule has: ID, description, MITRE ATT&CK mapping, severity logic, unit tests with sample events.
-- Every response action has: ID, required Graph permission, parameters schema, preconditions, undo, and tests with a mocked Graph client.
+- Every response action has: ID, required server-side privilege (exact sudo command), parameters schema, preconditions, undo, and tests with a mocked SSH executor plus a test of `kmusoc-action` in a disposable Debian/Ubuntu container.
 - When AI is added later: prompts live in `app/llm/prompts/` as versioned files, not inline strings, and changing a prompt requires re-running the eval set.
 - No business logic in routers. Routers validate and delegate.
 - Type hints everywhere; `mypy --strict` on `app/`.
@@ -80,6 +82,6 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 ## How to work with me
 - Read `PLAN.md` first and work on the current milestone only. Ask before expanding scope.
 - Before big changes, state the approach in a few lines and wait for confirmation.
-- Never run response actions against a real tenant in tests. Use mocked Graph clients and a dedicated test tenant only when explicitly told.
+- Never run response actions against a real server in tests. Use a mocked SSH executor or disposable containers, and a dedicated test VM only when explicitly told.
 - If something is ambiguous about security or data handling, stop and ask.
 - Keep answers short; show diffs and test results rather than long explanations.

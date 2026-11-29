@@ -6,7 +6,7 @@ A non-expert IT person can install, back up, upgrade and recover the product.
 
 ## Deliverables
 - Production Compose file, HTTPS via reverse proxy (Caddy or Traefik) with documented certificate options
-- Install guide (target: under 1 hour), including M365 connection steps with screenshots
+- Install guide (target: under 1 hour), including enrolling the first Debian/Ubuntu server, with screenshots
 - Backup and restore scripts and a tested restore procedure
 - Upgrade path with migrations and rollback notes; versioned releases
 - Operations guide: logs, health, common errors, uninstall/data deletion
