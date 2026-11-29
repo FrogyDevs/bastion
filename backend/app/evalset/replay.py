@@ -29,6 +29,7 @@ from app.ingest.sink import ReceivedMessage
 from app.ingest.storage import mark_silent_servers, store_batch
 from app.ingest.syslog import parse_syslog
 from app.models import Alert, Incident, Server, ServerStatus
+from app.triage.pipeline import triage_incidents
 
 ACTOR = Actor.system("eval-replay")
 CHECKPOINT = timedelta(minutes=10)
@@ -73,6 +74,7 @@ def _process(session: Session, now: datetime) -> None:
     run_detection(session, now)
     enrich_alerts(session, now)
     group_alerts(session, now)
+    triage_incidents(session, now)
 
 
 def replay(session: Session, scenario: Scenario, *, slug_prefix: str = "eval") -> ReplayResult:

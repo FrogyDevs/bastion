@@ -9,3 +9,4 @@ Architecture, data model, server-side privileges and runbooks.
 - [detection.md](detection.md), [rules/](rules/): detection engine and rules R01–R12
 - [enrichment.md](enrichment.md): offline geo, IP lists, server and user context
 - [incidents.md](incidents.md): grouping alerts into incidents, lifecycle
+- [triage.md](triage.md): triage results, rule-based severity, playbook suggestion, evidence bundle

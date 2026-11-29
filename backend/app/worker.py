@@ -32,6 +32,8 @@ from app.enrich.pipeline import enrich_alerts
 from app.ingest.normalize import normalize_pending
 from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
+from app.triage.base import get_triager
+from app.triage.pipeline import triage_incidents
 
 log = logging.getLogger("app.worker")
 
@@ -94,15 +96,16 @@ def apply_retention(factory: sessionmaker[Session], default_days: int) -> None:
     )
 
 
-def detect(factory: sessionmaker[Session]) -> None:
-    """Detection (WP-09), offline enrichment (WP-15), then incident grouping (WP-13)."""
+def detect(factory: sessionmaker[Session], ai_enabled: bool = False) -> None:
+    """Detection (WP-09), enrichment (WP-15), grouping (WP-13), then triage (WP-16)."""
     with factory() as session:
         now = datetime.now(UTC)
         stats = run_detection(session, now)
         enriched = enrich_alerts(session, now)
         grouped = group_alerts(session, now)
+        triaged = triage_incidents(session, now, get_triager(ai_enabled))
         session.commit()
-    if stats.created or stats.errors or grouped.grouped_alerts:
+    if stats.created or stats.errors or grouped.grouped_alerts or triaged.triaged or triaged.failed:
         log.info(
             "detection run",
             extra={
@@ -113,6 +116,8 @@ def detect(factory: sessionmaker[Session]) -> None:
                 "incidents_created": grouped.created,
                 "incidents_updated": grouped.updated,
                 "alerts_enriched": enriched.alerts,
+                "incidents_triaged": triaged.triaged,
+                "triage_failures": triaged.failed,
             },
         )
 
@@ -147,7 +152,7 @@ async def run(settings: Settings, stop: asyncio.Event) -> None:
         Job(
             "detect",
             settings.worker_detect_interval_s,
-            lambda: detect(factory),
+            lambda: detect(factory, settings.ai_enabled),
             start + settings.worker_detect_interval_s,
         ),
         Job(
