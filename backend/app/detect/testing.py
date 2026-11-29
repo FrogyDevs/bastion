@@ -46,7 +46,12 @@ def run_rule(
 ) -> list[AlertDraft]:
     cfg = rule.config_model.model_validate(dict(config or {}))
     selected = sorted(
-        (e for e in events if e.type in rule.event_types), key=lambda e: (e.time, e.id)
+        (
+            e
+            for e in events
+            if e.type in rule.event_types and (rule.outcomes is None or e.outcome in rule.outcomes)
+        ),
+        key=lambda e: (e.time, e.id),
     )
     when = now or (selected[-1].time if selected else T0)
     return rule.evaluate(selected, RuleContext(tenant_id, when, cfg))

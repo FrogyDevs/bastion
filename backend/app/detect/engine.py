@@ -106,20 +106,21 @@ def load_events(
     session: Session, tenant_id: uuid.UUID, rule: Rule, now: datetime, limit: int = EVENT_LIMIT
 ) -> list[EventView]:
     # Selected by receive time (our clock), so logs delivered late are still evaluated.
+    stmt = select(Event).where(
+        Event.type.in_(sorted(rule.event_types)),
+        Event.received_at > now - rule.lookback,
+        Event.received_at <= now,
+    )
+    if rule.outcomes is not None:
+        stmt = stmt.where(Event.outcome.in_(sorted(rule.outcomes)))
+    # Over the limit (e.g. during a flood) keep the newest events, then pass them oldest first.
     rows = session.scalars(
-        select(Event)
-        .where(
-            Event.type.in_(sorted(rule.event_types)),
-            Event.received_at > now - rule.lookback,
-            Event.received_at <= now,
-        )
-        .order_by(Event.time, Event.id)
-        .limit(limit),
+        stmt.order_by(Event.received_at.desc(), Event.id.desc()).limit(limit),
         execution_options={TENANT_OPTION: tenant_id},
     ).all()
     if len(rows) == limit:
         log.warning("event limit reached", extra={"tenant_id": str(tenant_id), "rule_id": rule.id})
-    return [to_view(e) for e in rows]
+    return sorted((to_view(e) for e in rows), key=lambda v: (v.time, v.id))
 
 
 # --- alerts ----------------------------------------------------------------------------------

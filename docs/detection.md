@@ -48,6 +48,8 @@ class MyRule(Rule):
                            entities={"src_ip": ip, "users": [...]}, evidence=[e.id, ...])]
 ```
 
+- `outcomes` (optional) limits the events to those outcomes, e.g. `{"success"}`
+  for rules with long lookbacks. Over the event limit the newest events are kept.
 - `dedup_key` identifies "the same finding". For windowed rules use the entity
   plus `bucket(time, window)` so each window gives one alert that grows. For
   single events use `f"event:{e.id}"`.
@@ -96,3 +98,7 @@ python -m app.cli alerts list --tenant <slug>
 | Id | Name | Doc |
 |---|---|---|
 | R00 | Logging stopped (demo, folded into rule 10 in WP-12) | [rules/R00-logging-stopped.md](rules/R00-logging-stopped.md) |
+| R01 | SSH brute force / password spray | [rules/R01-ssh-brute-force.md](rules/R01-ssh-brute-force.md) |
+| R02 | SSH login after repeated failures | [rules/R02-success-after-failures.md](rules/R02-success-after-failures.md) |
+| R03 | Root, service or disabled account login | [rules/R03-privileged-login.md](rules/R03-privileged-login.md) |
+| R04 | SSH login from a new network | [rules/R04-new-source.md](rules/R04-new-source.md) |

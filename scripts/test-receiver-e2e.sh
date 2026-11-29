@@ -77,6 +77,23 @@ for image in $IMAGES; do
   done
   if [ $alerted -eq 1 ]; then echo "detected: R00 alert for stopped rsyslog"; else echo "FAIL: no R00 alert"; fail=1; fi
 
+  # A password spray that ends in a login, in sshd's format (WP-10): R01 + R02.
+  $DOCKER exec "$cid" sh -c '
+    for u in admin oracle test ubuntu pi; do
+      logger -p auth.info -t sshd "Failed password for invalid user $u from 203.0.113.66 port 4242 ssh2"
+    done
+    logger -p auth.info -t sshd "Accepted password for deploy from 203.0.113.66 port 4243 ssh2"'
+  for rule in R01 R02; do
+    found=0
+    for _ in $(seq 1 60); do
+      if cli alerts list --tenant "$TENANT" --limit 50 | awk -F'\t' -v r="$rule" '$3==r' | grep -q 203.0.113.66; then
+        found=1; break
+      fi
+      sleep 1
+    done
+    if [ $found -eq 1 ]; then echo "detected: $rule"; else echo "FAIL: no $rule alert"; fail=1; fi
+  done
+
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval
   $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke"

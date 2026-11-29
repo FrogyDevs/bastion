@@ -27,7 +27,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-08 Event normalization, dedup and retention (M)
 ### M2 Detection
 - [x] WP-09 Detection engine core (M)
-- [ ] WP-10 Rules A: authentication attacks (M)
+- [x] WP-10 Rules A: authentication attacks (M)
 - [ ] WP-11 Rules B: accounts, keys and privilege (M)
 - [ ] WP-12 Rules C: persistence, defense evasion and execution (M)
 - [ ] WP-13 Alerts to incidents grouping (M)

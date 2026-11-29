@@ -12,6 +12,7 @@ anything but the alert's display text (which `display()` sanitizes).
 from __future__ import annotations
 
 import enum
+import ipaddress
 import re
 import uuid
 from abc import ABC, abstractmethod
@@ -20,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, ClassVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, IPvAnyNetwork
 
 MITRE_ID = re.compile(r"^T\d{4}(\.\d{3})?$")
 MAX_EVIDENCE = 100
@@ -108,6 +109,26 @@ def display(value: object, limit: int = 64) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+Networks = tuple[IPvAnyNetwork, ...]
+
+
+def in_networks(ip: str | None, networks: Networks) -> bool:
+    if not ip or not networks:
+        return False
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in networks)
+
+
+def network_of(ip: str, prefix_v4: int, prefix_v6: int) -> str:
+    """The /prefix network an address belongs to, e.g. 203.0.113.0/24."""
+    addr = ipaddress.ip_address(ip)
+    prefix = prefix_v4 if addr.version == 4 else prefix_v6
+    return str(ipaddress.ip_network(f"{addr}/{prefix}", strict=False))
+
+
 def bucket(time: datetime, window: timedelta) -> int:
     """Index of the fixed window `time` falls into (for stable dedup keys)."""
     return int(time.timestamp() // window.total_seconds())
@@ -123,6 +144,8 @@ class Rule(ABC):
     config_model: ClassVar[type[RuleConfig]] = RuleConfig
     # The engine only loads events of these types, received within `lookback`.
     event_types: ClassVar[frozenset[str]]
+    # Optional: only events with these outcomes (keeps long lookbacks small).
+    outcomes: ClassVar[frozenset[str] | None] = None
     lookback: ClassVar[timedelta] = timedelta(minutes=15)
 
     @abstractmethod
