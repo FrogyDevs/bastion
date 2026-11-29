@@ -52,6 +52,7 @@ from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
 from app.ingest.retention import SETTING_KEY as RETENTION_KEY
 from app.ingest.storage import server_health, unknown_by_program
 from app.models import IncidentStatus, Tenant
+from app.respond.settings import response_settings, set_response_settings
 
 CLI_ACTOR = Actor.system("cli")
 
@@ -150,6 +151,17 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     tp.add_argument("--add", action="append", default=[])
     tp.add_argument("--remove", action="append", default=[])
 
+    trs = t.add_parser("response", help="show or change response settings (off by default)")
+    trs.add_argument("--tenant", required=True)
+    trs.add_argument("--enable", dest="enabled", action="store_true", default=None)
+    trs.add_argument("--disable", dest="enabled", action="store_false")
+    trs.add_argument("--dry-run", dest="dry_run", choices=["on", "off"], default=None)
+    trs.add_argument("--protected-networks", default=None, help="comma-separated CIDRs")
+    trs.add_argument("--soc-networks", default=None, help="comma-separated CIDRs")
+    trs.add_argument("--per-hour", type=int, default=None)
+    trs.add_argument("--per-server-per-hour", type=int, default=None)
+    trs.add_argument("--isolate-per-hour", type=int, default=None)
+
     sc = s.add_parser("context", help="show or set role, criticality, maintenance, admin nets")
     sc.add_argument("--tenant", required=True)
     sc.add_argument("--name", required=True)
@@ -219,6 +231,9 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             session, tenant.id, add=args.add, remove=args.remove, actor=CLI_ACTOR
         )
         return f"{tenant.slug}: protected accounts: {', '.join(names)}"
+
+    if args.area == "tenant" and args.cmd == "response":
+        return _response_command(session, tenant, args)
 
     if args.area == "server" and args.cmd == "context":
         server_id = _server_id(session, tenant, args.name)
@@ -366,6 +381,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             "flags: " + (", ".join((incident.enrichment or {}).get("flags", [])) or "-"),
             *_ip_lines(incident.enrichment or {}),
             *_triage_lines(incident.triage),
+            *_proposal_lines(incident.proposals),
             "alerts:",
         ]
         for a in alerts:
@@ -410,6 +426,56 @@ def _triage_lines(triage: dict[str, Any] | None) -> list[str]:
     ]
     out += ["  - " + _printable(str(d), 300) for d in triage.get("details", [])]
     out += ["  next: " + _printable(str(s), 300) for s in triage.get("next_steps", [])]
+    return out
+
+
+def _response_command(session: Session, tenant: Tenant, args: argparse.Namespace) -> str:
+    changes: dict[str, Any] = {}
+    if args.enabled is not None:
+        changes["enabled"] = args.enabled
+    if args.dry_run is not None:
+        changes["dry_run"] = args.dry_run == "on"
+    for key in ("protected_networks", "soc_networks"):
+        raw = getattr(args, key)
+        if raw is not None:
+            changes[key] = [n.strip() for n in raw.split(",") if n.strip()]
+    names = ("per_hour", "per_server_per_hour", "isolate_per_hour")
+    limits = {k: getattr(args, k) for k in names if getattr(args, k) is not None}
+    if limits:
+        changes["rate_limits"] = limits
+    try:
+        if changes:
+            cfg = set_response_settings(session, tenant.id, changes, actor=CLI_ACTOR)
+        else:
+            cfg = response_settings(session, tenant.id)
+    except ValueError as exc:
+        raise CliError(str(exc)) from None
+    state = "on" if cfg.enabled else "off"
+    if cfg.enabled and cfg.dry_run:
+        state += " (dry-run: approved actions are logged, not run)"
+    lim = cfg.rate_limits
+    return "\n".join(
+        [
+            f"{tenant.slug}: response {state}",
+            f"  protected networks: {', '.join(map(str, cfg.protected_networks)) or 'none'}",
+            f"  SOC networks: {', '.join(map(str, cfg.soc_networks)) or 'none'}",
+            f"  rate limits: {lim.per_hour}/h per tenant, {lim.per_server_per_hour}/h per server, "
+            f"{lim.isolate_per_hour}/h isolations",
+        ]
+    )
+
+
+def _proposal_lines(proposals: list[dict[str, Any]] | None) -> list[str]:
+    """Proposed actions with their policy decision (nothing runs from here)."""
+    if not proposals:
+        return []
+    out = ["proposed actions (not run; need approval):"]
+    for p in proposals:
+        params = " ".join(
+            f"{k}={_printable(str(v), 80)}" for k, v in (p.get("params") or {}).items()
+        )
+        decision = (p.get("decision") or {}).get("reason", "?")
+        out.append(f"  {p.get('action')} {params} on {p.get('server_id')}: {decision}")
     return out
 
 

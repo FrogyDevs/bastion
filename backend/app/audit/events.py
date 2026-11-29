@@ -37,6 +37,7 @@ class EventType(enum.StrEnum):
     INCIDENT_ESCALATED = "incident.escalated"
     INCIDENT_STATUS_CHANGED = "incident.status_changed"
     INCIDENT_TRIAGED = "incident.triaged"
+    POLICY_DECISION = "policy.decision"
 
     # Operations
     RETENTION_RUN = "retention.run"

@@ -1,4 +1,4 @@
-"""Worker step: triage new or changed incidents (after grouping)."""
+"""Worker step: triage new or changed incidents (after grouping), then propose actions."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session
 from app.audit import Actor, EventType, record
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION
 from app.models import Incident
+from app.respond.pipeline import propose
+from app.respond.policy import PolicyEngine
 from app.triage.base import Triager, get_triager
 from app.triage.evidence import build_evidence
 
@@ -31,6 +33,7 @@ def triage_tenant(
     session: Session, tenant_id: uuid.UUID, now: datetime, triager: Triager
 ) -> TriageStats:
     stats = TriageStats()
+    engine = PolicyEngine(session, tenant_id)
     incidents = session.scalars(
         select(Incident)
         .where(Incident.triaged_at.is_(None))
@@ -47,6 +50,7 @@ def triage_tenant(
                 previous = (incident.triage or {}).get("severity")
                 incident.triage = result.model_dump(mode="json")
                 incident.triaged_at = now
+                incident.proposals = propose(engine, incident, result.suggested_playbook)
                 record(
                     session,
                     tenant_id,

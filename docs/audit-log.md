@@ -79,6 +79,7 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 |---|---|
 | `tenant.created` | a tenant is created |
 | `tenant.updated` | tenant name/status changes |
+| `policy.decision` | the policy engine allowed or denied a proposed action (WP-18; phase, action, params, server, reason codes, dry-run) |
 | `settings.changed` | a tenant setting changes (key, old, new), e.g. `retention_days` |
 | `user.created` / `user.updated` / `user.deleted` | admin account changes |
 | `retention.run` | a retention run for the tenant: days, cutoff, deleted event and raw event counts (WP-08) |
