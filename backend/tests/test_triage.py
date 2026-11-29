@@ -79,7 +79,8 @@ def test_mapper_priorities() -> None:
     assert p and p.playbook == "account_takeover" and p.rule_ids == ("R02",)
     assert m.propose([AlertFacts("R06", {"file": "/etc/sudoers"})]).playbook == "investigate"  # type: ignore[union-attr]
     assert m.propose([AlertFacts("R06", {"group": "sudo"})]).playbook == "lock_user"  # type: ignore[union-attr]
-    assert m.propose([AlertFacts("R08", {"kind": "not_allowed"})]).playbook == "contain_execution"  # type: ignore[union-attr]
+    for kind in ("not_allowed", "not_in_sudoers"):
+        assert m.propose([AlertFacts("R08", {"kind": kind})]).playbook == "contain_execution"  # type: ignore[union-attr]
     assert m.propose([AlertFacts("R99", {})]) is None
 
 

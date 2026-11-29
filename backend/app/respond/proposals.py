@@ -40,8 +40,11 @@ def _r06(e: Mapping[str, Any]) -> str:
     return "investigate" if e.get("file") else "lock_user"  # sudoers file vs group member
 
 
+CONTAIN_KINDS = {"not_allowed", "not_in_sudoers"}  # R08 kinds that point to a foothold
+
+
 def _r08(e: Mapping[str, Any]) -> str:
-    return "contain_execution" if e.get("kind") == "not_allowed" else "investigate"
+    return "contain_execution" if e.get("kind") in CONTAIN_KINDS else "investigate"
 
 
 RULE_PLAYBOOK: dict[str, str | Callable[[Mapping[str, Any]], str]] = {
