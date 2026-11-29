@@ -21,7 +21,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-03 Database, tenancy and migrations (M)
 - [x] WP-04 Append-only audit log (S)
 ### M1 Linux log ingestion
-- [ ] WP-05 Server enrollment and internal CA (M)
+- [x] WP-05 Server enrollment and internal CA (M)
 - [ ] WP-06 Syslog TLS receiver with fixtures and replay (M)
 - [ ] WP-07 Raw storage, log source parsers and server health (M)
 - [ ] WP-08 Event normalization, dedup and retention (M)
