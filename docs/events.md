@@ -24,8 +24,8 @@ and parser only, never content) and does not stop the batch.
 | `tenant_id`, `server_id` | from the sending server's certificate, never from log content |
 | `event_key` | stable SHA-256 key, unique per tenant (see Dedup) |
 | `time` | time in the log line; `received_at` instead if it is more than 5 min in the future (the reported value is kept in `details.reported_time`) |
-| `received_at` | when KMU-SOC received the first raw line |
-| `source` | `sshd`, `pam`, `sudo`, `su`, `accounts`, `cron`, `systemd`, `apt`, `dpkg`, `firewall`, `apparmor`, `auditd`, `rsyslogd`, `kmusoc` (KMU-SOC's own `server_silent` / `server_resumed` events from the silence check; never from log content) |
+| `received_at` | when Bastion received the first raw line |
+| `source` | `sshd`, `pam`, `sudo`, `su`, `accounts`, `cron`, `systemd`, `apt`, `dpkg`, `firewall`, `apparmor`, `auditd`, `rsyslogd`, `bastion` (Bastion's own `server_silent` / `server_resumed` events from the silence check; never from log content) |
 | `category` | `authentication`, `session`, `privilege`, `account`, `persistence`, `process`, `service`, `package`, `network`, `file`, `logging` |
 | `type` | e.g. `ssh_login`, `pam_auth_failure`, `sudo_command`, `sudo_not_in_sudoers`, `su`, `user_created`, `group_member_added`, `crontab_replace`, `unit_stopped`, `package_install`, `firewall_packet`, `process_exec`, `file_access`, `logging_stopped` |
 | `outcome` | `success`, `failure`, `blocked`, `allowed`, `unknown` |
@@ -72,7 +72,7 @@ ones (tested by resetting `normalized` and re-running).
 - Show or set it: `python -m app.cli tenant retention --tenant <slug> [--days N]`
   (audited as `settings.changed`).
 - The worker deletes events and raw events with `received_at` older than the
-  cutoff, per tenant, in chunks. Age uses KMU-SOC's own receive time, so a forged
+  cutoff, per tenant, in chunks. Age uses Bastion's own receive time, so a forged
   log timestamp can't extend or shorten retention.
 - Each run writes `retention.run` per tenant: days, cutoff and deleted counts.
 - Recent events: `python -m app.cli ingest events --tenant <slug> [--limit N]`.

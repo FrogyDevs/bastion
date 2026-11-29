@@ -195,9 +195,9 @@ def test_auditd_execve_hex_args() -> None:
     r = msg(
         "audisp-syslog",
         "type=SYSCALL msg=audit(1.0:7): arch=c000003e syscall=59 success=yes auid=1001 uid=0 "
-        'comm="bash" exe="/usr/bin/bash" key="kmusoc_exec_root"',
+        'comm="bash" exe="/usr/bin/bash" key="bastion_exec_root"',
     )
-    assert r.fields["key"] == "kmusoc_exec_root" and r.fields["exe"] == "/usr/bin/bash"
+    assert r.fields["key"] == "bastion_exec_root" and r.fields["exe"] == "/usr/bin/bash"
 
 
 def test_unknown_program_and_unrecognised_line() -> None:

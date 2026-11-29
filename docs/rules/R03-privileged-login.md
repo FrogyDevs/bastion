@@ -14,7 +14,7 @@ Reports each successful SSH login that is:
   not unlocked or re-created since. A key-based login still works after
   `usermod -L`.
 
-`allow_users` (default `kmusoc`, KMU-SOC's own executor account) is never
+`allow_users` (default `bastion`, Bastion's own executor account) is never
 reported. Only logins within `report_within_hours` (24) are reported, so a
 first deployment doesn't raise a month of old logins.
 

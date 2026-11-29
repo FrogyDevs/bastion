@@ -9,7 +9,7 @@
 set -euo pipefail
 
 DOCKER=${DOCKER:-docker}
-NAME=kmusoc-test-db
+NAME=bastion-test-db
 PORT=${TEST_DB_PORT:-55432}
 URL="postgresql://postgres:test-only@127.0.0.1:${PORT}/postgres"
 

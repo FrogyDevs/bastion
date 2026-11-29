@@ -50,8 +50,8 @@ def _post(client: TestClient, token: str, body: bytes, **headers: str) -> object
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/pkcs10",
-            "X-Kmusoc-Hostname": "web1",
-            "X-Kmusoc-Os": "Debian GNU/Linux 12",
+            "X-Bastion-Hostname": "web1",
+            "X-Bastion-Os": "Debian GNU/Linux 12",
             **headers,
         },
     )
@@ -70,7 +70,7 @@ def test_enroll_ok(client: TestClient, token: str) -> None:
     response = _post(client, token, make_csr()[0])
     assert response.status_code == 200  # type: ignore[attr-defined]
     body = response.text  # type: ignore[attr-defined]
-    assert body.startswith("KMUSOC-ENROLL v1\n")
+    assert body.startswith("BASTION-ENROLL v1\n")
     assert "receiver_host=logs.soc.example.test\n" in body
     assert "receiver_port=6514\n" in body
 

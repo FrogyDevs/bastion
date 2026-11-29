@@ -1,7 +1,7 @@
 """R07: SSH authorized_keys changed, or a login with an unknown key.
 
 Two signals:
-1. auditd watch `kmusoc_ssh_keys` (root's ~/.ssh) reports a write to
+1. auditd watch `bastion_ssh_keys` (root's ~/.ssh) reports a write to
    authorized_keys (needs `enroll.sh --with-auditd`).
 2. Without auditd (and for other users' keys): a public-key login with a key
    fingerprint not seen for that user in the last 30 days, once the user has
@@ -27,11 +27,11 @@ from app.detect.base import (
     matches_any,
 )
 
-KEYS_KEY = "kmusoc_ssh_keys"
+KEYS_KEY = "bastion_ssh_keys"
 
 
 class Config(RuleConfig):
-    ignore_users: tuple[str, ...] = ("kmusoc",)
+    ignore_users: tuple[str, ...] = ("bastion",)
     ignore_exes: tuple[str, ...] = Field(default=(), description="e.g. config management agents")
     min_history_logins: int = Field(default=3, ge=1)
     report_within_hours: int = Field(default=24, ge=1, le=720)

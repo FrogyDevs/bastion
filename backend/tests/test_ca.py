@@ -51,7 +51,7 @@ def test_issued_cert_is_bound_to_server_and_verifies(db_session: Session, box: S
 
     # Signed by the CA (raises if not).
     cert.verify_directly_issued_by(ca.cert)
-    # KMU-SOC decides the subject; the CSR's CN is ignored.
+    # Bastion decides the subject; the CSR's CN is ignored.
     assert cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)[0].value == str(server_id)
     eku = cert.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
     assert list(eku) == [ExtendedKeyUsageOID.CLIENT_AUTH]
@@ -77,3 +77,11 @@ def test_rejects_malformed_csr(db_session: Session, box: SecretBox, bad: bytes) 
     ca = ensure_ca(db_session, box)
     with pytest.raises(CsrError):
         ca.issue_client_certificate(bad, server_id=uuid.uuid4(), validity_days=1)
+
+
+def test_ca_key_context_is_frozen() -> None:
+    # Bound into the stored CA key's encryption: changing it makes existing CAs unreadable
+    # (the Bastion rename did exactly that until it was restored).
+    from app.ingest.ca import CA_KEY_CONTEXT
+
+    assert CA_KEY_CONTEXT == "kmusoc:pki:server-ca:key:v1"

@@ -4,7 +4,7 @@ Revision ID: 0007
 Revises: 0006
 Create Date: 2026-11-29
 
-`kmusoc_app` gets table access through the default privileges set in 0002.
+`bastion_app` gets table access through the default privileges set in 0002.
 """
 
 from collections.abc import Sequence

@@ -138,7 +138,7 @@ def test_app_role_cannot_update_or_delete(db_session: Session, tenants: TwoTenan
     _write(db_session, tenants)
     conn = db_session.connection()
     conn.exec_driver_sql("ALTER TABLE audit_log DISABLE TRIGGER USER")  # isolate the grant check
-    conn.exec_driver_sql("SET LOCAL ROLE kmusoc_app")
+    conn.exec_driver_sql("SET LOCAL ROLE bastion_app")
     for sql in ("UPDATE audit_log SET target = 'x'", "DELETE FROM audit_log"):
         with savepoint(conn), pytest.raises(ProgrammingError, match="permission denied"):
             conn.exec_driver_sql(sql)
@@ -146,7 +146,7 @@ def test_app_role_cannot_update_or_delete(db_session: Session, tenants: TwoTenan
 
 def test_app_role_can_insert_and_read(db_session: Session, tenants: TwoTenants) -> None:
     conn = db_session.connection()
-    conn.exec_driver_sql("SET LOCAL ROLE kmusoc_app")
+    conn.exec_driver_sql("SET LOCAL ROLE bastion_app")
     record(db_session, tenants.a.id, actor=Actor.system(), event_type=EventType.TENANT_UPDATED)
     rows = db_session.scalars(
         select(AuditEntry), execution_options={TENANT_OPTION: tenants.a.id}
@@ -160,7 +160,7 @@ def test_app_role_privileges_on_audit_log(db_session: Session) -> None:
     privileges = db_session.execute(
         text(
             "SELECT privilege_type FROM information_schema.role_table_grants "
-            "WHERE grantee = 'kmusoc_app' AND table_name = 'audit_log'"
+            "WHERE grantee = 'bastion_app' AND table_name = 'audit_log'"
         )
     ).scalars()
     assert set(privileges) == {"SELECT", "INSERT"}

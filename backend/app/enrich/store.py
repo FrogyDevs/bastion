@@ -34,7 +34,7 @@ log = logging.getLogger(__name__)
 MANIFEST = "manifest.json"
 LIST_NAME_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_-")
 RELOAD_CHECK_S = 300.0
-DEFAULT_DATA_DIR = "/var/lib/kmusoc/enrichment"
+DEFAULT_DATA_DIR = "/var/lib/bastion/enrichment"
 
 
 # Networks for local use only (not routed on the internet): no geo or list lookup.

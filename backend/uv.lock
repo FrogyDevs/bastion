@@ -286,7 +286,7 @@ wheels = [
 ]
 
 [[package]]
-name = "kmu-soc-backend"
+name = "bastion-backend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

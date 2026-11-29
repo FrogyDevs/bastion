@@ -3,7 +3,7 @@
 Server context is configured by the admin (role, criticality, maintenance
 windows, admin networks). User context is derived from the tenant's own
 events: admin rights, usual source addresses and countries, and whether the
-account is protected (root, `kmusoc`, break-glass accounts from the tenant
+account is protected (root, `bastion`, break-glass accounts from the tenant
 setting `protected_accounts`). Protected accounts are also what the policy
 engine (WP-18) refuses to act on.
 """
@@ -28,7 +28,7 @@ from app.core.tenancy import TENANT_OPTION
 from app.models import Event, Server
 
 PROTECTED_SETTING = "protected_accounts"
-DEFAULT_PROTECTED = ("root", "kmusoc")
+DEFAULT_PROTECTED = ("root", "bastion")
 ADMIN_GROUPS = ("sudo", "admin", "wheel", "root")
 HISTORY = timedelta(days=30)
 _ACCOUNT = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}\$?$")
@@ -180,7 +180,7 @@ def user_context(
     before: datetime | None = None,
     protected: tuple[str, ...] | None = None,
 ) -> UserContext:
-    """What KMU-SOC knows about `user` from this tenant's events of the last 30 days.
+    """What Bastion knows about `user` from this tenant's events of the last 30 days.
 
     `before` excludes events at or after that time, so the attack itself doesn't
     count as "usual".
@@ -276,7 +276,7 @@ def set_protected_accounts(
     remove: Sequence[str] = (),
     actor: Actor,
 ) -> tuple[str, ...]:
-    """Edit the tenant's extra protected accounts. root and kmusoc are always protected."""
+    """Edit the tenant's extra protected accounts. root and bastion are always protected."""
     for name in (*add, *remove):
         if not _ACCOUNT.match(name):
             raise ValueError(f"not a valid account name: {name!r}")

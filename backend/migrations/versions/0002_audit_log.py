@@ -7,10 +7,10 @@ Create Date: 2026-11-29
 Creates:
 - `audit_log` table (hash-chained per tenant).
 - Trigger that rejects UPDATE, DELETE and TRUNCATE on `audit_log` for every role.
-- NOLOGIN group role `kmusoc_app`: what the api and worker run as. It gets
+- NOLOGIN group role `bastion_app`: what the api and worker run as. It gets
   SELECT/INSERT/UPDATE/DELETE on app tables, but only SELECT/INSERT on
   `audit_log`. The login role and its password are created outside the repo
-  (deploy/initdb/), then granted membership in `kmusoc_app`.
+  (deploy/initdb/), then granted membership in `bastion_app`.
 
 Roles are cluster-wide, so downgrade revokes this database's grants but keeps
 the role itself (other databases on the cluster may still use it).
@@ -27,7 +27,7 @@ down_revision: str | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-APP_ROLE = "kmusoc_app"
+APP_ROLE = "bastion_app"
 APP_TABLES = ("tenants", "users", "settings")
 
 

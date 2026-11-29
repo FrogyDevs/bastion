@@ -18,7 +18,7 @@ user name, UID, home and shell, which the WP-19 lock action needs.
 ## Known limitations
 
 - Accounts added by editing `/etc/passwd` directly produce no shadow-utils log.
-  With auditd the write shows as `file_access` (key `kmusoc_identity`) but is
+  With auditd the write shows as `file_access` (key `bastion_identity`) but is
   not alerted by this rule.
 - Benign: planned user creation and configuration-management runs. Tune with
   `ignore_users`.

@@ -8,7 +8,7 @@ column is untrusted content from the server.
 
 | Column | Notes |
 |---|---|
-| `received_at` / `event_time` | when KMU-SOC got it / the timestamp in the message (UTC; RFC 3164 has no zone, flagged by the parser) |
+| `received_at` / `event_time` | when Bastion got it / the timestamp in the message (UTC; RFC 3164 has no zone, flagged by the parser) |
 | `facility`, `severity`, `syslog_format`, `reported_hostname`, `program`, `procid` | from the syslog header |
 | `message` | message text, size-capped by the receiver, **redacted** (`app/core/redaction.py`) |
 | `parse_status` | `parsed`, `unknown` (no parser, or a line the parser doesn't know) or `error` (parser failed) |
@@ -35,7 +35,7 @@ bites low-resolution sources.
 | `apt-history`, `dpkg` | apt / dpkg | package_install/remove/upgrade (packages), command_line, dpkg_status |
 | `kernel` | firewall / kernel | packet_logged (ufw/nftables: verdict, src/dst, ports), apparmor_denied |
 | `audisp-syslog`, `auditd` | auditd | audit_syscall (key, exe, auid), audit_execve (decoded args), audit_path, audit_user_auth |
-| `kmusoc-heartbeat`, `rsyslogd` | heartbeat / rsyslogd | heartbeat, daemon_start |
+| `bastion-heartbeat`, `rsyslogd` | heartbeat / rsyslogd | heartbeat, daemon_start |
 
 Rules: parsers never raise. A failure on one line is stored as `error` and the
 next line is parsed as usual. Only anchored, bounded patterns are used, and

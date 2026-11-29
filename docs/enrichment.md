@@ -1,6 +1,6 @@
 # Offline enrichment (WP-15)
 
-KMU-SOC adds context to every alert and incident without sending anything
+Bastion adds context to every alert and incident without sending anything
 anywhere. Lookups read local files only, and a test fails if enrichment opens a
 socket (`tests/test_enrich.py`, `no_network`).
 
@@ -37,7 +37,7 @@ tenant's events, and server context only from that tenant's servers.
 DB-IP Lite was chosen over MaxMind GeoLite2 because it needs no account and its
 license allows bundling and redistribution with attribution. GeoLite2 needs a
 license key and its EULA limits redistribution. Lite data is accurate at
-country level, which is all KMU-SOC uses. The UI (WP-22) must show the DB-IP
+country level, which is all Bastion uses. The UI (WP-22) must show the DB-IP
 attribution next to geo data. Hosting and VPN lists have no free source of good
 quality, so they are left to the operator.
 
@@ -64,7 +64,7 @@ files into the worker and runs `python -m app.cli enrich import`, which:
 4. writes `manifest.json` and swaps the directory in atomically.
 
 The worker checks the manifest every five minutes and reloads when it changed.
-Data lives in the `enrichment-data` volume (`/var/lib/kmusoc/enrichment`,
+Data lives in the `enrichment-data` volume (`/var/lib/bastion/enrichment`,
 override with `ENRICH_DATA_DIR`).
 
 Air-gapped installs: download `dbip-country-lite-YYYY-MM.csv.gz`,
@@ -96,7 +96,7 @@ python -m app.cli tenant protected --tenant alpha --add breakglass
   are `mon`…`sun`, ranges (`mon-fri`, `fri-mon` wraps) and lists
   (`mon,wed`). An end before the start runs past midnight
   (`sat 23:00-01:00`).
-- Protected accounts are always `root` and `kmusoc`, plus the tenant's list
+- Protected accounts are always `root` and `bastion`, plus the tenant's list
   (break-glass accounts). The policy engine (WP-18) will refuse automated
   actions against them.
 

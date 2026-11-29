@@ -18,7 +18,7 @@ SERVER_KIT = REPO_ROOT / "server-kit"
 
 def make_csr(
     key: ec.EllipticCurvePrivateKey | rsa.RSAPrivateKey | None = None,
-    cn: str = "kmusoc-enroll",
+    cn: str = "bastion-enroll",
 ) -> tuple[bytes, ec.EllipticCurvePrivateKey | rsa.RSAPrivateKey]:
     key = key or ec.generate_private_key(ec.SECP256R1())
     csr = (

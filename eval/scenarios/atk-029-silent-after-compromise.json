@@ -48,7 +48,7 @@
   ],
   "severity": "critical",
   "playbook": "account_takeover",
-  "notes": "R10 from KMU-SOC's own silence check; login + defense evasion escalates.",
+  "notes": "R10 from Bastion's own silence check; login + defense evasion escalates.",
   "labeled_by": "generator",
   "labeled_at": "2026-11-29"
  }

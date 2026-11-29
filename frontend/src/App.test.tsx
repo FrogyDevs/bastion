@@ -5,6 +5,6 @@ import { App } from './App.tsx'
 describe('App', () => {
   it('renders the product name', () => {
     render(<App />)
-    expect(screen.getByRole('heading', { name: 'KMU-SOC' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Bastion' })).toBeInTheDocument()
   })
 })

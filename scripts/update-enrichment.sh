@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Download public enrichment data and install it into KMU-SOC (WP-15).
+# Download public enrichment data and install it into Bastion (WP-15).
 #
 # This is the ONLY part of enrichment that uses the network, and it runs when an
 # operator starts it (or from a monthly cron job). It downloads public datasets;
-# it sends nothing about customers. KMU-SOC itself never connects anywhere for
+# it sends nothing about customers. Bastion itself never connects anywhere for
 # enrichment: the worker reads the installed files.
 #
 #   scripts/update-enrichment.sh                 # download, then install into the stack

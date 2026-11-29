@@ -76,9 +76,9 @@ class Settings(BaseSettings):
     receiver_identity_recheck_s: float = Field(default=60.0, gt=0)
     receiver_stats_interval_s: float = Field(default=60.0, gt=0)
     receiver_cert_validity_days: int = Field(default=30, ge=1, le=397)
-    receiver_heartbeat_path: str = "/tmp/kmusoc-receiver-heartbeat"  # noqa: S108
+    receiver_heartbeat_path: str = "/tmp/bastion-receiver-heartbeat"  # noqa: S108
 
-    worker_heartbeat_path: str = "/tmp/kmusoc-worker-heartbeat"  # noqa: S108
+    worker_heartbeat_path: str = "/tmp/bastion-worker-heartbeat"  # noqa: S108
     worker_heartbeat_interval_s: float = Field(default=10.0, gt=0)
     worker_normalize_interval_s: float = Field(default=5.0, gt=0)
     worker_normalize_batch: int = Field(default=2000, ge=1, le=50000)

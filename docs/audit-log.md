@@ -55,9 +55,9 @@ item for WP-25.
 
 ## Append-only enforcement
 
-1. **Grants.** The api and worker connect as a login role (default `kmusoc_api`)
-   that is a member of the NOLOGIN group role `kmusoc_app`. Migration 0002 gives
-   `kmusoc_app` normal access to app tables but only `SELECT, INSERT` on
+1. **Grants.** The api and worker connect as a login role (default `bastion_api`)
+   that is a member of the NOLOGIN group role `bastion_app`. Migration 0002 gives
+   `bastion_app` normal access to app tables but only `SELECT, INSERT` on
    `audit_log`. Migrations run as the database owner (`POSTGRES_USER`) in the
    one-shot `migrate` service.
 2. **Trigger.** `audit_log_no_update_delete` and `audit_log_no_truncate` reject

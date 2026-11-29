@@ -40,7 +40,7 @@ class Config(RuleConfig):
     )
     service_accounts: tuple[str, ...] = SERVICE_ACCOUNTS
     allow_users: tuple[str, ...] = Field(
-        default=("kmusoc",), description="accounts never reported (KMU-SOC's own executor)"
+        default=("bastion",), description="accounts never reported (Bastion's own executor)"
     )
     report_within_hours: int = Field(default=24, ge=1, le=720)
 

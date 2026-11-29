@@ -1,7 +1,7 @@
-# KMU-SOC
+# Bastion
 
 A privacy-first security operations center for small and mid-sized businesses that run their own Linux servers (Debian/Ubuntu).
-Servers forward their logs over TLS (no agent); KMU-SOC detects threats with deterministic rules and proposes response actions that a human approves.
+Servers forward their logs over TLS (no agent); Bastion detects threats with deterministic rules and proposes response actions that a human approves.
 No customer log data leaves the customer's network. Version 1 has no AI.
 
 See `PLAN.md` for scope and milestones, `CLAUDE.md` for principles and conventions,

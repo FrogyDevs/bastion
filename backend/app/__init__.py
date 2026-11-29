@@ -1,3 +1,3 @@
-"""KMU-SOC backend application package."""
+"""Bastion backend application package."""
 
 __version__ = "0.1.0"

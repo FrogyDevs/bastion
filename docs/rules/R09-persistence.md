@@ -3,7 +3,7 @@
 - **Code:** `backend/app/detect/rules/r09_persistence.py`
 - **MITRE ATT&CK:** T1543.002 Create or Modify System Process: Systemd Service, T1053.003 Scheduled Task/Job: Cron
 - **Severity:** medium; high for an auditd-seen write to a unit or cron file
-- **Events:** `file_access` (auditd key `kmusoc_persistence`), `crontab_replace`, `crontab_delete`, `unit_started` (30-day lookback)
+- **Events:** `file_access` (auditd key `bastion_persistence`), `crontab_replace`, `crontab_delete`, `unit_started` (30-day lookback)
 
 Signals:
 
@@ -23,7 +23,7 @@ lookback. A server is judged only once its history spans `baseline_days` (7).
 Until then, new servers and the first week after enrollment produce no
 "new service" alerts, so setup work doesn't flood. Transient units (scopes,
 slices, timers, sessions, apt/dpkg/man-db/logrotate jobs, getty, systemd's own
-units, KMU-SOC's heartbeat) are ignored by default (`ignore_units`). Tenants add
+units, Bastion's heartbeat) are ignored by default (`ignore_units`). Tenants add
 their own with `extra_ignore_units`.
 
 ## Undo data (WP-19)

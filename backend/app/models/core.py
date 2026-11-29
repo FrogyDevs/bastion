@@ -28,7 +28,7 @@ class UserRole(enum.StrEnum):
 
 
 class User(IdMixin, TimestampMixin, TenantScoped, Base):
-    """An account that can log in to the KMU-SOC UI for one tenant.
+    """An account that can log in to the Bastion UI for one tenant.
 
     Password hashing and TOTP arrive with authentication in WP-21.
     """

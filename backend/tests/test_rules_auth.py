@@ -192,8 +192,8 @@ class TestR03:
         ]
         assert run_rule(self.rule, events, now=self.now) == []
 
-    def test_benign_kmusoc_executor_and_old_logins(self) -> None:
-        assert run_rule(self.rule, [ok("kmusoc", ADMIN_IP)], now=self.now) == []
+    def test_benign_bastion_executor_and_old_logins(self) -> None:
+        assert run_rule(self.rule, [ok("bastion", ADMIN_IP)], now=self.now) == []
         assert run_rule(self.rule, [ok("root", ATTACKER, at=-3 * D)], now=self.now) == []
 
 

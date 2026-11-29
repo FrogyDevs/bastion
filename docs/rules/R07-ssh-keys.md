@@ -3,7 +3,7 @@
 - **Code:** `backend/app/detect/rules/r07_ssh_keys.py`
 - **MITRE ATT&CK:** T1098.004 Account Manipulation: SSH Authorized Keys
 - **Severity:** high (auditd write); medium (unknown key login)
-- **Events:** `file_access` with auditd key `kmusoc_ssh_keys`; successful public-key `ssh_login` (30-day lookback)
+- **Events:** `file_access` with auditd key `bastion_ssh_keys`; successful public-key `ssh_login` (30-day lookback)
 
 Two signals:
 

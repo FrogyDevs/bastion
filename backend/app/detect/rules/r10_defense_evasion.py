@@ -3,10 +3,10 @@
 Folds in the R00 demo rule (WP-09). Signals:
 - rsyslog reports it is exiting (`logging_stopped`);
 - systemd stops or fails a logging/audit unit (rsyslog, auditd, journald);
-- auditd `kmusoc_log_tamper`: a logged-in user truncates, deletes or renames a
+- auditd `bastion_log_tamper`: a logged-in user truncates, deletes or renames a
   file under /var/log (logrotate runs without a login uid and is not matched);
 - commands that wipe audit rules, logs or shell history (auditd exec, sudo);
-- KMU-SOC's own silence check (`server_silent`): no logs past the threshold.
+- Bastion's own silence check (`server_silent`): no logs past the threshold.
   This one does not depend on the server telling us anything.
 """
 
@@ -29,7 +29,7 @@ from app.detect.base import (
     matches_any,
 )
 
-TAMPER_KEY = "kmusoc_log_tamper"
+TAMPER_KEY = "bastion_log_tamper"
 LOGGING_UNITS = ("rsyslog.service", "auditd.service", "systemd-journald.service", "syslog.service")
 
 # Matched on the parsed command line only; nothing here is ever executed.

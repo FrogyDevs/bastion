@@ -32,8 +32,8 @@ for image in $IMAGES; do
     sed -i "/imklog/s/^/#/" /etc/rsyslog.conf
     rsyslogd
     sleep 2
-    logger -p auth.info -t kmusoc-e2e "hello from $(hostname) before revoke"'
-  server_id=$($DOCKER exec "$cid" sed -n 's/^server_id=//p' /etc/kmusoc/enrollment.conf)
+    logger -p auth.info -t bastion-e2e "hello from $(hostname) before revoke"'
+  server_id=$($DOCKER exec "$cid" sed -n 's/^server_id=//p' /etc/bastion/enrollment.conf)
 
   ok=0
   for _ in $(seq 1 20); do
@@ -114,7 +114,7 @@ for image in $IMAGES; do
 
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval
-  $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke"
+  $DOCKER exec "$cid" logger -p auth.info -t bastion-e2e "after revoke"
   $DOCKER exec "$cid" sh -c 'kill -HUP $(cat /run/rsyslogd.pid) 2>/dev/null || true'
   rejected=0
   for _ in $(seq 1 30); do
@@ -122,7 +122,7 @@ for image in $IMAGES; do
         | grep -E '"kind": "(unknown_or_revoked|revoked_during_connection)"' | grep -q .; then
       rejected=1; break
     fi
-    $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke (retry)"
+    $DOCKER exec "$cid" logger -p auth.info -t bastion-e2e "after revoke (retry)"
     sleep 1
   done
   if [ $rejected -eq 1 ]; then echo "rejected: revoked server turned away"; else echo "FAIL: revoked server not rejected"; fail=1; fi

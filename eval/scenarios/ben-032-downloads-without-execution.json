@@ -17,7 +17,7 @@
   {
    "server": "web-1",
    "offset_s": 0.0,
-   "line": "<14>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.000:1001): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=2012 pid=49334 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"curl\" exe=\"/usr/bin/curl\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+   "line": "<14>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.000:1001): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=2012 pid=49334 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"curl\" exe=\"/usr/bin/curl\" subj=unconfined key=\"bastion_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
   },
   {
    "server": "web-1",
@@ -32,7 +32,7 @@
   {
    "server": "web-1",
    "offset_s": 0.782,
-   "line": "<14>1 2026-11-02T10:00:00.782000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.782:1002): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=8101 pid=21734 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"wget\" exe=\"/usr/bin/wget\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+   "line": "<14>1 2026-11-02T10:00:00.782000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613600.782:1002): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=8101 pid=21734 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"wget\" exe=\"/usr/bin/wget\" subj=unconfined key=\"bastion_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
   },
   {
    "server": "web-1",
@@ -47,7 +47,7 @@
   {
    "server": "web-1",
    "offset_s": 1.137,
-   "line": "<14>1 2026-11-02T10:00:01.137000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.137:1003): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=4678 pid=59435 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"nc\" exe=\"/usr/bin/nc\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+   "line": "<14>1 2026-11-02T10:00:01.137000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.137:1003): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=4678 pid=59435 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"nc\" exe=\"/usr/bin/nc\" subj=unconfined key=\"bastion_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
   },
   {
    "server": "web-1",
@@ -62,7 +62,7 @@
   {
    "server": "web-1",
    "offset_s": 1.538,
-   "line": "<14>1 2026-11-02T10:00:01.538000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.538:1004): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=59316 pid=14424 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"python3\" exe=\"/usr/bin/python3\" subj=unconfined key=\"kmusoc_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
+   "line": "<14>1 2026-11-02T10:00:01.538000+00:00 srv-web-1 audisp-syslog 901 - -  type=SYSCALL msg=audit(1793613601.538:1004): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=0 items=2 ppid=59316 pid=14424 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts0 ses=7 comm=\"python3\" exe=\"/usr/bin/python3\" subj=unconfined key=\"bastion_exec\" ARCH=x86_64 SYSCALL=execve AUID=\"alice\" UID=\"alice\" GID=\"alice\" EUID=\"alice\" SUID=\"alice\" FSUID=\"alice\" EGID=\"alice\" SGID=\"alice\" FSGID=\"alice\""
   },
   {
    "server": "web-1",

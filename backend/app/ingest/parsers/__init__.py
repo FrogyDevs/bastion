@@ -56,11 +56,11 @@ PARSERS: dict[str, Parser] = {
     "audisp-syslog": parse_auditd,
     "audispd": parse_auditd,
     "auditd": parse_auditd,
-    "kmusoc-heartbeat": parse_heartbeat,
+    "bastion-heartbeat": parse_heartbeat,
     "rsyslogd": parse_rsyslogd,
 }
 
-HEARTBEAT_PROGRAM = "kmusoc-heartbeat"
+HEARTBEAT_PROGRAM = "bastion-heartbeat"
 
 
 def parse_event(message: SyslogMessage) -> ParseResult:

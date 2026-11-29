@@ -1,7 +1,7 @@
 """R09: persistence through systemd units or cron.
 
 Signals:
-- auditd watch `kmusoc_persistence`: a write to /etc/systemd/system/,
+- auditd watch `bastion_persistence`: a write to /etc/systemd/system/,
   /etc/cron.d/ or /var/spool/cron/ (needs `enroll.sh --with-auditd`);
 - a crontab replaced or deleted (`crontab -e`, `crontab file`), from cron's log;
 - a systemd service started for the first time on a server with enough history
@@ -27,7 +27,7 @@ from app.detect.base import (
     matches_any,
 )
 
-PERSISTENCE_KEY = "kmusoc_persistence"
+PERSISTENCE_KEY = "bastion_persistence"
 CRONTAB_CHANGES = {"crontab_replace", "crontab_delete"}  # END EDIT is followed by REPLACE
 
 # Units that come and go on any Debian/Ubuntu server.
@@ -35,7 +35,7 @@ TRANSIENT_UNITS = (
     "*.scope", "*.slice", "*.timer", "*.mount", "*.socket", "*.device", "*.target", "*.path",
     "session-*", "user@*.service", "user-runtime-dir@*.service", "run-*", "apt-*",
     "dpkg-db-backup.service", "man-db.service", "logrotate.service", "e2scrub*", "fstrim.service",
-    "motd-news.service", "systemd-*", "kmusoc-heartbeat.service", "phpsessionclean.service",
+    "motd-news.service", "systemd-*", "bastion-heartbeat.service", "phpsessionclean.service",
     "certbot.service", "sysstat*", "update-notifier*", "fwupd*", "ua-*", "snapd*", "packagekit*",
     "unattended-upgrades*", "plocate-updatedb.service", "mlocate.service", "dbus-*",
     "getty@*", "serial-getty@*", "modprobe@*", "ssh.service", "sshd.service", "cron.service",

@@ -10,7 +10,7 @@ For each user, the networks of their successful logins over `history_days`
 user and network. Later logins from that network grow the same alert. Networks
 are `/prefix_v4` (24) and `/prefix_v6` (64), so dynamic addresses within one
 provider range are not "new". Users with fewer than `min_history_logins` (3)
-earlier logins are skipped. `ignore_src` and `ignore_users` (default `kmusoc`)
+earlier logins are skipped. `ignore_src` and `ignore_users` (default `bastion`)
 are never reported.
 
 Country and ASN comparison is added with offline enrichment in WP-15.
@@ -26,5 +26,5 @@ no country yet is not judged by country.
 
 - Benign: admins travelling or behind changing VPN exit addresses (add the VPN
   ranges to `ignore_src`), and new ISPs or mobile tethering.
-- History is limited to 30 days and to logins KMU-SOC has seen, so the first
+- History is limited to 30 days and to logins Bastion has seen, so the first
   logins after enrollment build history rather than alert.

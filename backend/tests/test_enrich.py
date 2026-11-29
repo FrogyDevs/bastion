@@ -418,7 +418,7 @@ def test_context_changes_are_validated_and_audited(
         set_protected_accounts(db_session, tenants.a.id, remove=["root"], actor=ADMIN)
     with pytest.raises(ValueError, match="valid account"):
         set_protected_accounts(db_session, tenants.a.id, add=["bad name;rm"], actor=ADMIN)
-    assert protected_accounts(db_session, tenants.a.id) == ("root", "kmusoc")
+    assert protected_accounts(db_session, tenants.a.id) == ("root", "bastion")
     db_session.refresh(web)
     assert web.admin_networks == ["192.0.2.0/28"] and web.criticality == "high"
     types = db_session.scalars(
@@ -531,7 +531,7 @@ def test_cli_enrich_and_context(
     out = cli.run(
         ["tenant", "protected", "--tenant", "alpha", "--add", "breakglass"], cfg, db_session
     )
-    assert out.endswith("root, kmusoc, breakglass")
+    assert out.endswith("root, bastion, breakglass")
 
 
 def test_fast_ip_agrees_with_ipaddress() -> None:
