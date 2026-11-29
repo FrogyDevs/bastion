@@ -19,7 +19,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-01 Repo and tooling (S)
 - [x] WP-02 Docker Compose, config and logging (S)
 - [x] WP-03 Database, tenancy and migrations (M)
-- [ ] WP-04 Append-only audit log (S)
+- [x] WP-04 Append-only audit log (S)
 ### M1 Microsoft 365 ingestion
 - [ ] WP-05 M365 app registration and tenant onboarding (M)
 - [ ] WP-06 Graph client with mock and fixtures (M)
