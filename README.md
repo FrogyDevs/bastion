@@ -21,7 +21,16 @@ docs/       Architecture, data model, permissions, runbooks
 
 - [uv](https://docs.astral.sh/uv/) (manages Python 3.12 and the backend virtualenv)
 - Node.js 22 LTS and npm
-- Docker with the Compose v2 plugin (from WP-02 on)
+- Docker with the Compose v2 plugin
+
+## Run the stack
+
+```bash
+cp deploy/.env.example deploy/.env   # set POSTGRES_PASSWORD
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+See `deploy/README.md`.
 
 ## Backend
 
