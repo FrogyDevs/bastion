@@ -131,6 +131,67 @@ class CertificateAuthority:
             not_after=not_after,
         )
 
+    def issue_server_certificate(
+        self,
+        public_key: ec.EllipticCurvePublicKey,
+        *,
+        dns_names: list[str],
+        validity_days: int,
+    ) -> IssuedCertificate:
+        """TLS server certificate for the syslog receiver (serverAuth, SAN = dns_names)."""
+        if not dns_names:
+            raise ValueError("at least one DNS name is required")
+        now = datetime.now(UTC)
+        not_after = now + timedelta(days=validity_days)
+        cert = (
+            x509.CertificateBuilder()
+            .subject_name(
+                x509.Name(
+                    [
+                        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KMU-SOC"),
+                        x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "receiver"),
+                        x509.NameAttribute(NameOID.COMMON_NAME, dns_names[0]),
+                    ]
+                )
+            )
+            .issuer_name(self.cert.subject)
+            .public_key(public_key)
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - _CLOCK_SKEW)
+            .not_valid_after(not_after)
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(
+                x509.KeyUsage(
+                    digital_signature=True,
+                    key_encipherment=False,
+                    content_commitment=False,
+                    data_encipherment=False,
+                    key_agreement=False,
+                    key_cert_sign=False,
+                    crl_sign=False,
+                    encipher_only=False,
+                    decipher_only=False,
+                ),
+                critical=True,
+            )
+            .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
+            .add_extension(
+                x509.SubjectAlternativeName([x509.DNSName(n) for n in dns_names]), critical=False
+            )
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(public_key), critical=False)
+            .add_extension(
+                x509.AuthorityKeyIdentifier.from_issuer_public_key(self._key.public_key()),
+                critical=False,
+            )
+            .sign(self._key, hashes.SHA256())
+        )
+        return IssuedCertificate(
+            cert_pem=cert.public_bytes(serialization.Encoding.PEM).decode(),
+            serial_hex=serial_hex(cert.serial_number),
+            fingerprint_sha256=fingerprint(cert),
+            not_after=not_after,
+        )
+
 
 def load_and_check_csr(csr_pem: bytes) -> x509.CertificateSigningRequest:
     if len(csr_pem) > MAX_CSR_BYTES:

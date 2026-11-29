@@ -82,6 +82,28 @@ services:
       start_period: 10s
       retries: 3
 
+  receiver:
+    # Syslog over TLS (RFC 5425) from enrolled servers; mutual TLS required.
+    <<: *backend
+    command: ["python", "-m", "app.ingest.serve"]
+    environment:
+      <<: *app-env
+      DATABASE_URL: postgresql://${APP_DB_USER:-kmusoc_api}:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in deploy/.env}@db:5432/${POSTGRES_DB:-kmusoc}
+      RECEIVER_HOST: ${RECEIVER_HOST:?Set RECEIVER_HOST in deploy/.env}
+      RECEIVER_EXTRA_NAMES: ${RECEIVER_EXTRA_NAMES:-}
+      RECEIVER_STATS_INTERVAL_S: ${RECEIVER_STATS_INTERVAL_S:-60}
+      RECEIVER_IDENTITY_CACHE_S: ${RECEIVER_IDENTITY_CACHE_S:-30}
+      RECEIVER_IDENTITY_RECHECK_S: ${RECEIVER_IDENTITY_RECHECK_S:-60}
+    ports:
+      # Servers must reach this; it only accepts clients with a KMU-SOC certificate.
+      - "${RECEIVER_BIND:-127.0.0.1}:${RECEIVER_PORT:-6514}:6514"
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.ingest.serve", "--check"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
   ui:
     build:
       context: ../frontend

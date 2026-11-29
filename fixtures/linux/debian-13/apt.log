@@ -1,0 +1,24 @@
+<182>1 2026-11-29T15:09:37.624920+00:00 srv-debian-13 apt-history - - - Start-Date: 2026-11-29  15:09:37
+<182>1 2026-11-29T15:09:37.624945+00:00 srv-debian-13 apt-history - - - Commandline: apt-get install -y -qq nano
+<182>1 2026-11-29T15:09:37.624947+00:00 srv-debian-13 apt-history - - - Install: nano:arm64 (8.4-1+deb13u1)
+<182>1 2026-11-29T15:09:37.642132+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 startup archives unpack
+<182>1 2026-11-29T15:09:37.669103+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 install nano:arm64 <none> 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.669317+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 status half-installed nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.729706+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 status unpacked nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.759784+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 startup packages configure
+<182>1 2026-11-29T15:09:37.760083+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 configure nano:arm64 8.4-1+deb13u1 <none>
+<182>1 2026-11-29T15:09:37.760088+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 status unpacked nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.768205+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 status half-configured nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.781733+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:37 status installed nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:37.794867+00:00 srv-debian-13 apt-history - - - End-Date: 2026-11-29  15:09:37
+<182>1 2026-11-29T15:09:39.289713+00:00 srv-debian-13 apt-history - - - Start-Date: 2026-11-29  15:09:39
+<182>1 2026-11-29T15:09:39.289727+00:00 srv-debian-13 apt-history - - - Commandline: apt-get remove -y -qq nano
+<182>1 2026-11-29T15:09:39.289729+00:00 srv-debian-13 apt-history - - - Remove: nano:arm64 (8.4-1+deb13u1)
+<182>1 2026-11-29T15:09:39.309320+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 startup packages remove
+<182>1 2026-11-29T15:09:39.309532+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 status installed nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:39.327246+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 remove nano:arm64 8.4-1+deb13u1 <none>
+<182>1 2026-11-29T15:09:39.327261+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 status half-configured nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:39.334681+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 status half-installed nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:39.353095+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 status config-files nano:arm64 8.4-1+deb13u1
+<182>1 2026-11-29T15:09:39.378980+00:00 srv-debian-13 dpkg - - - 2026-11-29 15:09:39 startup packages configure
+<182>1 2026-11-29T15:09:39.386714+00:00 srv-debian-13 apt-history - - - End-Date: 2026-11-29  15:09:39

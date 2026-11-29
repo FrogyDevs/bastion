@@ -1,0 +1,39 @@
+<37>1 2026-11-29T15:10:30.890047+00:00 srv-ubuntu-22 su - - -  (to alice) root on none
+<83>1 2026-11-29T15:10:30.890696+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:30.890983+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:30.891981+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:10:30.963920+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:10:30.969221+00:00 srv-ubuntu-22 su - - -  (to alice) root on none
+<83>1 2026-11-29T15:10:30.969672+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:30.969917+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:30.970158+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:10:33.252783+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:10:33.257841+00:00 srv-ubuntu-22 su - - -  (to bob) root on none
+<83>1 2026-11-29T15:10:33.258429+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:33.258681+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:10:33.258900+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:10:33.321344+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:10:33.326494+00:00 srv-ubuntu-22 su - - -  (to alice) root on none
+<83>1 2026-11-29T15:10:33.327014+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:33.327337+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:33.327604+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:10:33.390331+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:10:33.395196+00:00 srv-ubuntu-22 su - - -  (to alice) root on none
+<83>1 2026-11-29T15:10:33.395685+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:33.395972+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:33.396264+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<86>1 2026-11-29T15:10:33.398153+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user alice
+<37>1 2026-11-29T15:10:33.402821+00:00 srv-ubuntu-22 su - - -  (to bob) root on none
+<83>1 2026-11-29T15:10:33.403372+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:33.403661+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:10:33.403915+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:10:33.667784+00:00 srv-ubuntu-22 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:10:33.667869+00:00 srv-ubuntu-22 su - - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:10:34.680580+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user bob
+<37>1 2026-11-29T15:10:34.686017+00:00 srv-ubuntu-22 su - - -  (to bob) root on none
+<83>1 2026-11-29T15:10:34.686516+00:00 srv-ubuntu-22 su - - -  pam_env(su:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:10:34.686757+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session opened for user bob(uid=1001) by (uid=0)
+<83>1 2026-11-29T15:10:34.686966+00:00 srv-ubuntu-22 su - - -  pam_systemd(su:session): Failed to connect to system bus: No such file or directory
+<82>1 2026-11-29T15:10:34.951684+00:00 srv-ubuntu-22 su - - -  pam_unix(su-l:auth): auth could not identify password for [alice]
+<37>1 2026-11-29T15:10:34.951774+00:00 srv-ubuntu-22 su - - -  FAILED SU (to alice) bob on pts/0
+<86>1 2026-11-29T15:10:35.964362+00:00 srv-ubuntu-22 su - - -  pam_unix(su:session): session closed for user bob

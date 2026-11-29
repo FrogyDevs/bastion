@@ -1,0 +1,37 @@
+<38>1 2026-11-29T15:10:29.508514+00:00 srv-ubuntu-22 sshd 3743 - -  Server listening on 0.0.0.0 port 22.
+<38>1 2026-11-29T15:10:29.508571+00:00 srv-ubuntu-22 sshd 3743 - -  Server listening on :: port 22.
+<85>1 2026-11-29T15:10:41.904918+00:00 srv-ubuntu-22 sshd 3895 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=root
+<38>1 2026-11-29T15:10:43.965231+00:00 srv-ubuntu-22 sshd 3895 - -  Failed password for root from 203.0.113.11 port 56354 ssh2
+<38>1 2026-11-29T15:10:45.277719+00:00 srv-ubuntu-22 sshd 3895 - -  Connection closed by authenticating user root 203.0.113.11 port 56354 [preauth]
+<38>1 2026-11-29T15:10:45.423534+00:00 srv-ubuntu-22 sshd 3897 - -  Invalid user admin from 203.0.113.11 port 56366
+<85>1 2026-11-29T15:10:45.430556+00:00 srv-ubuntu-22 sshd 3897 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:10:45.430671+00:00 srv-ubuntu-22 sshd 3897 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:10:47.371223+00:00 srv-ubuntu-22 sshd 3897 - -  Failed password for invalid user admin from 203.0.113.11 port 56366 ssh2
+<38>1 2026-11-29T15:10:49.185560+00:00 srv-ubuntu-22 sshd 3897 - -  Connection closed by invalid user admin 203.0.113.11 port 56366 [preauth]
+<38>1 2026-11-29T15:10:49.324456+00:00 srv-ubuntu-22 sshd 3899 - -  Invalid user oracle from 203.0.113.11 port 43568
+<85>1 2026-11-29T15:10:49.331180+00:00 srv-ubuntu-22 sshd 3899 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:10:49.331203+00:00 srv-ubuntu-22 sshd 3899 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:10:51.157241+00:00 srv-ubuntu-22 sshd 3899 - -  Failed password for invalid user oracle from 203.0.113.11 port 43568 ssh2
+<38>1 2026-11-29T15:10:52.984441+00:00 srv-ubuntu-22 sshd 3899 - -  Connection closed by invalid user oracle 203.0.113.11 port 43568 [preauth]
+<38>1 2026-11-29T15:10:53.125471+00:00 srv-ubuntu-22 sshd 3901 - -  Invalid user test from 203.0.113.11 port 43574
+<85>1 2026-11-29T15:10:53.133993+00:00 srv-ubuntu-22 sshd 3901 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:10:53.134021+00:00 srv-ubuntu-22 sshd 3901 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:10:55.175848+00:00 srv-ubuntu-22 sshd 3901 - -  Failed password for invalid user test from 203.0.113.11 port 43574 ssh2
+<38>1 2026-11-29T15:10:55.414227+00:00 srv-ubuntu-22 sshd 3901 - -  Connection closed by invalid user test 203.0.113.11 port 43574 [preauth]
+<85>1 2026-11-29T15:10:55.614873+00:00 srv-ubuntu-22 sshd 3903 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=alice
+<38>1 2026-11-29T15:10:56.929222+00:00 srv-ubuntu-22 sshd 3903 - -  Failed password for alice from 203.0.113.11 port 43580 ssh2
+<38>1 2026-11-29T15:10:56.966658+00:00 srv-ubuntu-22 sshd 3903 - -  Connection closed by authenticating user alice 203.0.113.11 port 43580 [preauth]
+<38>1 2026-11-29T15:10:57.196653+00:00 srv-ubuntu-22 sshd 3905 - -  Accepted password for alice from 203.0.113.11 port 35500 ssh2
+<86>1 2026-11-29T15:10:57.199586+00:00 srv-ubuntu-22 sshd 3905 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:57.200040+00:00 srv-ubuntu-22 sshd 3905 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<83>1 2026-11-29T15:10:57.207869+00:00 srv-ubuntu-22 sshd 3905 - -  pam_env(sshd:session): Unable to open env file: /etc/default/locale: No such file or directory
+<38>1 2026-11-29T15:10:57.253790+00:00 srv-ubuntu-22 sshd 3916 - -  Received disconnect from 203.0.113.11 port 35500:11: disconnected by user
+<38>1 2026-11-29T15:10:57.254079+00:00 srv-ubuntu-22 sshd 3916 - -  Disconnected from user alice 203.0.113.11 port 35500
+<86>1 2026-11-29T15:10:57.254821+00:00 srv-ubuntu-22 sshd 3905 - -  pam_unix(sshd:session): session closed for user alice
+<38>1 2026-11-29T15:10:57.409691+00:00 srv-ubuntu-22 sshd 3918 - -  Accepted publickey for alice from 203.0.113.11 port 35502 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w
+<86>1 2026-11-29T15:10:57.412396+00:00 srv-ubuntu-22 sshd 3918 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)
+<83>1 2026-11-29T15:10:57.412664+00:00 srv-ubuntu-22 sshd 3918 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<83>1 2026-11-29T15:10:57.421562+00:00 srv-ubuntu-22 sshd 3918 - -  pam_env(sshd:session): Unable to open env file: /etc/default/locale: No such file or directory
+<38>1 2026-11-29T15:10:57.467636+00:00 srv-ubuntu-22 sshd 3929 - -  Received disconnect from 203.0.113.11 port 35502:11: disconnected by user
+<38>1 2026-11-29T15:10:57.467892+00:00 srv-ubuntu-22 sshd 3929 - -  Disconnected from user alice 203.0.113.11 port 35502
+<86>1 2026-11-29T15:10:57.468855+00:00 srv-ubuntu-22 sshd 3918 - -  pam_unix(sshd:session): session closed for user alice

@@ -1,0 +1,13 @@
+<85>1 2026-11-29T15:08:11.355710+00:00 srv-debian-12 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<87>1 2026-11-29T15:08:11.355939+00:00 srv-debian-12 sudo - - -  pam_limits(sudo:session): Could not set limit for 'core' to soft=-1, hard=-1: Operation not permitted; uid=1000,euid=0
+<86>1 2026-11-29T15:08:11.355993+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:08:11.358166+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:session): session closed for user root
+<85>1 2026-11-29T15:08:11.421375+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:auth): authentication failure; logname= uid=1000 euid=0 tty= ruser=alice rhost=  user=alice
+<83>1 2026-11-29T15:08:13.889509+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:auth): conversation failed
+<82>1 2026-11-29T15:08:13.889527+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:auth): auth could not identify password for [alice]
+<81>1 2026-11-29T15:08:13.890541+00:00 srv-debian-12 sudo - - -     alice : 1 incorrect password attempt ; PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<81>1 2026-11-29T15:08:14.005571+00:00 srv-debian-12 sudo - - -       bob : user NOT in sudoers ; PWD=/ ; USER=root ; COMMAND=/usr/bin/id
+<85>1 2026-11-29T15:08:14.093887+00:00 srv-debian-12 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+<87>1 2026-11-29T15:08:14.094451+00:00 srv-debian-12 sudo - - -  pam_limits(sudo:session): Could not set limit for 'core' to soft=-1, hard=-1: Operation not permitted; uid=1000,euid=0
+<86>1 2026-11-29T15:08:14.095761+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:08:14.097057+00:00 srv-debian-12 sudo - - -  pam_unix(sudo:session): session closed for user root

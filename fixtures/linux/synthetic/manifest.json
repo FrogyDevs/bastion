@@ -1,0 +1,7 @@
+{
+  "image": "synthetic",
+  "provenance": "synthetic",
+  "how": "hand-written from documented formats of systemd, ufw/nftables kernel logs and the audisp syslog plugin; these sources cannot run in unprivileged containers",
+  "format": "RFC 5424 (RSYSLOG_SyslogProtocol23Format), one message per line",
+  "files": {"auditd.log": 12, "kernel-ufw.log": 10, "systemd.log": 16}
+}

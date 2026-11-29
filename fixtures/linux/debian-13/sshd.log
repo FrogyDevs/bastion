@@ -1,0 +1,37 @@
+<38>1 2026-11-29T15:09:28.489553+00:00 srv-debian-13 sshd 4436 - -  Server listening on 0.0.0.0 port 22.
+<38>1 2026-11-29T15:09:28.489590+00:00 srv-debian-13 sshd 4436 - -  Server listening on :: port 22.
+<85>1 2026-11-29T15:09:39.612173+00:00 srv-debian-13 sshd-session 4614 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=root
+<38>1 2026-11-29T15:09:41.748861+00:00 srv-debian-13 sshd-session 4614 - -  Failed password for root from 203.0.113.11 port 51570 ssh2
+<38>1 2026-11-29T15:09:41.860233+00:00 srv-debian-13 sshd-session 4614 - -  Connection closed by authenticating user root 203.0.113.11 port 51570 [preauth]
+<38>1 2026-11-29T15:09:41.999494+00:00 srv-debian-13 sshd-session 4617 - -  Invalid user admin from 203.0.113.11 port 51582
+<85>1 2026-11-29T15:09:42.003989+00:00 srv-debian-13 sshd-session 4617 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:09:42.004018+00:00 srv-debian-13 sshd-session 4617 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:09:43.315818+00:00 srv-debian-13 sshd-session 4617 - -  Failed password for invalid user admin from 203.0.113.11 port 51582 ssh2
+<38>1 2026-11-29T15:09:44.266351+00:00 srv-debian-13 sshd-session 4617 - -  Connection closed by invalid user admin 203.0.113.11 port 51582 [preauth]
+<38>1 2026-11-29T15:09:44.409601+00:00 srv-debian-13 sshd-session 4619 - -  Invalid user oracle from 203.0.113.11 port 51590
+<85>1 2026-11-29T15:09:44.412304+00:00 srv-debian-13 sshd-session 4619 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:09:44.412334+00:00 srv-debian-13 sshd-session 4619 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:09:46.811887+00:00 srv-debian-13 sshd-session 4619 - -  Failed password for invalid user oracle from 203.0.113.11 port 51590 ssh2
+<38>1 2026-11-29T15:09:47.120973+00:00 srv-debian-13 sshd-session 4619 - -  Connection closed by invalid user oracle 203.0.113.11 port 51590 [preauth]
+<38>1 2026-11-29T15:09:47.260512+00:00 srv-debian-13 sshd-session 4621 - -  Invalid user test from 203.0.113.11 port 41822
+<85>1 2026-11-29T15:09:47.263163+00:00 srv-debian-13 sshd-session 4621 - -  pam_unix(sshd:auth): check pass; user unknown
+<85>1 2026-11-29T15:09:47.263197+00:00 srv-debian-13 sshd-session 4621 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11 
+<38>1 2026-11-29T15:09:49.313522+00:00 srv-debian-13 sshd-session 4621 - -  Failed password for invalid user test from 203.0.113.11 port 41822 ssh2
+<38>1 2026-11-29T15:09:49.390534+00:00 srv-debian-13 sshd-session 4621 - -  Connection closed by invalid user test 203.0.113.11 port 41822 [preauth]
+<85>1 2026-11-29T15:09:49.579470+00:00 srv-debian-13 sshd-session 4623 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.11  user=alice
+<38>1 2026-11-29T15:09:51.438204+00:00 srv-debian-13 sshd-session 4623 - -  Failed password for alice from 203.0.113.11 port 41834 ssh2
+<38>1 2026-11-29T15:09:52.261233+00:00 srv-debian-13 sshd-session 4623 - -  Connection closed by authenticating user alice 203.0.113.11 port 41834 [preauth]
+<38>1 2026-11-29T15:09:52.491259+00:00 srv-debian-13 sshd-session 4626 - -  Accepted password for alice from 203.0.113.11 port 41838 ssh2
+<86>1 2026-11-29T15:09:52.492973+00:00 srv-debian-13 sshd-session 4626 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+<83>1 2026-11-29T15:09:52.493617+00:00 srv-debian-13 sshd-session 4626 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<83>1 2026-11-29T15:09:52.498863+00:00 srv-debian-13 sshd-session 4626 - -  pam_env(sshd:session): Unable to open env file: /etc/default/locale
+<38>1 2026-11-29T15:09:52.503555+00:00 srv-debian-13 sshd-session 4634 - -  Received disconnect from 203.0.113.11 port 41838:11: disconnected by user
+<38>1 2026-11-29T15:09:52.503798+00:00 srv-debian-13 sshd-session 4634 - -  Disconnected from user alice 203.0.113.11 port 41838
+<86>1 2026-11-29T15:09:52.504469+00:00 srv-debian-13 sshd-session 4626 - -  pam_unix(sshd:session): session closed for user alice
+<38>1 2026-11-29T15:09:52.661796+00:00 srv-debian-13 sshd-session 4636 - -  Accepted publickey for alice from 203.0.113.11 port 41848 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w
+<86>1 2026-11-29T15:09:52.663277+00:00 srv-debian-13 sshd-session 4636 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by alice(uid=0)
+<83>1 2026-11-29T15:09:52.663551+00:00 srv-debian-13 sshd-session 4636 - -  pam_systemd(sshd:session): Failed to connect to system bus: No such file or directory
+<83>1 2026-11-29T15:09:52.668497+00:00 srv-debian-13 sshd-session 4636 - -  pam_env(sshd:session): Unable to open env file: /etc/default/locale
+<38>1 2026-11-29T15:09:52.672917+00:00 srv-debian-13 sshd-session 4643 - -  Received disconnect from 203.0.113.11 port 41848:11: disconnected by user
+<38>1 2026-11-29T15:09:52.673208+00:00 srv-debian-13 sshd-session 4643 - -  Disconnected from user alice 203.0.113.11 port 41848
+<86>1 2026-11-29T15:09:52.673762+00:00 srv-debian-13 sshd-session 4636 - -  pam_unix(sshd:session): session closed for user alice

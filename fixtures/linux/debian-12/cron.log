@@ -1,0 +1,8 @@
+<78>1 2026-11-29T15:08:09.900974+00:00 srv-debian-12 cron 4347 - -  (CRON) INFO (pidfile fd = 3)
+<78>1 2026-11-29T15:08:09.901354+00:00 srv-debian-12 cron 4349 - -  (CRON) STARTUP (fork ok)
+<78>1 2026-11-29T15:08:09.901893+00:00 srv-debian-12 cron 4349 - -  (CRON) INFO (Running @reboot jobs)
+<78>1 2026-11-29T15:08:16.677267+00:00 srv-debian-12 crontab 4460 - -  (root) REPLACE (alice)
+<83>1 2026-11-29T15:09:01.904267+00:00 srv-debian-12 CRON 4594 - -  pam_env(cron:session): Unable to open env file: /etc/default/locale: No such file or directory
+<86>1 2026-11-29T15:09:01.904675+00:00 srv-debian-12 CRON 4594 - -  pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+<78>1 2026-11-29T15:09:01.905183+00:00 srv-debian-12 CRON 4595 - -  (root) CMD (/bin/true)
+<86>1 2026-11-29T15:09:01.907299+00:00 srv-debian-12 CRON 4594 - -  pam_unix(cron:session): session closed for user root

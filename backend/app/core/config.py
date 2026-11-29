@@ -56,6 +56,26 @@ class Settings(BaseSettings):
     server_cert_validity_days: int = Field(default=365, ge=1, le=825)
     server_kit_dir: str = "/srv/server-kit"
 
+    # Syslog TLS receiver (WP-06). Defaults suit a KMU with up to a few hundred servers.
+    receiver_extra_names: str = Field(
+        default="",
+        pattern=r"^[A-Za-z0-9.,-]*$",
+        description="Extra DNS names for the receiver certificate, comma separated",
+    )
+    receiver_max_message_bytes: int = Field(default=16 * 1024, ge=1024, le=1024 * 1024)
+    receiver_hard_max_frame_bytes: int = Field(default=256 * 1024, ge=1024, le=8 * 1024 * 1024)
+    receiver_max_connections: int = Field(default=1000, ge=1)
+    receiver_max_connections_per_server: int = Field(default=4, ge=1)
+    receiver_server_rate_msgs_per_s: float = Field(default=500.0, gt=0)
+    receiver_server_burst_msgs: float = Field(default=2000.0, gt=0)
+    receiver_queue_per_server: int = Field(default=1000, ge=1)
+    receiver_idle_timeout_s: float = Field(default=900.0, gt=0)
+    receiver_identity_cache_s: float = Field(default=30.0, ge=0)
+    receiver_identity_recheck_s: float = Field(default=60.0, gt=0)
+    receiver_stats_interval_s: float = Field(default=60.0, gt=0)
+    receiver_cert_validity_days: int = Field(default=30, ge=1, le=397)
+    receiver_heartbeat_path: str = "/tmp/kmusoc-receiver-heartbeat"  # noqa: S108
+
     worker_heartbeat_path: str = "/tmp/kmusoc-worker-heartbeat"  # noqa: S108
     worker_heartbeat_interval_s: float = Field(default=10.0, gt=0)
 

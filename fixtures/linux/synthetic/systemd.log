@@ -1,0 +1,17 @@
+# Hand-written (systemd can't run in the recording containers). Formats follow systemd 252-255 on Debian 12/13 and Ubuntu 22.04/24.04.
+<30>1 2026-11-29T09:00:01.100000+00:00 srv-synthetic systemd 1 - -  Reloading requested from client PID 2210 ('systemctl') (unit session-4.scope)...
+<30>1 2026-11-29T09:00:01.300000+00:00 srv-synthetic systemd 1 - -  Reloading...
+<30>1 2026-11-29T09:00:01.500000+00:00 srv-synthetic systemd 1 - -  Reloading finished in 190 ms.
+<30>1 2026-11-29T09:00:02.000000+00:00 srv-synthetic systemd 1 - -  Starting nginx.service - A high performance web server and a reverse proxy server...
+<30>1 2026-11-29T09:00:02.400000+00:00 srv-synthetic systemd 1 - -  Started nginx.service - A high performance web server and a reverse proxy server.
+<30>1 2026-11-29T09:10:00.000000+00:00 srv-synthetic systemd 1 - -  Stopping nginx.service - A high performance web server and a reverse proxy server...
+<30>1 2026-11-29T09:10:00.200000+00:00 srv-synthetic systemd 1 - -  nginx.service: Deactivated successfully.
+<30>1 2026-11-29T09:10:00.210000+00:00 srv-synthetic systemd 1 - -  Stopped nginx.service - A high performance web server and a reverse proxy server.
+<28>1 2026-11-29T09:20:00.000000+00:00 srv-synthetic systemd 1 - -  Configuration file /etc/systemd/system/dbus-update.service is marked executable. Please remove executable permission bits. Proceeding anyway.
+<30>1 2026-11-29T09:20:00.500000+00:00 srv-synthetic systemd 1 - -  Started dbus-update.service - System Update Helper.
+<27>1 2026-11-29T09:25:00.000000+00:00 srv-synthetic systemd 1 - -  ssh.service: Main process exited, code=killed, status=9/KILL
+<28>1 2026-11-29T09:25:00.010000+00:00 srv-synthetic systemd 1 - -  ssh.service: Failed with result 'signal'.
+<30>1 2026-11-29T09:30:00.000000+00:00 srv-synthetic systemd 1 - -  Started session-7.scope - Session 7 of User alice.
+<30>1 2026-11-29T09:31:00.000000+00:00 srv-synthetic systemd 1 - -  Created slice user-1001.slice - User Slice of UID 1001.
+<30>1 2026-11-29T09:35:00.000000+00:00 srv-synthetic systemd 1 - -  Started kmusoc-heartbeat.service - KMU-SOC log forwarding heartbeat.
+<30>1 2026-11-29T09:35:00.050000+00:00 srv-synthetic kmusoc-heartbeat 3301 - -  alive

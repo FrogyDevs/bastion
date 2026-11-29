@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# End to end: enroll a container with the real install command, let its rsyslog
+# forward over mutual TLS to the receiver, check the receiver accepted it, then
+# revoke the server and check the receiver turns it away.
+#
+#   DOCKER="sudo docker" scripts/test-receiver-e2e.sh [image ...]
+set -euo pipefail
+
+DOCKER=${DOCKER:-docker}
+BASE_FILES=${BASE_FILES:-"-f deploy/docker-compose.yml"}
+COMPOSE="$DOCKER compose $BASE_FILES -f deploy/docker-compose.e2e.yml"
+NETWORK=${NETWORK:-deploy_default}
+IMAGES=${*:-"debian:12 ubuntu:24.04"}
+TENANT=rx-$(date +%s)
+
+$COMPOSE up -d --build --wait >/dev/null
+cli() { $COMPOSE exec -T api python -m app.cli "$@"; }
+since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+cli tenant create --name "Receiver E2E" --slug "$TENANT" >/dev/null
+
+fail=0
+for image in $IMAGES; do
+  name="rx-$(echo "$image" | tr ':.' '--')"
+  echo "=== $image"
+  cli server add --tenant "$TENANT" --name "$name" >/dev/null
+  cmd=$(cli server enroll --tenant "$TENANT" --name "$name" | grep '^f=\$(mktemp)')
+  cid=$($DOCKER run -d --network "$NETWORK" -e CMD="$cmd" "$image" sleep infinity)
+  $DOCKER exec "$cid" bash -ec '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq && apt-get install -y -qq curl sudo >/dev/null
+    sh -c "$CMD" >/dev/null
+    sed -i "/imklog/s/^/#/" /etc/rsyslog.conf
+    rsyslogd
+    sleep 2
+    logger -p auth.info -t kmusoc-e2e "hello from $(hostname) before revoke"'
+  server_id=$($DOCKER exec "$cid" sed -n 's/^server_id=//p' /etc/kmusoc/enrollment.conf)
+
+  ok=0
+  for _ in $(seq 1 20); do
+    if $COMPOSE logs --since "$since" receiver 2>/dev/null | grep '"receiver stats"' | tail -1 \
+        | grep -q "\"$server_id\": [1-9]"; then ok=1; break; fi
+    sleep 1
+  done
+  if [ $ok -eq 1 ]; then echo "accepted: messages from $server_id arrived"; else echo "FAIL: nothing accepted from $server_id"; fail=1; fi
+
+  cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
+  sleep 3  # > identity cache and recheck interval
+  $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke"
+  $DOCKER exec "$cid" sh -c 'kill -HUP $(cat /run/rsyslogd.pid) 2>/dev/null || true'
+  rejected=0
+  for _ in $(seq 1 30); do
+    if $COMPOSE logs --since "$since" receiver 2>/dev/null \
+        | grep -E '"kind": "(unknown_or_revoked|revoked_during_connection)"' | grep -q .; then
+      rejected=1; break
+    fi
+    $DOCKER exec "$cid" logger -p auth.info -t kmusoc-e2e "after revoke (retry)"
+    sleep 1
+  done
+  if [ $rejected -eq 1 ]; then echo "rejected: revoked server turned away"; else echo "FAIL: revoked server not rejected"; fail=1; fi
+  $DOCKER rm -f "$cid" >/dev/null
+  since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+done
+exit $fail

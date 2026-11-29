@@ -1,0 +1,11 @@
+<85>1 2026-11-29T15:09:29.988695+00:00 srv-debian-13 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<86>1 2026-11-29T15:09:29.989035+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:09:29.990382+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:session): session closed for user root
+<85>1 2026-11-29T15:09:30.110080+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:auth): authentication failure; logname= uid=1000 euid=0 tty= ruser=alice rhost=  user=alice
+<83>1 2026-11-29T15:09:32.556400+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:auth): conversation failed
+<82>1 2026-11-29T15:09:32.556414+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:auth): auth could not identify password for [alice]
+<81>1 2026-11-29T15:09:32.559278+00:00 srv-debian-13 sudo - - -     alice : 1 incorrect password attempt ; PWD=/ ; USER=root ; COMMAND=/usr/bin/true
+<81>1 2026-11-29T15:09:32.686502+00:00 srv-debian-13 sudo - - -       bob : user NOT in sudoers ; PWD=/ ; USER=root ; COMMAND=/usr/bin/id
+<85>1 2026-11-29T15:09:32.809393+00:00 srv-debian-13 sudo - - -     alice : PWD=/ ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow
+<86>1 2026-11-29T15:09:32.809766+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+<86>1 2026-11-29T15:09:32.811390+00:00 srv-debian-13 sudo - - -  pam_unix(sudo:session): session closed for user root
