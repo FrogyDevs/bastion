@@ -33,6 +33,7 @@ from app.detect.engine import (
     recent_alerts,
     validate_override,
 )
+from app.detect.incidents import change_status, incident_with_alerts, recent_incidents
 from app.detect.rules import ALL_RULES
 from app.ingest.enrollment import (
     ServerRepository,
@@ -45,7 +46,7 @@ from app.ingest.normalize import recent_events
 from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
 from app.ingest.retention import SETTING_KEY as RETENTION_KEY
 from app.ingest.storage import server_health, unknown_by_program
-from app.models import Tenant
+from app.models import IncidentStatus, Tenant
 
 CLI_ACTOR = Actor.system("cli")
 
@@ -121,6 +122,19 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     all_ = al.add_parser("list", help="most recent alerts")
     all_.add_argument("--tenant", required=True)
     all_.add_argument("--limit", type=int, default=20)
+
+    inc = sub.add_parser("incidents").add_subparsers(dest="cmd", required=True)
+    incl = inc.add_parser("list", help="most recent incidents")
+    incl.add_argument("--tenant", required=True)
+    incl.add_argument("--limit", type=int, default=20)
+    incs = inc.add_parser("show", help="one incident and its alerts")
+    incs.add_argument("--tenant", required=True)
+    incs.add_argument("--id", required=True)
+    inct = inc.add_parser("status", help="move an incident: investigating, resolved, ...")
+    inct.add_argument("--tenant", required=True)
+    inct.add_argument("--id", required=True)
+    inct.add_argument("--to", required=True, choices=[s.value for s in IncidentStatus])
+    inct.add_argument("--note", default="")
 
     ie = ing.add_parser("events", help="most recent normalized events")
     ie.add_argument("--tenant", required=True)
@@ -271,6 +285,44 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
                 f"{_printable(e.actor_user or '-')}\t{e.src_ip or '-'}\t{_printable(target)}"
             )
         return "\n".join(lines)
+
+    if args.area == "incidents" and args.cmd == "list":
+        lines = ["last seen (UTC)\tid\tseverity\tstatus\talerts\tstages\ttitle"]
+        for i in recent_incidents(session, tenant.id, limit=max(1, min(args.limit, 500))):
+            lines.append(
+                f"{i.last_seen:%Y-%m-%d %H:%M:%S}\t{i.id}\t{i.severity.value}\t"
+                f"{i.status.value}\t{i.alert_count}\t{','.join(i.stages)}\t"
+                f"{_printable(i.title, 120)}"
+            )
+        return "\n".join(lines)
+
+    if args.area == "incidents" and args.cmd == "show":
+        incident, alerts = incident_with_alerts(session, tenant.id, uuid.UUID(args.id))
+        lines = [
+            f"{incident.id}\t{incident.severity.value} (from {incident.base_severity.value})\t"
+            f"{incident.status.value}\t{_printable(incident.title, 160)}",
+            f"stages: {' -> '.join(incident.stages)}",
+            "users: " + _printable(", ".join(incident.entities.get("users", [])) or "-", 200),
+            "source ips: " + (", ".join(incident.entities.get("src_ips", [])) or "-"),
+            "alerts:",
+        ]
+        for a in alerts:
+            lines.append(
+                f"  {a.first_seen:%Y-%m-%d %H:%M:%S}\t{a.id}\t{a.rule_id}\t{a.severity.value}\t"
+                f"{_printable(a.title, 120)}"
+            )
+        return "\n".join(lines)
+
+    if args.area == "incidents" and args.cmd == "status":
+        incident = change_status(
+            session,
+            tenant.id,
+            uuid.UUID(args.id),
+            IncidentStatus(args.to),
+            actor=CLI_ACTOR,
+            note=args.note,
+        )
+        return f"incident {incident.id} is now {incident.status.value}"
 
     if args.area == "server" and args.cmd == "revoke":
         server_id = _server_id(session, tenant, args.name)

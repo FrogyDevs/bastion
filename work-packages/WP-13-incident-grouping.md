@@ -17,3 +17,11 @@ Combine related alerts into one incident so admins see a story, not noise.
 
 ## Out of scope
 Summaries and suggested playbooks (WP-16), UI.
+
+## Decisions (2026-11-29)
+- Alert refs are `alerts.incident_id` (FK, partial index on ungrouped alerts), not an array on the incident.
+- Link keys: source IP (tenant-wide), user on server, and same server within a shorter 2 h window for alerts without user or IP. Accounts only tried in a spray are not keys.
+- The oldest matching open incident wins; incidents are never merged. Resolved and false-positive incidents take no new alerts.
+- Escalation: +1 for entry + post-compromise stages, +1 for four or more stages, capped at critical. base_severity is kept so the escalation can be explained.
+- Grouping runs in the worker's detect job, in the same transaction as detection.
+- Closing an incident closes its alerts; reopening reopens them. Every transition is audited with actor and note.

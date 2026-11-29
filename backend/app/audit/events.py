@@ -31,6 +31,10 @@ class EventType(enum.StrEnum):
 
     # Detection (WP-09)
     ALERT_CREATED = "detection.alert_created"
+    INCIDENT_CREATED = "incident.created"
+    INCIDENT_ALERT_ADDED = "incident.alert_added"
+    INCIDENT_ESCALATED = "incident.escalated"
+    INCIDENT_STATUS_CHANGED = "incident.status_changed"
 
     # Operations
     RETENTION_RUN = "retention.run"
