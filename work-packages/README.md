@@ -23,7 +23,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 ### M1 Linux log ingestion
 - [x] WP-05 Server enrollment and internal CA (M)
 - [x] WP-06 Syslog TLS receiver with fixtures and replay (M)
-- [ ] WP-07 Raw storage, log source parsers and server health (M)
+- [x] WP-07 Raw storage, log source parsers and server health (M)
 - [ ] WP-08 Event normalization, dedup and retention (M)
 ### M2 Detection
 - [ ] WP-09 Detection engine core (M)
