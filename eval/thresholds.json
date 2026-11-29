@@ -1,0 +1,14 @@
+{
+ "_comment": "Recorded from the rules/1 baseline on dataset 1.1.0 (docs/eval-baseline.md). The pipeline is deterministic, so quality floors equal the baseline: any drop fails CI. Raise them when scores improve; lowering one needs a reason in the commit message. runtime_p95_s is loose because CI machines vary.",
+ "min": {
+  "incident_recall": 0.9667,
+  "scenario_detection_rate": 0.9667,
+  "severity_accuracy": 1.0,
+  "severity_within_one": 1.0,
+  "playbook_accuracy": 1.0
+ },
+ "max": {
+  "false_positive_rate": 0.0556,
+  "runtime_p95_s": 5.0
+ }
+}

@@ -9,8 +9,10 @@ Nothing here touches a real server.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -29,6 +31,7 @@ from app.ingest.sink import ReceivedMessage
 from app.ingest.storage import mark_silent_servers, store_batch
 from app.ingest.syslog import parse_syslog
 from app.models import Alert, Incident, Server, ServerStatus
+from app.triage.base import Triager
 from app.triage.pipeline import triage_incidents
 
 ACTOR = Actor.system("eval-replay")
@@ -68,22 +71,35 @@ def _checkpoint(t: datetime) -> datetime:
     return datetime.fromtimestamp((t.timestamp() // step + 1) * step, tz=t.tzinfo)
 
 
-def _process(session: Session, now: datetime) -> None:
+def _process(session: Session, now: datetime, triager: Triager | None = None) -> None:
     while normalize_pending(session, now).raw:
         pass
     run_detection(session, now)
     enrich_alerts(session, now)
     group_alerts(session, now)
-    triage_incidents(session, now)
+    triage_incidents(session, now, triager)
 
 
-def replay(session: Session, scenario: Scenario, *, slug_prefix: str = "eval") -> ReplayResult:
+def replay(
+    session: Session,
+    scenario: Scenario,
+    *,
+    slug_prefix: str = "eval",
+    triager: Triager | None = None,
+    rule_overrides: Mapping[str, Mapping[str, Any]] | None = None,
+) -> ReplayResult:
     """Run one scenario in a fresh tenant. Caller decides whether to commit or roll back."""
     tenant = TenantStore(session).create(
         name=f"eval {scenario.id}", slug=f"{slug_prefix}-{uuid.uuid4().hex[:12]}"
     )
     settings = SettingRepository(session, tenant.id)
-    for key, value in scenario.tenant_config.items():
+    config: dict[str, Any] = dict(scenario.tenant_config)
+    if rule_overrides:  # eval experiments: per-rule settings on top of the scenario's own
+        rules: dict[str, Any] = dict(config.get("rules") or {})
+        for rule_id, override in rule_overrides.items():
+            rules[rule_id] = {**(rules.get(rule_id) or {}), **override}
+        config["rules"] = rules
+    for key, value in config.items():
         settings.set_value(key, value)
     servers: dict[str, Server] = {}
     enrolled = scenario.start - timedelta(days=60)
@@ -109,7 +125,7 @@ def replay(session: Session, scenario: Scenario, *, slug_prefix: str = "eval") -
         store_batch(session, pending)
         pending = []
         for c in due:
-            _process(session, c)
+            _process(session, c, triager)
             checkpoints.discard(c)
 
     for ev in scenario.events:
@@ -140,8 +156,8 @@ def replay(session: Session, scenario: Scenario, *, slug_prefix: str = "eval") -
         checkpoints.add(_checkpoint(received))
     store_batch(session, pending)
     for c in sorted(checkpoints):
-        _process(session, c)
-    _process(session, _checkpoint(last) + CHECKPOINT)
+        _process(session, c, triager)
+    _process(session, _checkpoint(last) + CHECKPOINT, triager)
 
     opt = {TENANT_OPTION: tenant.id}
     alerts = session.scalars(

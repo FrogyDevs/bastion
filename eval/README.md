@@ -99,3 +99,11 @@ positive becomes `verdict: malicious` with the analyst's severity and chosen
 playbook, a false positive becomes `verdict: benign` with the rules that fired
 in `exercises`, and `labeled_by: analyst:<id>` and `source: pilot` are set.
 Pilot scenarios carry redacted lines only.
+
+## Scoring (WP-17)
+
+`cd backend && uv run python ../eval/run_eval.py --triager rules` replays every
+scenario through the real pipeline in a scratch database and prints the scores.
+Options: `--json report.json`, `--only atk-0`, `--rules '{"R01": {"attempts": 40}}'`,
+`--triager module:Class`, `--check`, which compares against `thresholds.json`
+(CI runs this). The baseline is in `docs/eval-baseline.md`.

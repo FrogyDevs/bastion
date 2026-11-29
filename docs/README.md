@@ -10,3 +10,4 @@ Architecture, data model, server-side privileges and runbooks.
 - [enrichment.md](enrichment.md): offline geo, IP lists, server and user context
 - [incidents.md](incidents.md): grouping alerts into incidents, lifecycle
 - [triage.md](triage.md): triage results, rule-based severity, playbook suggestion, evidence bundle
+- [eval-baseline.md](eval-baseline.md): eval scores of the rule-based triager and CI thresholds

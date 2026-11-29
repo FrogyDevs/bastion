@@ -126,10 +126,10 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [ ] Remaining rules, per-tenant thresholds
 - [ ] Synthetic attack + benign dataset in `/eval`
 ### M3 — Triage, enrichment and AI seams (weeks 5–6)
-- [ ] `Triager` and `ProposalProvider` interfaces, `TriageResult` schema
-- [ ] `RuleBasedTriager`: severity logic, templated summaries, evidence builder with redaction
-- [ ] Offline enrichment: geo, known-bad/VPN/hosting IP lists, server and user context
-- [ ] Eval script scoring the rule-based triager (baseline numbers recorded)
+- [x] `Triager` and `ProposalProvider` interfaces, `TriageResult` schema
+- [x] `RuleBasedTriager`: severity logic, templated summaries, evidence builder with redaction
+- [x] Offline enrichment: geo, known-bad/VPN/hosting IP lists, server and user context
+- [x] Eval script scoring the rule-based triager (baseline numbers recorded)
 ### M4 — Response and approval (weeks 6–8)
 - [ ] Playbooks and policy engine + tests
 - [ ] SSH executor and server-side `bastion-action` script, undo, dry-run mode

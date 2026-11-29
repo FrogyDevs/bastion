@@ -25,3 +25,4 @@ coverage/
 .idea/
 .DS_Store
 *.swp
+backend/eval-report.json

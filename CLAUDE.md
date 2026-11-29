@@ -77,7 +77,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 - Backend tests: `cd backend && pytest`
 - Lint/types: `ruff check . && mypy app`
 - Frontend: `cd frontend && npm run dev | npm test | npm run lint`
-- Triage eval: `python eval/run_eval.py --triager rules` (later: `--triager llm --model <name>`)
+- Triage eval: `cd backend && uv run python ../eval/run_eval.py --triager rules [--check]` (needs TEST_DATABASE_URL; later: `--triager <module:Class>`)
 
 ## How to work with me
 - Read `PLAN.md` first and work on the current milestone only. Ask before expanding scope.
