@@ -57,7 +57,7 @@ visible in the server's process list while the script runs.
 | `/etc/kmusoc/enrollment.conf` | Server id and receiver address (for support) | yes |
 | `/etc/rsyslog.d/60-kmusoc.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `syslog` (rsyslog start/stop, for detecting stopped logging), `local6` (apt/dpkg history via imfile) and `user.notice` over TLS 1.2+ with mutual auth and a 1 GB disk queue | yes |
 | `kmusoc-heartbeat.service` + `.timer` | `logger` line every 5 minutes, so KMU-SOC can tell a quiet server from a silenced one | yes |
-| with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-kmusoc.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users | rules yes, packages no |
+| with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-kmusoc.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users; truncate/unlink/rename under `/var/log` by logged-in users (R10) | rules yes, packages no |
 
 Nothing listens on the server, no inbound access is needed, and no KMU-SOC code
 runs there. Response actions (WP-19) are separate and off by default.
