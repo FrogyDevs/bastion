@@ -11,3 +11,5 @@ Architecture, data model, server-side privileges and runbooks.
 - [incidents.md](incidents.md): grouping alerts into incidents, lifecycle
 - [triage.md](triage.md): triage results, rule-based severity, playbook suggestion, evidence bundle
 - [eval-baseline.md](eval-baseline.md): eval scores of the rule-based triager and CI thresholds
+- [response.md](response.md): action catalog, playbooks, policy engine, tenant response settings
+- [permissions.md](permissions.md): every server-side privilege of the bastion account and why

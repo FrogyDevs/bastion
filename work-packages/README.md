@@ -37,7 +37,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-16 Triage interfaces and rule-based triager (M)
 - [x] WP-17 Eval script and baseline (S)
 ### M4 Response
-- [ ] WP-18 Playbooks and policy engine (M)
+- [x] WP-18 Playbooks and policy engine (M)
 - [ ] WP-19 SSH action executor and bastion-action, with undo and dry-run (L)
 - [ ] WP-20 Approval workflow (M)
 ### M5 Product surface

@@ -64,3 +64,5 @@ class Incident(IdMixin, TimestampMixin, TenantScoped, Base):
     # Latest TriageResult (WP-16) as JSON; NULL = needs (re-)triage.
     triage: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     triaged_at: Mapped[datetime | None]
+    # Proposed response actions with their propose-phase policy decisions (WP-18).
+    proposals: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)

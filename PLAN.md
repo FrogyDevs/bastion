@@ -131,7 +131,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [x] Offline enrichment: geo, known-bad/VPN/hosting IP lists, server and user context
 - [x] Eval script scoring the rule-based triager (baseline numbers recorded)
 ### M4 — Response and approval (weeks 6–8)
-- [ ] Playbooks and policy engine + tests
+- [x] Playbooks and policy engine + tests
 - [ ] SSH executor and server-side `bastion-action` script, undo, dry-run mode
 - [ ] Approval workflow and audit trail
 ### M5 — UI (weeks 7–9, overlaps)
