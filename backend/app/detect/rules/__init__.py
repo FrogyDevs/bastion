@@ -4,5 +4,15 @@ from __future__ import annotations
 
 from app.detect.base import Rule
 from app.detect.rules.r00_logging_stopped import LoggingStopped
+from app.detect.rules.r01_ssh_brute_force import SshBruteForce
+from app.detect.rules.r02_success_after_failures import SuccessAfterFailures
+from app.detect.rules.r03_privileged_login import PrivilegedLogin
+from app.detect.rules.r04_new_source import NewSource
 
-ALL_RULES: tuple[Rule, ...] = (LoggingStopped(),)
+ALL_RULES: tuple[Rule, ...] = (
+    LoggingStopped(),
+    SshBruteForce(),
+    SuccessAfterFailures(),
+    PrivilegedLogin(),
+    NewSource(),
+)

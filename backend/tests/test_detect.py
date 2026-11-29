@@ -1,9 +1,10 @@
 """Detection engine core: rule metadata, runner idempotency, isolation, overrides."""
 
+import re
 import uuid
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import ClassVar
 
 import pytest
@@ -286,3 +287,28 @@ def test_engine_outcome_filter_and_newest_events_over_the_limit(
     # The newest *received* rows are kept (the success arrived last), then sorted by event time.
     assert len(newest) == 3 and "success" in [e.outcome for e in newest]
     assert [e.time for e in newest] == sorted(e.time for e in newest)
+
+
+def test_all_rules_on_recorded_fixtures(db_session: Session, tenants: TwoTenants) -> None:
+    from app.ingest.replay import fixture_lines
+    from app.ingest.storage import store_batch
+    from tests.test_storage import FIXTURE_FILES, _msg
+
+    server = _active_server(db_session, tenants.a.id)
+    lines = list(fixture_lines(FIXTURE_FILES))
+    # Received after the recorded timestamps (15:08-15:12), as on a real deployment.
+    received = datetime(2026, 11, 29, 16, 0, tzinfo=UTC)
+    store_batch(db_session, [_msg(server, x, received) for x in lines])
+    normalize_pending(db_session, received + timedelta(minutes=1), limit=100_000)
+    stats = run_detection(db_session, received + timedelta(minutes=2))
+    assert stats.errors == 0
+    fired = {a.rule_id: a.title for a in _alerts(db_session, tenants.a.id)}
+    # The recordings: a 5-account spray from 203.0.113.11, then alice logs in from it.
+    assert fired["R01"].startswith("SSH password spray from 203.0.113.11")
+    # All four recordings land on one test server, so later logins see more failures.
+    assert re.fullmatch(
+        r"SSH login as alice from 203.0.113.11 after \d+ failed attempts", fired["R02"]
+    )
+    assert "R03" not in fired and "R04" not in fired  # no root login; no login history
+    again = run_detection(db_session, received + timedelta(minutes=3))
+    assert again.created == 0  # idempotent on real data
