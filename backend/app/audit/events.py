@@ -21,6 +21,12 @@ class EventType(enum.StrEnum):
     USER_UPDATED = "user.updated"
     USER_DELETED = "user.deleted"
 
+    # Monitored servers (WP-05)
+    SERVER_CREATED = "server.created"
+    SERVER_ENROLLMENT_ISSUED = "server.enrollment_issued"
+    SERVER_ENROLLED = "server.enrolled"
+    SERVER_REVOKED = "server.revoked"
+
     # Operations
     RETENTION_RUN = "retention.run"
     AUDIT_CHAIN_VERIFIED = "audit.chain_verified"

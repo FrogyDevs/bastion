@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.api import enroll
 from app.core.config import Settings, get_settings
 from app.core.health import database_ready
 from app.core.logging import RequestIdMiddleware, configure_logging
@@ -24,6 +25,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="KMU-SOC API", version=__version__, root_path=settings.api_root_path)
     app.dependency_overrides[get_settings] = lambda: settings
     app.add_middleware(RequestIdMiddleware)
+    app.include_router(enroll.router)
 
     @app.get("/health", tags=["ops"])
     def health() -> dict[str, str]:

@@ -3,11 +3,16 @@
 from app.models.audit import ActorType, AuditEntry
 from app.models.base import Base, TenantScoped
 from app.models.core import Setting, Tenant, User, UserRole
+from app.models.servers import EnrollmentToken, PkiAuthority, Server, ServerStatus
 
 __all__ = [
     "ActorType",
     "AuditEntry",
     "Base",
+    "EnrollmentToken",
+    "PkiAuthority",
+    "Server",
+    "ServerStatus",
     "Setting",
     "Tenant",
     "TenantScoped",

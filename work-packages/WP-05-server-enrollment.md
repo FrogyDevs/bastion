@@ -13,8 +13,14 @@ A customer admin can enroll a Debian/Ubuntu server so it forwards logs to KMU-SO
 - Revoke flow: revoke cert (CRL/deny list checked by the receiver), mark server revoked
 - Audit entries for enroll, bundle download, test, revoke
 
+## Decisions (2026-11-29)
+- Master key: a file mounted as a Docker secret (`deploy/secrets/master.key`), AES-256-GCM.
+- Enrollment: one-time install command; the server generates its key and sends only a CSR (no downloadable bundle).
+- Admin operations run from a CLI until the authenticated admin API exists (WP-21); the only public endpoints are the token-protected `/enroll` and `/enroll/install.sh`.
+- Renewal: re-enroll (new token, new cert; the old cert stops working). Automatic renewal later.
+
 ## Acceptance criteria
-- In a disposable Debian and Ubuntu container: enroll, forward a test message, see it accepted; revoke, see it rejected
+- In a disposable Debian and Ubuntu container: enroll with the real install command, cert verifies, rsyslog accepts the generated config, KMU-SOC shows the server active; revoke, KMU-SOC no longer maps the cert to a server. (Sending and rejecting actual log traffic is tested with the receiver in WP-06.)
 - Private keys never appear in logs, API responses (after the one-time bundle) or the DB in plaintext
 - An enrollment token works once and expires
 - A cert from tenant A can never be used to submit logs as tenant B

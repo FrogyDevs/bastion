@@ -1,7 +1,9 @@
 # Deployment
 
 ```bash
-cp deploy/.env.example deploy/.env    # then set POSTGRES_PASSWORD
+cp deploy/.env.example deploy/.env    # then set the passwords, PUBLIC_URL, RECEIVER_HOST
+scripts/gen-master-key.sh             # deploy/secrets/master.key; back it up separately
+sudo chown 10001:10001 deploy/secrets/master.key
 docker compose -f deploy/docker-compose.yml up -d --build
 docker compose -f deploy/docker-compose.yml ps    # all services should be healthy
 ```

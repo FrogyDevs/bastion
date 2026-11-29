@@ -11,11 +11,18 @@ x-app-env: &app-env
   APP_ENV: ${APP_ENV:-development}
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   AI_ENABLED: "false"
+  MASTER_KEY_FILE: /run/secrets/master_key
+  PUBLIC_URL: ${PUBLIC_URL:-}
+  RECEIVER_HOST: ${RECEIVER_HOST:-}
+  RECEIVER_PORT: ${RECEIVER_PORT:-6514}
 
 x-backend: &backend
   build:
-    context: ../backend
+    context: ..
+    dockerfile: backend/Dockerfile
   image: kmu-soc-backend:dev
+  secrets:
+    - master_key
   restart: unless-stopped
   read_only: true
   tmpfs:
@@ -93,3 +100,8 @@ services:
 
 volumes:
   db-data:
+
+secrets:
+  master_key:
+    # Create with scripts/gen-master-key.sh (git-ignored). Back it up separately.
+    file: ./secrets/master.key
