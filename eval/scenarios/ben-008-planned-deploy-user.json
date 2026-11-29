@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "id": "ben-008-planned-deploy-user",
+ "title": "Planned creation of a deploy account",
+ "description": "Configuration management creates 'svc-deploy', tuned out per tenant.",
+ "tags": [
+  "accounts",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R05": {
+    "ignore_users": [
+     "svc-*"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 useradd 44366 - -  new group: name=svc-deploy, GID=1020"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.171,
+   "line": "<86>1 2026-11-02T10:00:00.171000+00:00 srv-web-1 useradd 44366 - -  new user: name=svc-deploy, UID=1020, GID=1020, home=/home/svc-deploy, shell=/bin/bash, from=/dev/pts/0"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R05"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

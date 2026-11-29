@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "id": "ben-014-new-user-first-key-logins",
+ "title": "New colleague's first key logins",
+ "description": "A new account logs in with two different keys in its first days.",
+ "tags": [
+  "ssh-keys"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-31T09:37:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-31T09:37:00.000000+00:00 srv-web-1 sshd 16496 - -  Accepted publickey for carol from 198.51.100.34 port 51890 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.294,
+   "line": "<86>1 2026-10-31T09:37:00.294000+00:00 srv-web-1 sshd 16496 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85920.0,
+   "line": "<38>1 2026-11-01T09:29:00.000000+00:00 srv-web-1 sshd 33945 - -  Accepted publickey for carol from 198.51.100.27 port 47193 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85920.095,
+   "line": "<86>1 2026-11-01T09:29:00.095000+00:00 srv-web-1 sshd 33945 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174180.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 55784 - -  Accepted publickey for carol from 198.51.100.30 port 35071 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174180.283,
+   "line": "<86>1 2026-11-02T10:00:00.283000+00:00 srv-web-1 sshd 55784 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R04",
+   "R07"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

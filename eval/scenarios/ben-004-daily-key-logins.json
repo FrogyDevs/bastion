@@ -1,0 +1,138 @@
+{
+ "schema_version": 1,
+ "id": "ben-004-daily-key-logins",
+ "title": "Developer logs in daily with the same key",
+ "description": "alice logs in with her key from the office every day.",
+ "tags": [
+  "ssh",
+  "ssh-keys"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-23T09:32:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-23T09:32:00.000000+00:00 srv-web-1 sshd 47479 - -  Accepted publickey for alice from 198.51.100.29 port 57508 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.308,
+   "line": "<86>1 2026-10-23T09:32:00.308000+00:00 srv-web-1 sshd 47479 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87180.0,
+   "line": "<38>1 2026-10-24T09:45:00.000000+00:00 srv-web-1 sshd 53261 - -  Accepted publickey for alice from 198.51.100.29 port 45162 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87180.143,
+   "line": "<86>1 2026-10-24T09:45:00.143000+00:00 srv-web-1 sshd 53261 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.0,
+   "line": "<38>1 2026-10-25T09:32:00.000000+00:00 srv-web-1 sshd 25601 - -  Accepted publickey for alice from 198.51.100.30 port 53568 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 172800.198,
+   "line": "<86>1 2026-10-25T09:32:00.198000+00:00 srv-web-1 sshd 25601 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259500.0,
+   "line": "<38>1 2026-10-26T09:37:00.000000+00:00 srv-web-1 sshd 15356 - -  Accepted publickey for alice from 198.51.100.32 port 45672 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259500.055,
+   "line": "<86>1 2026-10-26T09:37:00.055000+00:00 srv-web-1 sshd 15356 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 345180.0,
+   "line": "<38>1 2026-10-27T09:25:00.000000+00:00 srv-web-1 sshd 46309 - -  Accepted publickey for alice from 198.51.100.39 port 46472 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 345180.119,
+   "line": "<86>1 2026-10-27T09:25:00.119000+00:00 srv-web-1 sshd 46309 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 431160.0,
+   "line": "<38>1 2026-10-28T09:18:00.000000+00:00 srv-web-1 sshd 55291 - -  Accepted publickey for alice from 198.51.100.32 port 42841 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 431160.386,
+   "line": "<86>1 2026-10-28T09:18:00.386000+00:00 srv-web-1 sshd 55291 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 517140.0,
+   "line": "<38>1 2026-10-29T09:11:00.000000+00:00 srv-web-1 sshd 7448 - -  Accepted publickey for alice from 198.51.100.27 port 33047 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 517140.238,
+   "line": "<86>1 2026-10-29T09:11:00.238000+00:00 srv-web-1 sshd 7448 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 603780.0,
+   "line": "<38>1 2026-10-30T09:15:00.000000+00:00 srv-web-1 sshd 23627 - -  Accepted publickey for alice from 198.51.100.27 port 56934 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 603780.094,
+   "line": "<86>1 2026-10-30T09:15:00.094000+00:00 srv-web-1 sshd 23627 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 689820.0,
+   "line": "<38>1 2026-10-31T09:09:00.000000+00:00 srv-web-1 sshd 2607 - -  Accepted publickey for alice from 198.51.100.38 port 42779 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 689820.127,
+   "line": "<86>1 2026-10-31T09:09:00.127000+00:00 srv-web-1 sshd 2607 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 777600.0,
+   "line": "<38>1 2026-11-01T09:32:00.000000+00:00 srv-web-1 sshd 36217 - -  Accepted publickey for alice from 198.51.100.28 port 39663 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 777600.035,
+   "line": "<86>1 2026-11-01T09:32:00.035000+00:00 srv-web-1 sshd 36217 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 865680.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 60011 - -  Accepted publickey for alice from 198.51.100.33 port 52021 ssh2: ED25519 SHA256:N/gbxUKxHzh0VJ3FjS9LFriO3t+QfFQo15TPaSnzJ5w"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 865680.33,
+   "line": "<86>1 2026-11-02T10:00:00.330000+00:00 srv-web-1 sshd 60011 - -  pam_unix(sshd:session): session opened for user alice(uid=1000) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R04",
+   "R07"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

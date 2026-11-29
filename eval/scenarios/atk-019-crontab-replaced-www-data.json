@@ -1,0 +1,42 @@
+{
+ "schema_version": 1,
+ "id": "atk-019-crontab-replaced-www-data",
+ "title": "Crontab installed for www-data",
+ "description": "A crontab appears for the web server account.",
+ "tags": [
+  "persistence"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<78>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 crontab 16805 - -  (www-data) REPLACE (www-data)"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R09"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R09"
+    ],
+    "severity": "medium",
+    "playbook": "remove_persistence"
+   }
+  ],
+  "severity": "medium",
+  "playbook": "remove_persistence",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

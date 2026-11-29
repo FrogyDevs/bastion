@@ -1,3 +1,101 @@
 # Eval
 
-Labeled incident datasets (WP-14) and the triage scoring script (WP-17).
+Labeled scenarios for measuring detection and triage quality (WP-14), and the
+scoring script (WP-17). The rule-based triager is the baseline any future AI
+triager must beat.
+
+## Dataset
+
+`scenarios/` holds one JSON file per scenario plus:
+
+- `manifest.json`: `dataset_version` (semver), `schema_version`, a SHA-256 over
+  all scenario files, counts and the list of ids;
+- `scenario.schema.json`: JSON Schema exported from
+  `backend/app/evalset/schema.py`, the source of truth.
+
+Version 1.0.0 has 66 synthetic scenarios: 30 attacks (single techniques up to a
+full account takeover chain) and 36 benign or noisy ones (typos, monitoring,
+unattended upgrades, reboots, onboarding, vendor installers, CI deploys). Every
+rule R01–R12 has at least one attack and one benign scenario.
+
+All data is synthetic: addresses are RFC 5737 documentation ranges, names are
+made up, and the lines follow the recorded Debian/Ubuntu formats in
+`fixtures/linux/`. **Never put customer data here.**
+
+## Generating
+
+Scenarios are generated, not hand-edited:
+
+```
+cd backend && uv run python ../eval/generate.py          # writes eval/scenarios/
+cd backend && uv run python ../eval/generate.py --check  # fails if files are stale
+```
+
+The generator is deterministic (fixed start time, randomness seeded per
+scenario id), and a test checks that the files on disk are exactly what it
+writes. To add a scenario, add a function decorated with `@scenario(...)` in
+`generate.py`, regenerate, and bump `DATASET_VERSION`. Bump the minor version
+for new scenarios, the major version for changed labels.
+
+## Scenario format (schema version 1)
+
+```json
+{
+ "schema_version": 1,
+ "id": "atk-004-spray-then-login",           // atk-* malicious, ben-* benign
+ "title": "...", "description": "...",
+ "tags": ["ssh", "takeover"],                // known-fp / known-gap, see below
+ "source": "synthetic",                      // or "pilot" (WP-27)
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": ["web-1"],                       // logical names; replay enrolls them
+ "tenant_config": {"rules": {"R03": {...}}}, // per-tenant tuning, optional
+ "events": [
+  {"server": "web-1", "offset_s": 0.0, "line": "<38>1 2026-11-02T10:00:00... sshd 4242 - -  Failed password ..."},
+  {"server": "web-1", "offset_s": 1200.0, "action": "silence_check"}
+ ],
+ "labels": {
+  "verdict": "malicious",                    // or "benign"
+  "expected_rules": ["R01", "R02"],
+  "exercises": [],                           // benign: rules whose ground it treads on
+  "incidents": [{"rules": ["R01", "R02"], "severity": "high", "playbook": "account_takeover"}],
+  "severity": "high",                        // of the most severe incident
+  "playbook": "account_takeover",
+  "notes": "",
+  "labeled_by": "generator",                 // or "analyst:<id>"
+  "labeled_at": "2026-11-29"
+ }
+}
+```
+
+`offset_s` is when KMU-SOC receives the line, and the line keeps its own
+timestamp. `silence_check` runs KMU-SOC's silence check at that moment, which
+is how a server going quiet is expressed.
+
+Playbook ids are provisional (from PLAN.md's action table): `block_ip`,
+`account_takeover`, `lock_user`, `remove_ssh_key`, `remove_persistence`,
+`contain_execution`, `investigate`. WP-18 owns the catalog and must keep these
+ids or migrate the dataset.
+
+## Labels are ground truth
+
+Labels say what a perfect detector would report, not what today's rules do.
+Where the rules disagree, the scenario is tagged:
+
+- `known-fp`: benign, but a rule fires (e.g. every reboot stops rsyslog → R10);
+- `known-gap`: malicious, but missed (e.g. a slow brute force under R01's
+  windows).
+
+`backend/tests/test_evalset.py` replays every scenario through the real
+pipeline (store → normalize → detect → group, each scenario in its own tenant)
+and requires untagged scenarios to match their labels exactly. It also requires
+the tags to stay true, so fixing a gap means removing its tag. The replay found
+a real bug while the dataset was built: R11 missed arch-qualified package names
+(`nmap:amd64`).
+
+## Analyst feedback (WP-23, WP-27)
+
+Feedback exported from the product uses the same `labels` object. A true
+positive becomes `verdict: malicious` with the analyst's severity and chosen
+playbook, a false positive becomes `verdict: benign` with the rules that fired
+in `exercises`, and `labeled_by: analyst:<id>` and `source: pilot` are set.
+Pilot scenarios carry redacted lines only.

@@ -1,0 +1,47 @@
+{
+ "schema_version": 1,
+ "id": "atk-010-backdoor-user",
+ "title": "New local user created",
+ "description": "Someone creates a regular account 'sysadm2' on web-1.",
+ "tags": [
+  "accounts"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 useradd 20039 - -  new group: name=sysadm2, GID=1010"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.301,
+   "line": "<86>1 2026-11-02T10:00:00.301000+00:00 srv-web-1 useradd 20039 - -  new user: name=sysadm2, UID=1010, GID=1010, home=/home/sysadm2, shell=/bin/bash, from=/dev/pts/0"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R05"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R05"
+    ],
+    "severity": "medium",
+    "playbook": "lock_user"
+   }
+  ],
+  "severity": "medium",
+  "playbook": "lock_user",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

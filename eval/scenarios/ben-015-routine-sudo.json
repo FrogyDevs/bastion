@@ -1,0 +1,78 @@
+{
+ "schema_version": 1,
+ "id": "ben-015-routine-sudo",
+ "title": "Routine sudo administration",
+ "description": "apt update, service restarts and reading logs with sudo.",
+ "tags": [
+  "privilege"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.168,
+   "line": "<86>1 2026-11-02T10:00:00.168000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 40.552,
+   "line": "<85>1 2026-11-02T10:00:40.552000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 40.813,
+   "line": "<86>1 2026-11-02T10:00:40.813000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 81.08,
+   "line": "<85>1 2026-11-02T10:01:21.080000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/journalctl -u nginx --since today"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 81.345,
+   "line": "<86>1 2026-11-02T10:01:21.345000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 121.495,
+   "line": "<85>1 2026-11-02T10:02:01.495000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/tail -n 50 /var/log/syslog"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 121.585,
+   "line": "<86>1 2026-11-02T10:02:01.585000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 161.962,
+   "line": "<85>1 2026-11-02T10:02:41.962000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/bin/bash -c echo ok > /tmp/health"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 162.329,
+   "line": "<86>1 2026-11-02T10:02:42.329000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R08",
+   "R10",
+   "R12"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

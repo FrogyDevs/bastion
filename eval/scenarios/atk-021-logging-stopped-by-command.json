@@ -1,0 +1,52 @@
+{
+ "schema_version": 1,
+ "id": "atk-021-logging-stopped-by-command",
+ "title": "rsyslog stopped with systemctl",
+ "description": "An admin account stops rsyslog with sudo; rsyslog logs that it exits.",
+ "tags": [
+  "evasion"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/systemctl stop rsyslog"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.336,
+   "line": "<86>1 2026-11-02T10:00:00.336000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.606,
+   "line": "<46>1 2026-11-02T10:00:00.606000+00:00 srv-web-1 rsyslogd - - - [origin software=\"rsyslogd\" swVersion=\"8.2302.0\" x-pid=\"21441\" x-info=\"https://www.rsyslog.com\"] exiting on signal 15."
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R10"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R10"
+    ],
+    "severity": "high",
+    "playbook": "investigate"
+   }
+  ],
+  "severity": "high",
+  "playbook": "investigate",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

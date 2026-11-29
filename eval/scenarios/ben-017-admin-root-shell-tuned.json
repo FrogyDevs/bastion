@@ -1,0 +1,55 @@
+{
+ "schema_version": 1,
+ "id": "ben-017-admin-root-shell-tuned",
+ "title": "Admin opens a root shell (allowed)",
+ "description": "alice routinely works in a root shell; the tenant allows it.",
+ "tags": [
+  "privilege",
+  "tuned"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {
+  "rules": {
+   "R08": {
+    "allow_shell_users": [
+     "alice"
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/bash"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.358,
+   "line": "<86>1 2026-11-02T10:00:00.358000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1800.438,
+   "line": "<85>1 2026-11-02T10:30:00.438000+00:00 srv-web-1 sudo - - -    alice : PWD=/home/alice ; USER=root ; COMMAND=/usr/bin/su -"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1800.489,
+   "line": "<86>1 2026-11-02T10:30:00.489000+00:00 srv-web-1 sudo - - - pam_unix(sudo:session): session opened for user root(uid=0) by alice(uid=1000)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R08"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

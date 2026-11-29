@@ -1,0 +1,176 @@
+{
+ "schema_version": 1,
+ "id": "ben-027-maintenance-window-install",
+ "title": "Install during the usual maintenance hour",
+ "description": "alice installs htop at 06:00, when this server is always maintained.",
+ "tags": [
+  "packages"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-12T06:05:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<182>1 2026-10-12T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.105,
+   "line": "<182>1 2026-10-12T06:05:00.105000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint0"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.303,
+   "line": "<182>1 2026-10-12T06:05:00.303000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.529,
+   "line": "<182>1 2026-10-12T06:05:00.529000+00:00 srv-web-1 apt-history - - - Install: lib-maint0:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.541,
+   "line": "<182>1 2026-10-12T06:05:00.541000+00:00 srv-web-1 dpkg - - - 2026-10-12 06:05:00 install lib-maint0:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.755,
+   "line": "<182>1 2026-10-12T06:05:00.755000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-12  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.0,
+   "line": "<182>1 2026-10-19T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.169,
+   "line": "<182>1 2026-10-19T06:05:00.169000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.347,
+   "line": "<182>1 2026-10-19T06:05:00.347000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.382,
+   "line": "<182>1 2026-10-19T06:05:00.382000+00:00 srv-web-1 apt-history - - - Install: lib-maint1:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.433,
+   "line": "<182>1 2026-10-19T06:05:00.433000+00:00 srv-web-1 dpkg - - - 2026-10-19 06:05:00 install lib-maint1:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604800.775,
+   "line": "<182>1 2026-10-19T06:05:00.775000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-19  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.0,
+   "line": "<182>1 2026-10-26T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-26  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.027,
+   "line": "<182>1 2026-10-26T06:05:00.027000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.375,
+   "line": "<182>1 2026-10-26T06:05:00.375000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209600.742,
+   "line": "<182>1 2026-10-26T06:05:00.742000+00:00 srv-web-1 apt-history - - - Install: lib-maint2:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209601.116,
+   "line": "<182>1 2026-10-26T06:05:01.116000+00:00 srv-web-1 dpkg - - - 2026-10-26 06:05:01 install lib-maint2:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1209601.267,
+   "line": "<182>1 2026-10-26T06:05:01.267000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-26  06:05:01"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.0,
+   "line": "<182>1 2026-10-30T06:05:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.365,
+   "line": "<182>1 2026-10-30T06:05:00.365000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y lib-maint3"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.373,
+   "line": "<182>1 2026-10-30T06:05:00.373000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.41,
+   "line": "<182>1 2026-10-30T06:05:00.410000+00:00 srv-web-1 apt-history - - - Install: lib-maint3:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.683,
+   "line": "<182>1 2026-10-30T06:05:00.683000+00:00 srv-web-1 dpkg - - - 2026-10-30 06:05:00 install lib-maint3:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1555200.704,
+   "line": "<182>1 2026-10-30T06:05:00.704000+00:00 srv-web-1 apt-history - - - End-Date: 2026-10-30  06:05:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.0,
+   "line": "<182>1 2026-11-02T06:10:00.000000+00:00 srv-web-1 apt-history - - - Start-Date: 2026-11-02  06:10:00"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.162,
+   "line": "<182>1 2026-11-02T06:10:00.162000+00:00 srv-web-1 apt-history - - - Commandline: apt-get install -y htop"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.267,
+   "line": "<182>1 2026-11-02T06:10:00.267000+00:00 srv-web-1 apt-history - - - Requested-By: alice (1000)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.564,
+   "line": "<182>1 2026-11-02T06:10:00.564000+00:00 srv-web-1 apt-history - - - Install: htop:amd64 (1.0.0-1)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.611,
+   "line": "<182>1 2026-11-02T06:10:00.611000+00:00 srv-web-1 dpkg - - - 2026-11-02 06:10:00 install htop:amd64 <none> 1.0.0-1"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 1814700.942,
+   "line": "<182>1 2026-11-02T06:10:00.942000+00:00 srv-web-1 apt-history - - - End-Date: 2026-11-02  06:10:00"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R11"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

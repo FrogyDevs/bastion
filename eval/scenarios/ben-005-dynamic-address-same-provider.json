@@ -1,0 +1,116 @@
+{
+ "schema_version": 1,
+ "id": "ben-005-dynamic-address-same-provider",
+ "title": "New address in the usual network",
+ "description": "carol's home router gets a new address in the same /24.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-25T09:26:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-25T09:26:00.000000+00:00 srv-web-1 sshd 18078 - -  Accepted password for carol from 198.51.100.40 port 50803 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.197,
+   "line": "<86>1 2026-10-25T09:26:00.197000+00:00 srv-web-1 sshd 18078 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85200.0,
+   "line": "<38>1 2026-10-26T09:06:00.000000+00:00 srv-web-1 sshd 28121 - -  Accepted password for carol from 198.51.100.29 port 43587 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 85200.347,
+   "line": "<86>1 2026-10-26T09:06:00.347000+00:00 srv-web-1 sshd 28121 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174120.0,
+   "line": "<38>1 2026-10-27T09:48:00.000000+00:00 srv-web-1 sshd 33147 - -  Accepted password for carol from 198.51.100.37 port 59730 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 174120.211,
+   "line": "<86>1 2026-10-27T09:48:00.211000+00:00 srv-web-1 sshd 33147 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259080.0,
+   "line": "<38>1 2026-10-28T09:24:00.000000+00:00 srv-web-1 sshd 55989 - -  Accepted password for carol from 198.51.100.29 port 39581 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259080.228,
+   "line": "<86>1 2026-10-28T09:24:00.228000+00:00 srv-web-1 sshd 55989 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 346560.0,
+   "line": "<38>1 2026-10-29T09:42:00.000000+00:00 srv-web-1 sshd 14189 - -  Accepted password for carol from 198.51.100.36 port 58906 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 346560.218,
+   "line": "<86>1 2026-10-29T09:42:00.218000+00:00 srv-web-1 sshd 14189 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 430440.0,
+   "line": "<38>1 2026-10-30T09:00:00.000000+00:00 srv-web-1 sshd 37481 - -  Accepted password for carol from 198.51.100.27 port 57848 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 430440.095,
+   "line": "<86>1 2026-10-30T09:00:00.095000+00:00 srv-web-1 sshd 37481 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 519840.0,
+   "line": "<38>1 2026-10-31T09:50:00.000000+00:00 srv-web-1 sshd 13643 - -  Accepted password for carol from 198.51.100.31 port 58155 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 519840.292,
+   "line": "<86>1 2026-10-31T09:50:00.292000+00:00 srv-web-1 sshd 13643 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604380.0,
+   "line": "<38>1 2026-11-01T09:19:00.000000+00:00 srv-web-1 sshd 60992 - -  Accepted password for carol from 198.51.100.37 port 46788 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 604380.015,
+   "line": "<86>1 2026-11-01T09:19:00.015000+00:00 srv-web-1 sshd 60992 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 693240.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 63657 - -  Accepted password for carol from 198.51.100.201 port 54704 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 693240.227,
+   "line": "<86>1 2026-11-02T10:00:00.227000+00:00 srv-web-1 sshd 63657 - -  pam_unix(sshd:session): session opened for user carol(uid=1005) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R04"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

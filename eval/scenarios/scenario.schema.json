@@ -1,0 +1,314 @@
+{
+ "$defs": {
+  "ExpectedIncident": {
+   "additionalProperties": false,
+   "properties": {
+    "rules": {
+     "description": "alerts grouped into this incident",
+     "items": {
+      "enum": [
+       "R01",
+       "R02",
+       "R03",
+       "R04",
+       "R05",
+       "R06",
+       "R07",
+       "R08",
+       "R09",
+       "R10",
+       "R11",
+       "R12"
+      ],
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Rules",
+     "type": "array"
+    },
+    "severity": {
+     "$ref": "#/$defs/Severity"
+    },
+    "playbook": {
+     "enum": [
+      "block_ip",
+      "account_takeover",
+      "lock_user",
+      "remove_ssh_key",
+      "remove_persistence",
+      "contain_execution",
+      "investigate"
+     ],
+     "title": "Playbook",
+     "type": "string"
+    }
+   },
+   "required": [
+    "rules",
+    "severity",
+    "playbook"
+   ],
+   "title": "ExpectedIncident",
+   "type": "object"
+  },
+  "Labels": {
+   "additionalProperties": false,
+   "properties": {
+    "verdict": {
+     "enum": [
+      "malicious",
+      "benign"
+     ],
+     "title": "Verdict",
+     "type": "string"
+    },
+    "expected_rules": {
+     "items": {
+      "enum": [
+       "R01",
+       "R02",
+       "R03",
+       "R04",
+       "R05",
+       "R06",
+       "R07",
+       "R08",
+       "R09",
+       "R10",
+       "R11",
+       "R12"
+      ],
+      "type": "string"
+     },
+     "title": "Expected Rules",
+     "type": "array"
+    },
+    "exercises": {
+     "items": {
+      "enum": [
+       "R01",
+       "R02",
+       "R03",
+       "R04",
+       "R05",
+       "R06",
+       "R07",
+       "R08",
+       "R09",
+       "R10",
+       "R11",
+       "R12"
+      ],
+      "type": "string"
+     },
+     "title": "Exercises",
+     "type": "array"
+    },
+    "incidents": {
+     "items": {
+      "$ref": "#/$defs/ExpectedIncident"
+     },
+     "title": "Incidents",
+     "type": "array"
+    },
+    "severity": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Severity"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "playbook": {
+     "anyOf": [
+      {
+       "enum": [
+        "block_ip",
+        "account_takeover",
+        "lock_user",
+        "remove_ssh_key",
+        "remove_persistence",
+        "contain_execution",
+        "investigate"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Playbook"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    },
+    "labeled_by": {
+     "pattern": "^(generator|analyst:[\\w.@-]{1,64})$",
+     "title": "Labeled By",
+     "type": "string"
+    },
+    "labeled_at": {
+     "format": "date",
+     "title": "Labeled At",
+     "type": "string"
+    }
+   },
+   "required": [
+    "verdict",
+    "labeled_by",
+    "labeled_at"
+   ],
+   "title": "Labels",
+   "type": "object"
+  },
+  "LogEvent": {
+   "additionalProperties": false,
+   "description": "One forwarded line, or a KMU-SOC action at that moment.",
+   "properties": {
+    "server": {
+     "title": "Server",
+     "type": "string"
+    },
+    "offset_s": {
+     "description": "seconds after `start` when KMU-SOC receives it",
+     "title": "Offset S",
+     "type": "number"
+    },
+    "line": {
+     "anyOf": [
+      {
+       "maxLength": 8192,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Line"
+    },
+    "action": {
+     "anyOf": [
+      {
+       "const": "silence_check",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Action"
+    }
+   },
+   "required": [
+    "server",
+    "offset_s"
+   ],
+   "title": "LogEvent",
+   "type": "object"
+  },
+  "Severity": {
+   "enum": [
+    "low",
+    "medium",
+    "high",
+    "critical"
+   ],
+   "title": "Severity",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": 1,
+   "default": 1,
+   "title": "Schema Version",
+   "type": "integer"
+  },
+  "id": {
+   "title": "Id",
+   "type": "string"
+  },
+  "title": {
+   "maxLength": 200,
+   "minLength": 5,
+   "title": "Title",
+   "type": "string"
+  },
+  "description": {
+   "maxLength": 4000,
+   "minLength": 10,
+   "title": "Description",
+   "type": "string"
+  },
+  "tags": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Tags",
+   "type": "array"
+  },
+  "source": {
+   "default": "synthetic",
+   "enum": [
+    "synthetic",
+    "pilot"
+   ],
+   "title": "Source",
+   "type": "string"
+  },
+  "start": {
+   "format": "date-time",
+   "title": "Start",
+   "type": "string"
+  },
+  "servers": {
+   "items": {
+    "type": "string"
+   },
+   "maxItems": 20,
+   "minItems": 1,
+   "title": "Servers",
+   "type": "array"
+  },
+  "tenant_config": {
+   "additionalProperties": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Tenant Config",
+   "type": "object"
+  },
+  "events": {
+   "items": {
+    "$ref": "#/$defs/LogEvent"
+   },
+   "maxItems": 20000,
+   "minItems": 1,
+   "title": "Events",
+   "type": "array"
+  },
+  "labels": {
+   "$ref": "#/$defs/Labels"
+  }
+ },
+ "required": [
+  "id",
+  "title",
+  "description",
+  "start",
+  "servers",
+  "events",
+  "labels"
+ ],
+ "title": "Scenario",
+ "type": "object"
+}

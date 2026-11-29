@@ -1,0 +1,337 @@
+{
+ "schema_version": 1,
+ "id": "atk-002-ssh-root-brute-force",
+ "title": "SSH brute force against root",
+ "description": "30 password guesses for root from one address within five minutes.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<85>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 41318 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.293,
+   "line": "<38>1 2026-11-02T10:00:00.293000+00:00 srv-web-1 sshd 41318 - -  Failed password for root from 203.0.113.66 port 37737 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8.331,
+   "line": "<85>1 2026-11-02T10:00:08.331000+00:00 srv-web-1 sshd 37467 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 8.439,
+   "line": "<38>1 2026-11-02T10:00:08.439000+00:00 srv-web-1 sshd 37467 - -  Failed password for root from 203.0.113.66 port 41049 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 16.597,
+   "line": "<85>1 2026-11-02T10:00:16.597000+00:00 srv-web-1 sshd 2639 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 16.991,
+   "line": "<38>1 2026-11-02T10:00:16.991000+00:00 srv-web-1 sshd 2639 - -  Failed password for root from 203.0.113.66 port 36684 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 25.253,
+   "line": "<85>1 2026-11-02T10:00:25.253000+00:00 srv-web-1 sshd 29714 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 25.27,
+   "line": "<38>1 2026-11-02T10:00:25.270000+00:00 srv-web-1 sshd 29714 - -  Failed password for root from 203.0.113.66 port 34765 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 33.542,
+   "line": "<85>1 2026-11-02T10:00:33.542000+00:00 srv-web-1 sshd 10674 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 33.727,
+   "line": "<38>1 2026-11-02T10:00:33.727000+00:00 srv-web-1 sshd 10674 - -  Failed password for root from 203.0.113.66 port 47132 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 41.823,
+   "line": "<85>1 2026-11-02T10:00:41.823000+00:00 srv-web-1 sshd 62169 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 41.852,
+   "line": "<38>1 2026-11-02T10:00:41.852000+00:00 srv-web-1 sshd 62169 - -  Failed password for root from 203.0.113.66 port 38808 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 50.161,
+   "line": "<85>1 2026-11-02T10:00:50.161000+00:00 srv-web-1 sshd 46271 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 50.172,
+   "line": "<38>1 2026-11-02T10:00:50.172000+00:00 srv-web-1 sshd 46271 - -  Failed password for root from 203.0.113.66 port 34940 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 58.191,
+   "line": "<85>1 2026-11-02T10:00:58.191000+00:00 srv-web-1 sshd 38122 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 58.277,
+   "line": "<38>1 2026-11-02T10:00:58.277000+00:00 srv-web-1 sshd 38122 - -  Failed password for root from 203.0.113.66 port 42926 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 66.668,
+   "line": "<85>1 2026-11-02T10:01:06.668000+00:00 srv-web-1 sshd 41715 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 66.819,
+   "line": "<38>1 2026-11-02T10:01:06.819000+00:00 srv-web-1 sshd 41715 - -  Failed password for root from 203.0.113.66 port 54711 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 75.213,
+   "line": "<85>1 2026-11-02T10:01:15.213000+00:00 srv-web-1 sshd 58713 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 75.597,
+   "line": "<38>1 2026-11-02T10:01:15.597000+00:00 srv-web-1 sshd 58713 - -  Failed password for root from 203.0.113.66 port 59598 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 83.984,
+   "line": "<85>1 2026-11-02T10:01:23.984000+00:00 srv-web-1 sshd 47352 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 84.074,
+   "line": "<38>1 2026-11-02T10:01:24.074000+00:00 srv-web-1 sshd 47352 - -  Failed password for root from 203.0.113.66 port 43515 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 92.249,
+   "line": "<85>1 2026-11-02T10:01:32.249000+00:00 srv-web-1 sshd 29469 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 92.612,
+   "line": "<38>1 2026-11-02T10:01:32.612000+00:00 srv-web-1 sshd 29469 - -  Failed password for root from 203.0.113.66 port 44775 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 100.862,
+   "line": "<85>1 2026-11-02T10:01:40.862000+00:00 srv-web-1 sshd 30327 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 101.098,
+   "line": "<38>1 2026-11-02T10:01:41.098000+00:00 srv-web-1 sshd 30327 - -  Failed password for root from 203.0.113.66 port 53503 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 109.401,
+   "line": "<85>1 2026-11-02T10:01:49.401000+00:00 srv-web-1 sshd 8277 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 109.612,
+   "line": "<38>1 2026-11-02T10:01:49.612000+00:00 srv-web-1 sshd 8277 - -  Failed password for root from 203.0.113.66 port 35956 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 117.89,
+   "line": "<85>1 2026-11-02T10:01:57.890000+00:00 srv-web-1 sshd 24741 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 117.998,
+   "line": "<38>1 2026-11-02T10:01:57.998000+00:00 srv-web-1 sshd 24741 - -  Failed password for root from 203.0.113.66 port 55650 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 126.286,
+   "line": "<85>1 2026-11-02T10:02:06.286000+00:00 srv-web-1 sshd 17122 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 126.399,
+   "line": "<38>1 2026-11-02T10:02:06.399000+00:00 srv-web-1 sshd 17122 - -  Failed password for root from 203.0.113.66 port 45244 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 134.562,
+   "line": "<85>1 2026-11-02T10:02:14.562000+00:00 srv-web-1 sshd 42095 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 134.626,
+   "line": "<38>1 2026-11-02T10:02:14.626000+00:00 srv-web-1 sshd 42095 - -  Failed password for root from 203.0.113.66 port 35926 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 142.969,
+   "line": "<85>1 2026-11-02T10:02:22.969000+00:00 srv-web-1 sshd 5794 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 143.089,
+   "line": "<38>1 2026-11-02T10:02:23.089000+00:00 srv-web-1 sshd 5794 - -  Failed password for root from 203.0.113.66 port 39350 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 151.427,
+   "line": "<85>1 2026-11-02T10:02:31.427000+00:00 srv-web-1 sshd 55181 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 151.776,
+   "line": "<38>1 2026-11-02T10:02:31.776000+00:00 srv-web-1 sshd 55181 - -  Failed password for root from 203.0.113.66 port 58072 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 159.833,
+   "line": "<85>1 2026-11-02T10:02:39.833000+00:00 srv-web-1 sshd 17206 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 160.048,
+   "line": "<38>1 2026-11-02T10:02:40.048000+00:00 srv-web-1 sshd 17206 - -  Failed password for root from 203.0.113.66 port 39832 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 168.058,
+   "line": "<85>1 2026-11-02T10:02:48.058000+00:00 srv-web-1 sshd 16250 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 168.374,
+   "line": "<38>1 2026-11-02T10:02:48.374000+00:00 srv-web-1 sshd 16250 - -  Failed password for root from 203.0.113.66 port 36105 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 176.768,
+   "line": "<85>1 2026-11-02T10:02:56.768000+00:00 srv-web-1 sshd 62205 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 177.127,
+   "line": "<38>1 2026-11-02T10:02:57.127000+00:00 srv-web-1 sshd 62205 - -  Failed password for root from 203.0.113.66 port 35299 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 185.136,
+   "line": "<85>1 2026-11-02T10:03:05.136000+00:00 srv-web-1 sshd 28545 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 185.523,
+   "line": "<38>1 2026-11-02T10:03:05.523000+00:00 srv-web-1 sshd 28545 - -  Failed password for root from 203.0.113.66 port 34296 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 193.557,
+   "line": "<85>1 2026-11-02T10:03:13.557000+00:00 srv-web-1 sshd 28013 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 193.662,
+   "line": "<38>1 2026-11-02T10:03:13.662000+00:00 srv-web-1 sshd 28013 - -  Failed password for root from 203.0.113.66 port 52930 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 201.694,
+   "line": "<85>1 2026-11-02T10:03:21.694000+00:00 srv-web-1 sshd 8551 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 202.033,
+   "line": "<38>1 2026-11-02T10:03:22.033000+00:00 srv-web-1 sshd 8551 - -  Failed password for root from 203.0.113.66 port 36040 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 210.268,
+   "line": "<85>1 2026-11-02T10:03:30.268000+00:00 srv-web-1 sshd 55205 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 210.602,
+   "line": "<38>1 2026-11-02T10:03:30.602000+00:00 srv-web-1 sshd 55205 - -  Failed password for root from 203.0.113.66 port 40976 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 218.65,
+   "line": "<85>1 2026-11-02T10:03:38.650000+00:00 srv-web-1 sshd 5122 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 219.032,
+   "line": "<38>1 2026-11-02T10:03:39.032000+00:00 srv-web-1 sshd 5122 - -  Failed password for root from 203.0.113.66 port 43468 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 227.385,
+   "line": "<85>1 2026-11-02T10:03:47.385000+00:00 srv-web-1 sshd 10570 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 227.775,
+   "line": "<38>1 2026-11-02T10:03:47.775000+00:00 srv-web-1 sshd 10570 - -  Failed password for root from 203.0.113.66 port 33915 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 236.169,
+   "line": "<85>1 2026-11-02T10:03:56.169000+00:00 srv-web-1 sshd 3251 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 236.496,
+   "line": "<38>1 2026-11-02T10:03:56.496000+00:00 srv-web-1 sshd 3251 - -  Failed password for root from 203.0.113.66 port 42177 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 244.706,
+   "line": "<85>1 2026-11-02T10:04:04.706000+00:00 srv-web-1 sshd 28142 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.66  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 244.93,
+   "line": "<38>1 2026-11-02T10:04:04.930000+00:00 srv-web-1 sshd 28142 - -  Failed password for root from 203.0.113.66 port 37118 ssh2"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R01"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R01"
+    ],
+    "severity": "medium",
+    "playbook": "block_ip"
+   }
+  ],
+  "severity": "medium",
+  "playbook": "block_ip",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "id": "atk-013-attacker-adds-sudoer",
+ "title": "Account added to the sudo group",
+ "description": "A new account is added to sudo, giving it root.",
+ "tags": [
+  "accounts",
+  "privilege"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<86>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 gpasswd 36766 - -  user mallory added by root to group sudo"
+  }
+ ],
+ "labels": {
+  "verdict": "malicious",
+  "expected_rules": [
+   "R06"
+  ],
+  "incidents": [
+   {
+    "rules": [
+     "R06"
+    ],
+    "severity": "high",
+    "playbook": "lock_user"
+   }
+  ],
+  "severity": "high",
+  "playbook": "lock_user",
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

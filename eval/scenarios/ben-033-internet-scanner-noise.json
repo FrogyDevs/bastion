@@ -1,0 +1,106 @@
+{
+ "schema_version": 1,
+ "id": "ben-033-internet-scanner-noise",
+ "title": "Internet scanners probe SSH",
+ "description": "Several addresses each try one account once; no single address repeats.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-11-02T10:00:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 27729 - -  Invalid user admin from 203.0.113.100 port 35167"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.348,
+   "line": "<38>1 2026-11-02T10:00:00.348000+00:00 srv-web-1 sshd 27729 - -  Failed password for invalid user admin from 203.0.113.100 port 59384 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 90.706,
+   "line": "<38>1 2026-11-02T10:01:30.706000+00:00 srv-web-1 sshd 31643 - -  Invalid user test from 203.0.113.101 port 59778"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 91.106,
+   "line": "<38>1 2026-11-02T10:01:31.106000+00:00 srv-web-1 sshd 31643 - -  Failed password for invalid user test from 203.0.113.101 port 33149 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 181.434,
+   "line": "<85>1 2026-11-02T10:03:01.434000+00:00 srv-web-1 sshd 22880 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.102  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 181.63,
+   "line": "<38>1 2026-11-02T10:03:01.630000+00:00 srv-web-1 sshd 22880 - -  Failed password for root from 203.0.113.102 port 39626 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 271.775,
+   "line": "<38>1 2026-11-02T10:04:31.775000+00:00 srv-web-1 sshd 18833 - -  Invalid user admin from 203.0.113.103 port 47307"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 271.917,
+   "line": "<38>1 2026-11-02T10:04:31.917000+00:00 srv-web-1 sshd 18833 - -  Failed password for invalid user admin from 203.0.113.103 port 44941 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 361.98,
+   "line": "<38>1 2026-11-02T10:06:01.980000+00:00 srv-web-1 sshd 7791 - -  Invalid user test from 203.0.113.104 port 41362"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 362.343,
+   "line": "<38>1 2026-11-02T10:06:02.343000+00:00 srv-web-1 sshd 7791 - -  Failed password for invalid user test from 203.0.113.104 port 57875 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 452.695,
+   "line": "<85>1 2026-11-02T10:07:32.695000+00:00 srv-web-1 sshd 44227 - -  pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.105  user=root"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 452.749,
+   "line": "<38>1 2026-11-02T10:07:32.749000+00:00 srv-web-1 sshd 44227 - -  Failed password for root from 203.0.113.105 port 50625 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 542.874,
+   "line": "<38>1 2026-11-02T10:09:02.874000+00:00 srv-web-1 sshd 59529 - -  Invalid user admin from 203.0.113.106 port 42894"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 542.986,
+   "line": "<38>1 2026-11-02T10:09:02.986000+00:00 srv-web-1 sshd 59529 - -  Failed password for invalid user admin from 203.0.113.106 port 35726 ssh2"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 633.282,
+   "line": "<38>1 2026-11-02T10:10:33.282000+00:00 srv-web-1 sshd 31017 - -  Invalid user test from 203.0.113.107 port 41782"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 633.517,
+   "line": "<38>1 2026-11-02T10:10:33.517000+00:00 srv-web-1 sshd 31017 - -  Failed password for invalid user test from 203.0.113.107 port 50905 ssh2"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R01"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}
