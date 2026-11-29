@@ -42,6 +42,14 @@ for image in $IMAGES; do
     sleep 1
   done
   if [ $ok -eq 1 ]; then echo "accepted: messages from $server_id arrived"; else echo "FAIL: nothing accepted from $server_id"; fail=1; fi
+  # Stored in raw_events and reflected in server health (WP-07).
+  health=$(cli server health --tenant "$TENANT" | awk -F'\t' -v n="$name" '$1==n')
+  echo "health: $health"
+  if echo "$health" | awk -F'\t' '{exit !($3 != "never" && $4 > 0)}'; then
+    echo "stored: raw events and last-seen recorded"
+  else
+    echo "FAIL: nothing stored for $name"; fail=1
+  fi
 
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval

@@ -17,6 +17,7 @@ import argparse
 import sys
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -32,6 +33,7 @@ from app.ingest.enrollment import (
     create_enrollment,
     revoke_server,
 )
+from app.ingest.storage import server_health, unknown_by_program
 from app.models import Tenant
 
 CLI_ACTOR = Actor.system("cli")
@@ -80,6 +82,14 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     sr.add_argument("--tenant", required=True)
     sr.add_argument("--name", required=True)
     sr.add_argument("--reason", required=True)
+    sh = s.add_parser("health", help="last seen, message rate and parse failures")
+    sh.add_argument("--tenant", required=True)
+    sh.add_argument("--window", type=int, default=900, help="seconds")
+
+    ing = sub.add_parser("ingest").add_subparsers(dest="cmd", required=True)
+    iu = ing.add_parser("unknown", help="programs whose lines weren't parsed")
+    iu.add_argument("--tenant", required=True)
+    iu.add_argument("--hours", type=int, default=24)
 
     args = parser.parse_args(list(argv))
 
@@ -139,6 +149,22 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             valid = f"{x.cert_not_after:%Y-%m-%d}" if x.cert_not_after else "-"
             rows.append(f"{x.name}\t{x.status.value}\t{x.reported_hostname or '-'}\t{valid}")
         return "name\tstatus\thostname\tcert valid until\n" + "\n".join(rows)
+
+    if args.cmd == "health":
+        now = datetime.now(UTC)
+        lines = ["name\tstatus\tlast seen (UTC)\tmsgs/min\tunparsed %"]
+        for h in server_health(session, tenant.id, now, window_s=args.window):
+            seen = f"{h.last_seen_at:%Y-%m-%d %H:%M:%S}" if h.last_seen_at else "never"
+            lines.append(
+                f"{h.name}\t{h.status}\t{seen}\t{h.per_minute:.1f}\t"
+                f"{h.parse_failure_rate * 100:.1f}"
+            )
+        return "\n".join(lines)
+
+    if args.area == "ingest" and args.cmd == "unknown":
+        since = datetime.now(UTC) - timedelta(hours=args.hours)
+        unknown_rows = unknown_by_program(session, tenant.id, since)
+        return "program\tstatus\tcount\n" + "\n".join(f"{p}\t{s}\t{n}" for p, s, n in unknown_rows)
 
     if args.cmd == "revoke":
         server_id = _server_id(session, tenant, args.name)

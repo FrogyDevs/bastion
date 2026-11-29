@@ -31,7 +31,7 @@ from app.ingest.receiver import (
     issue_receiver_identity,
     load_chain,
 )
-from app.ingest.sink import CountingSink, MessageSink
+from app.ingest.storage import DbSink
 
 log = logging.getLogger("app.receiver")
 
@@ -59,11 +59,6 @@ def dns_names(settings: Settings) -> list[str]:
     return [settings.receiver_host, *extra]
 
 
-def make_sink(settings: Settings) -> MessageSink:
-    # WP-07 replaces this with the raw_events database sink.
-    return CountingSink()
-
-
 async def run(settings: Settings, stop: asyncio.Event) -> None:
     engine = make_engine(settings.database_url.get_secret_value())
     factory = make_session_factory(engine)
@@ -76,11 +71,12 @@ async def run(settings: Settings, stop: asyncio.Event) -> None:
     ctx = build_server_context(ca.cert_pem, cert_pem, key_pem)
     del key_pem
 
+    sink = DbSink(factory)
     receiver = SyslogReceiver(
         receiver_config(settings),
         ctx,
         DbResolver(factory, ttl_s=settings.receiver_identity_cache_s),
-        make_sink(settings),
+        sink,
     )
     await receiver.start()
     log.info("receiver ready", extra={"names": names, "ca_sha256": ca.fingerprint_sha256})
@@ -94,7 +90,10 @@ async def run(settings: Settings, stop: asyncio.Event) -> None:
             heartbeat.write_text(str(time.time()), encoding="utf-8")
             now = time.monotonic()
             if now >= next_stats:
-                log.info("receiver stats", extra=receiver.metrics.snapshot())
+                stats = receiver.metrics.snapshot()
+                stats["storage"] = sink.summary()
+                stats["queued"] = receiver.dispatcher.pending()
+                log.info("receiver stats", extra=stats)
                 next_stats = now + settings.receiver_stats_interval_s
             if now >= next_rotate:
                 cert_pem, key_pem = issue_receiver_identity(

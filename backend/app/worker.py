@@ -16,10 +16,15 @@ import logging
 import signal
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
+from sqlalchemy.orm import Session, sessionmaker
+
 from app.core.config import ConfigError, Settings, load_settings
+from app.core.db import make_engine, make_session_factory
 from app.core.logging import configure_logging
+from app.ingest.storage import mark_silent_servers
 
 log = logging.getLogger("app.worker")
 
@@ -36,13 +41,39 @@ def heartbeat_is_fresh(path: Path, max_age_s: float) -> bool:
     return (time.time() - last) <= max_age_s
 
 
+SILENCE_CHECK_INTERVAL_S = 60.0
+
+
+def check_silent_servers(factory: sessionmaker[Session]) -> int:
+    """One run of the silence job (WP-07). Returns how many servers went silent."""
+    with factory() as session:
+        flipped = mark_silent_servers(session, datetime.now(UTC))
+        session.commit()
+    if flipped:
+        log.warning("servers went silent", extra={"servers": [str(s) for s in flipped]})
+    return len(flipped)
+
+
 async def run(settings: Settings, stop: asyncio.Event) -> None:
     path = Path(settings.worker_heartbeat_path)
     log.info("worker started", extra={"ai_enabled": settings.ai_enabled})
-    while not stop.is_set():
-        write_heartbeat(path)
-        with contextlib.suppress(TimeoutError):
-            await asyncio.wait_for(stop.wait(), timeout=settings.worker_heartbeat_interval_s)
+    engine = make_engine(settings.database_url.get_secret_value())
+    factory = make_session_factory(engine)
+    next_silence_check = time.monotonic() + SILENCE_CHECK_INTERVAL_S
+    try:
+        while not stop.is_set():
+            write_heartbeat(path)
+            if time.monotonic() >= next_silence_check:
+                try:
+                    await asyncio.to_thread(check_silent_servers, factory)
+                except Exception:
+                    # A failing job must not stop the worker; it is retried next interval.
+                    log.exception("silence check failed")
+                next_silence_check = time.monotonic() + SILENCE_CHECK_INTERVAL_S
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(stop.wait(), timeout=settings.worker_heartbeat_interval_s)
+    finally:
+        engine.dispose()
     log.info("worker stopped")
 
 
