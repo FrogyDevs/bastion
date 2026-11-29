@@ -1,0 +1,63 @@
+# KMU-SOC
+
+A privacy-first security operations center for small and mid-sized businesses on Microsoft 365 / Entra ID.
+It detects threats with deterministic rules and proposes response actions that a human approves.
+No customer log data leaves the customer's network. Version 1 has no AI.
+
+See `PLAN.md` for scope and milestones, `CLAUDE.md` for principles and conventions,
+and `work-packages/` for the task breakdown.
+
+## Repository layout
+
+```
+backend/    Python 3.12 / FastAPI service and worker
+frontend/   React + TypeScript + Vite UI
+deploy/     Docker Compose and environment examples
+eval/       Labeled datasets and scoring scripts
+docs/       Architecture, data model, permissions, runbooks
+```
+
+## Prerequisites
+
+- [uv](https://docs.astral.sh/uv/) (manages Python 3.12 and the backend virtualenv)
+- Node.js 22 LTS and npm
+- Docker with the Compose v2 plugin (from WP-02 on)
+
+## Backend
+
+```bash
+cd backend
+uv python install 3.12
+uv sync                      # creates .venv from uv.lock
+uv run ruff check .          # lint
+uv run ruff format --check . # formatting
+uv run mypy                  # strict type check of app/
+uv run pytest                # tests
+```
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+npm run lint       # ESLint, zero warnings allowed
+npm run typecheck  # tsc
+npm test           # vitest
+npm run dev        # dev server on http://localhost:5173
+```
+
+## Pre-commit hooks
+
+```bash
+uvx pre-commit install
+```
+
+The hooks run the same lint and type checks as CI and refuse `.env` files.
+
+## Configuration and secrets
+
+Copy `.env.example` to `.env` and fill in values. `.env` is git-ignored; never commit secrets.
+
+## CI
+
+`.github/workflows/ci.yml` runs lint, type checks and tests for both parts on every push and pull request.
