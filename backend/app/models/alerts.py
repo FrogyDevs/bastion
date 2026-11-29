@@ -44,6 +44,12 @@ class Alert(TimestampMixin, TenantScoped, Base):
         UniqueConstraint("tenant_id", "rule_id", "dedup_key"),
         Index("ix_alerts_tenant_created", "tenant_id", "created_at"),
         Index("ix_alerts_tenant_status", "tenant_id", "status"),
+        Index(
+            "ix_alerts_ungrouped",
+            "tenant_id",
+            "first_seen",
+            postgresql_where=text("incident_id IS NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -67,3 +73,7 @@ class Alert(TimestampMixin, TenantScoped, Base):
     event_count: Mapped[int] = mapped_column(Integer)
     entities: Mapped[dict[str, Any]]
     evidence_event_ids: Mapped[list[int]] = mapped_column(ARRAY(BigInteger))
+    # Set by incident grouping (WP-13); NULL until grouped.
+    incident_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("incidents.id", ondelete="RESTRICT"), index=True
+    )

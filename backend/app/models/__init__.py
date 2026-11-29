@@ -5,9 +5,11 @@ from app.models.audit import ActorType, AuditEntry
 from app.models.base import Base, TenantScoped
 from app.models.core import Setting, Tenant, User, UserRole
 from app.models.events import Event, ParseStatus, RawEvent
+from app.models.incidents import OPEN_STATUSES, Incident, IncidentStatus
 from app.models.servers import EnrollmentToken, PkiAuthority, Server, ServerStatus
 
 __all__ = [
+    "OPEN_STATUSES",
     "ActorType",
     "Alert",
     "AlertStatus",
@@ -15,6 +17,8 @@ __all__ = [
     "Base",
     "EnrollmentToken",
     "Event",
+    "Incident",
+    "IncidentStatus",
     "ParseStatus",
     "PkiAuthority",
     "RawEvent",

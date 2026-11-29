@@ -97,6 +97,20 @@ for image in $IMAGES; do
     done
     if [ $found -eq 1 ]; then echo "detected: $rule"; else echo "FAIL: no $rule alert"; fail=1; fi
   done
+  # The alerts above are one attack: grouped into one escalated incident (WP-13).
+  grouped=0
+  for _ in $(seq 1 60); do
+    if cli incidents list --tenant "$TENANT" --limit 20 | awk -F'\t' '$3=="critical"' \
+        | grep -q 'Possible compromise of'; then
+      grouped=1; break
+    fi
+    sleep 1
+  done
+  if [ $grouped -eq 1 ]; then
+    echo "grouped: $(cli incidents list --tenant "$TENANT" --limit 1 | tail -1 | cut -f3,5,6 | tr '\t' ' ')"
+  else
+    echo "FAIL: no critical incident"; fail=1
+  fi
 
   cli server revoke --tenant "$TENANT" --name "$name" --reason "receiver e2e" >/dev/null
   sleep 3  # > identity cache and recheck interval

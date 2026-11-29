@@ -27,6 +27,7 @@ from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.logging import configure_logging
 from app.detect.engine import run_detection
+from app.detect.incidents import group_alerts
 from app.ingest.normalize import normalize_pending
 from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
@@ -93,11 +94,13 @@ def apply_retention(factory: sessionmaker[Session], default_days: int) -> None:
 
 
 def detect(factory: sessionmaker[Session]) -> None:
-    """One run of the detection engine (WP-09)."""
+    """One run of the detection engine (WP-09), then incident grouping (WP-13)."""
     with factory() as session:
-        stats = run_detection(session, datetime.now(UTC))
+        now = datetime.now(UTC)
+        stats = run_detection(session, now)
+        grouped = group_alerts(session, now)
         session.commit()
-    if stats.created or stats.errors:
+    if stats.created or stats.errors or grouped.grouped_alerts:
         log.info(
             "detection run",
             extra={
@@ -105,6 +108,8 @@ def detect(factory: sessionmaker[Session]) -> None:
                 "updated": stats.updated,
                 "errors": stats.errors,
                 "failed_rules": dict(stats.failed_rules),
+                "incidents_created": grouped.created,
+                "incidents_updated": grouped.updated,
             },
         )
 

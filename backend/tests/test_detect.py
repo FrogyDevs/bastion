@@ -26,6 +26,7 @@ from app.detect.base import (
     bucket,
 )
 from app.detect.engine import run_detection
+from app.detect.incidents import group_alerts, recent_incidents
 from app.detect.rules import ALL_RULES
 from app.detect.rules.r00_logging_stopped import LoggingStopped
 from app.detect.testing import event, run_rule
@@ -316,6 +317,12 @@ def test_all_rules_on_recorded_fixtures(db_session: Session, tenants: TwoTenants
     assert ("R09", "crontab of alice changed") in titles
     assert any(r == "R12" and t.startswith("Reverse shell: bash -c bash -i") for r, t in titles)
     assert {r for r, _ in titles} >= {"R01", "R02", "R05", "R06", "R07", "R08", "R09", "R12"}
+    group_alerts(db_session, RUN_AT)
+    [incident] = recent_incidents(db_session, tenants.a.id)  # one host, one attack story
+    assert incident.severity == Severity.CRITICAL
+    assert set(incident.entities["rules"]) >= {"R01", "R02", "R06", "R09", "R12"}
+    assert incident.title.startswith("Possible compromise of alice:")
+    assert group_alerts(db_session, RUN_AT).grouped_alerts == 0  # idempotent
     assert "R03" not in fired and "R04" not in fired  # no root login; no login history
     again = run_detection(db_session, received + timedelta(minutes=3))
     assert again.created == 0  # idempotent on real data

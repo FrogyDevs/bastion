@@ -90,6 +90,10 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `server.silent` | an active server stopped sending past its threshold (WP-07) |
 | `server.resumed` | a silent server sent logs again (WP-07) |
 | `detection.alert_created` | a rule raised a new alert: rule id and version, severity, title, event count (WP-09) |
+| `incident.created` | alerts grouped into a new incident: alert ids, severity, stages (WP-13) |
+| `incident.alert_added` | more alerts joined an open incident: alert ids (WP-13) |
+| `incident.escalated` | an incident's severity rose: from, to, stages (WP-13) |
+| `incident.status_changed` | an admin moved an incident: from, to, note (WP-13) |
 
 Later work packages add their own types, using the `<area>.<action>` format:
 `server.*` (WP-05, WP-07), `ingest.*` (WP-06), `detection.*` (WP-09), `incident.*` (WP-13), `policy.*` (WP-18),

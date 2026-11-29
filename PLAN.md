@@ -120,7 +120,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [x] Syslog TLS receiver (mTLS, RFC 5425 framing) + recorded Debian/Ubuntu fixtures and a replay tool
 - [x] Raw event storage, server last-seen/health, parsers per log source
 - [x] Event normalization schema, dedup, retention setting
-### M2 — Detection engine (weeks 3–5)
+### M2 — Detection engine (weeks 3–5) — done
 - [ ] Rule engine + first rules with tests
 - [ ] Alerts → incident grouping
 - [ ] Remaining rules, per-tenant thresholds

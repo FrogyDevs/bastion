@@ -110,3 +110,5 @@ python -m app.cli alerts list --tenant <slug>
 | R10 | Logging stopped, logs tampered with, or server silent | [rules/R10-defense-evasion.md](rules/R10-defense-evasion.md) |
 | R11 | Unusual package change or offensive tooling | [rules/R11-packages.md](rules/R11-packages.md) |
 | R12 | Suspicious command execution | [rules/R12-suspicious-exec.md](rules/R12-suspicious-exec.md) |
+
+Alerts are grouped into incidents after each detection run: see [incidents.md](incidents.md).
