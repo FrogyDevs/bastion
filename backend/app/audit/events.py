@@ -28,6 +28,7 @@ class EventType(enum.StrEnum):
     SERVER_REVOKED = "server.revoked"
     SERVER_SILENT = "server.silent"
     SERVER_RESUMED = "server.resumed"
+    SERVER_CONTEXT_CHANGED = "server.context_changed"
 
     # Detection (WP-09)
     ALERT_CREATED = "detection.alert_created"

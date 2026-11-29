@@ -56,3 +56,7 @@ class Incident(IdMixin, TimestampMixin, TenantScoped, Base):
     first_seen: Mapped[datetime]
     last_seen: Mapped[datetime]
     alert_count: Mapped[int] = mapped_column(Integer)
+    # Merged enrichment of its alerts (WP-15).
+    enrichment: Mapped[dict[str, Any]] = mapped_column(
+        default=dict, server_default=text("'{}'::jsonb")
+    )

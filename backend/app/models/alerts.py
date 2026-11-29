@@ -50,6 +50,7 @@ class Alert(TimestampMixin, TenantScoped, Base):
             "first_seen",
             postgresql_where=text("incident_id IS NULL"),
         ),
+        Index("ix_alerts_unenriched", "tenant_id", postgresql_where=text("enriched_at IS NULL")),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -73,6 +74,11 @@ class Alert(TimestampMixin, TenantScoped, Base):
     event_count: Mapped[int] = mapped_column(Integer)
     entities: Mapped[dict[str, Any]]
     evidence_event_ids: Mapped[list[int]] = mapped_column(ARRAY(BigInteger))
+    # Offline enrichment (WP-15): ips, users, servers. Set once, before grouping.
+    enrichment: Mapped[dict[str, Any]] = mapped_column(
+        default=dict, server_default=text("'{}'::jsonb")
+    )
+    enriched_at: Mapped[datetime | None]
     # Set by incident grouping (WP-13); NULL until grouped.
     incident_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("incidents.id", ondelete="RESTRICT"), index=True

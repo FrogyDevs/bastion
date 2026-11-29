@@ -25,6 +25,10 @@ nothing. **Isolated:** each rule runs in a savepoint. If it raises, or its
 drafts fail to store, that rule is rolled back and logged with its id (never
 the exception text, which may contain log content), and the others carry on.
 
+In the same transaction the worker then enriches new or grown alerts
+([enrichment.md](enrichment.md)) and groups them into incidents
+([incidents.md](incidents.md)).
+
 ## Writing a rule
 
 ```python

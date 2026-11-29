@@ -16,7 +16,8 @@ COPY server-kit ./server-kit
 
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/srv/.venv/bin:$PATH"
-RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
+RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app \
+    && install -d -o app -g app -m 0750 /var/lib/kmusoc
 WORKDIR /srv
 COPY --from=build --chown=root:root /srv /srv
 USER app

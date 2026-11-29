@@ -89,6 +89,7 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `server.revoked` | a server is revoked (reason) |
 | `server.silent` | an active server stopped sending past its threshold (WP-07) |
 | `server.resumed` | a silent server sent logs again (WP-07) |
+| `server.context_changed` | role, criticality, maintenance windows or admin networks changed (WP-15; old and new values) |
 | `detection.alert_created` | a rule raised a new alert: rule id and version, severity, title, event count (WP-09) |
 | `incident.created` | alerts grouped into a new incident: alert ids, severity, stages (WP-13) |
 | `incident.alert_added` | more alerts joined an open incident: alert ids (WP-13) |

@@ -75,6 +75,9 @@ services:
   worker:
     <<: *backend
     command: ["python", "-m", "app.worker"]
+    volumes:
+      # Offline enrichment data (WP-15), installed by scripts/update-enrichment.sh.
+      - enrichment-data:/var/lib/kmusoc
     healthcheck:
       test: ["CMD", "python", "-m", "app.worker", "--check"]
       interval: 15s
@@ -122,6 +125,7 @@ services:
 
 volumes:
   db-data:
+  enrichment-data:
 
 secrets:
   master_key:

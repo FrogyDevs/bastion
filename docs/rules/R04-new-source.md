@@ -15,6 +15,13 @@ are never reported.
 
 Country and ASN comparison is added with offline enrichment in WP-15.
 
+## Country (WP-15)
+With offline geo data installed ([enrichment.md](../enrichment.md)), a new
+network in a country the user has never logged in from (within the history)
+is **medium** and the title says "in a new country (XX)". Without geo data, or
+with `new_country: false`, the rule behaves as before. A user whose history has
+no country yet is not judged by country.
+
 ## Known limitations
 
 - Benign: admins travelling or behind changing VPN exit addresses (add the VPN
