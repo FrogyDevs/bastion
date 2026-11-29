@@ -39,6 +39,9 @@ class Config(RuleConfig):
     prefix_v6: int = Field(default=64, ge=16, le=128)
     ignore_src: Networks = Field(default=(), description="e.g. the company VPN ranges")
     ignore_users: tuple[str, ...] = ("kmusoc",)
+    new_country: bool = Field(
+        default=True, description="medium severity when the country is new too (needs geo data)"
+    )
 
 
 class NewSource(Rule):
@@ -58,6 +61,8 @@ class NewSource(Rule):
         history_start = ctx.now - timedelta(days=cfg.history_days)
         known: dict[str, set[str]] = defaultdict(set)
         logins: dict[str, int] = defaultdict(int)
+        countries: dict[str, set[str]] = defaultdict(set)
+        new_countries: dict[tuple[str, str], str] = {}
         findings: dict[tuple[str, str], list[EventView]] = {}
         for e in events:
             user, ip = e.actor_user, e.src_ip
@@ -68,20 +73,30 @@ class NewSource(Rule):
             except ValueError:
                 continue
             is_new = net not in known[user] and logins[user] >= cfg.min_history_logins
+            cc = e.src_country
             if (user, net) in findings:
                 findings[(user, net)].append(e)  # repeat logins from the same new network
             elif is_new and e.time >= since and not in_networks(ip, cfg.ignore_src):
                 findings[(user, net)] = [e]
+                # Only judged when the history has countries (geo data present).
+                if cfg.new_country and cc and countries[user] and cc not in countries[user]:
+                    new_countries[(user, net)] = cc
             known[user].add(net)
             logins[user] += 1
+            if cc:
+                countries[user].add(cc)
 
         drafts = []
         for (user, net), group in findings.items():
             first = group[0]
+            country = new_countries.get((user, net))
+            title = f"SSH login for {display(user, 32)} from new network {net}"
+            if country:
+                title += f" in a new country ({country})"
             drafts.append(
                 AlertDraft(
                     dedup_key=f"{user}:{net}",
-                    title=f"SSH login for {display(user, 32)} from new network {net}",
+                    title=title,
                     first_seen=first.time,
                     last_seen=group[-1].time,
                     entities={
@@ -90,9 +105,11 @@ class NewSource(Rule):
                         "network": net,
                         "servers": sorted({str(e.server_id) for e in group}),
                         "known_networks": len(known[user]) - 1,
+                        "country": first.src_country,
+                        "new_country": country is not None,
                     },
                     evidence=[e.id for e in group],
-                    severity=Severity.MEDIUM if user == "root" else None,
+                    severity=Severity.MEDIUM if user == "root" or country else None,
                     server_id=first.server_id,
                 )
             )

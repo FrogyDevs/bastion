@@ -180,6 +180,8 @@ def store_alerts(
             "entities": case((grew, new.entities), else_=table.c.entities),
             "severity": func.greatest(table.c.severity, new.severity),
             "title": case((grew, new.title), else_=table.c.title),
+            # Entities may have changed: enrich again (WP-15).
+            "enriched_at": case((grew, None), else_=table.c.enriched_at),
             "updated_at": func.now(),
         },
         # Only touch the row when the finding actually grew.

@@ -6,7 +6,8 @@ import enum
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Enum, ForeignKey, Integer, String, Text, UniqueConstraint, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, IdMixin, TenantScoped, TimestampMixin
@@ -58,6 +59,17 @@ class Server(IdMixin, TimestampMixin, TenantScoped, Base):
     revoked_at: Mapped[datetime | None]
     last_seen_at: Mapped[datetime | None]
     silence_threshold_s: Mapped[int] = mapped_column(Integer, default=900)
+    # Context set by the admin (WP-15); validated by app.enrich.context.ServerContext.
+    role: Mapped[str | None] = mapped_column(String(32))
+    criticality: Mapped[str] = mapped_column(
+        String(16), default="normal", server_default=text("'normal'")
+    )
+    maintenance_windows: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
+    admin_networks: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
 
 
 class EnrollmentToken(IdMixin, TenantScoped, Base):

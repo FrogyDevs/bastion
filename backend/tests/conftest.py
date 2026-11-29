@@ -7,11 +7,20 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.repositories import TenantStore
+from app.enrich import store as enrich_store
 from app.models import Tenant
 from tests.db import migrated_engine, temporary_database
 
 # An unreachable placeholder; tests that need a real DB use TEST_DATABASE_URL.
 UNREACHABLE_DB = "postgresql://kmusoc:placeholder-pw@127.0.0.1:1/kmusoc"
+
+
+@pytest.fixture(autouse=True)
+def _no_enrichment_data() -> Iterator[None]:
+    """Tests never read the host's enrichment data; those that need some install it."""
+    enrich_store.use(enrich_store.EnrichmentDB.empty())
+    yield
+    enrich_store.use(None)
 
 
 @pytest.fixture

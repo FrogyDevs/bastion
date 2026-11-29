@@ -19,6 +19,8 @@ import sys
 import uuid
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -35,6 +37,9 @@ from app.detect.engine import (
 )
 from app.detect.incidents import change_status, incident_with_alerts, recent_incidents
 from app.detect.rules import ALL_RULES
+from app.enrich.context import set_protected_accounts, set_server_context
+from app.enrich.importer import ImportPlan, Source, run_import
+from app.enrich.store import EnrichmentDB
 from app.ingest.enrollment import (
     ServerRepository,
     ServerStateError,
@@ -140,7 +145,37 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     ie.add_argument("--tenant", required=True)
     ie.add_argument("--limit", type=int, default=20)
 
+    tp = t.add_parser("protected", help="accounts responses never touch (root, kmusoc + these)")
+    tp.add_argument("--tenant", required=True)
+    tp.add_argument("--add", action="append", default=[])
+    tp.add_argument("--remove", action="append", default=[])
+
+    sc = s.add_parser("context", help="show or set role, criticality, maintenance, admin nets")
+    sc.add_argument("--tenant", required=True)
+    sc.add_argument("--name", required=True)
+    sc.add_argument("--role", default=None)
+    sc.add_argument("--criticality", default=None)
+    sc.add_argument("--maintenance", action="append", default=None, help="'sun 02:00-04:00'")
+    sc.add_argument("--admin-net", action="append", default=None, help="CIDR, repeatable")
+    sc.add_argument("--clear", action="append", default=[],
+                    choices=["role", "maintenance", "admin-net"])  # fmt: skip
+
+    en = sub.add_parser("enrich").add_subparsers(dest="cmd", required=True)
+    en.add_parser("status", help="loaded databases, sources, licenses and warnings")
+    enl = en.add_parser("lookup", help="what the offline data says about an address")
+    enl.add_argument("--ip", required=True)
+    eni = en.add_parser("import", help="install downloaded files (no network access)")
+    eni.add_argument("--country", type=Path, help="DB-IP country lite CSV(.gz)")
+    eni.add_argument("--asn", type=Path, help="DB-IP ASN lite CSV(.gz)")
+    eni.add_argument("--list", action="append", default=[], metavar="NAME=PATH")
+    eni.add_argument("--source", required=True, help="where the files came from")
+    eni.add_argument("--license", required=True)
+    eni.add_argument("--url", default="")
+
     args = parser.parse_args(list(argv))
+
+    if args.area == "enrich":
+        return _enrich(args, settings)
 
     if args.area == "tenant" and args.cmd == "create":
         tenant = TenantStore(session).create(name=args.name, slug=args.slug)
@@ -178,6 +213,30 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             payload={"key": RETENTION_KEY, "old": current, "new": args.days},
         )
         return f"{tenant.slug}: events are kept {args.days} days (was {current})"
+
+    if args.area == "tenant" and args.cmd == "protected":
+        names = set_protected_accounts(
+            session, tenant.id, add=args.add, remove=args.remove, actor=CLI_ACTOR
+        )
+        return f"{tenant.slug}: protected accounts: {', '.join(names)}"
+
+    if args.area == "server" and args.cmd == "context":
+        server_id = _server_id(session, tenant, args.name)
+        changes: dict[str, object] = {}
+        if args.role is not None:
+            changes["role"] = args.role
+        if args.criticality is not None:
+            changes["criticality"] = args.criticality
+        if args.maintenance is not None:
+            changes["maintenance_windows"] = args.maintenance
+        if args.admin_net is not None:
+            changes["admin_networks"] = args.admin_net
+        for field_name in args.clear:
+            key = {"role": "role", "maintenance": "maintenance_windows",
+                   "admin-net": "admin_networks"}[field_name]  # fmt: skip
+            changes[key] = None if key == "role" else []
+        ctx = set_server_context(session, tenant.id, server_id, changes, actor=CLI_ACTOR)
+        return f"{args.name}: " + json.dumps(ctx.as_dict(datetime.now(UTC)), sort_keys=True)
 
     if args.area == "server" and args.cmd == "add":
         server = add_server(
@@ -304,6 +363,8 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             f"stages: {' -> '.join(incident.stages)}",
             "users: " + _printable(", ".join(incident.entities.get("users", [])) or "-", 200),
             "source ips: " + (", ".join(incident.entities.get("src_ips", [])) or "-"),
+            "flags: " + (", ".join((incident.enrichment or {}).get("flags", [])) or "-"),
+            *_ip_lines(incident.enrichment or {}),
             "alerts:",
         ]
         for a in alerts:
@@ -338,6 +399,49 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     raise CliError("unknown command")
 
 
+def _ip_lines(enrichment: dict[str, Any]) -> list[str]:
+    """One line per source address: country, ASN and list hits (offline data)."""
+    out = []
+    for ip, info in sorted((enrichment.get("ips") or {}).items())[:20]:
+        if info.get("private"):
+            desc = "local address"
+        else:
+            parts = [info.get("country") or "??"]
+            if info.get("asn"):
+                parts.append(f"AS{info['asn']} {_printable(info.get('as_org') or '', 40)}")
+            parts += info.get("lists") or []
+            desc = ", ".join(parts)
+        out.append(f"  {ip}: {desc}")
+    return out
+
+
+def _enrich(args: argparse.Namespace, settings: Settings) -> str:
+    data_dir = Path(settings.enrich_data_dir)
+    if args.cmd == "status":
+        return json.dumps(EnrichmentDB.load(data_dir).status(), indent=1, sort_keys=True)
+    if args.cmd == "lookup":
+        info = EnrichmentDB.load(data_dir).lookup(args.ip)
+        if info is None:
+            raise CliError("not an IP address")
+        return json.dumps({"ip": info.ip, **info.as_dict()}, sort_keys=True)
+    plan = ImportPlan()
+    if args.country:
+        plan.country = Source(args.country, args.source, args.license, args.url)
+    if args.asn:
+        plan.asn = Source(args.asn, args.source, args.license, args.url)
+    for item in args.list:
+        name, sep, path = item.partition("=")
+        if not sep:
+            raise CliError(f"--list expects NAME=PATH, got {item!r}")
+        plan.lists[name.strip().lower()] = Source(Path(path), args.source, args.license, args.url)
+    if not (plan.country or plan.asn or plan.lists):
+        raise CliError("nothing to import: give --country, --asn or --list")
+    manifest = run_import(data_dir, plan)
+    return json.dumps(manifest["counts"], sort_keys=True) + (
+        "\nwarnings:\n  " + "\n  ".join(manifest["warnings"]) if manifest["warnings"] else ""
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     try:
         settings = load_settings()
@@ -349,7 +453,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             output = run(sys.argv[1:] if argv is None else argv, settings, session)
             session.commit()
-        except (CliError, ConfigError, LookupError, ServerStateError, ValueError) as exc:
+        except (CliError, ConfigError, LookupError, ServerStateError, ValueError, OSError) as exc:
             session.rollback()
             print(f"error: {exc}", file=sys.stderr)
             return 1

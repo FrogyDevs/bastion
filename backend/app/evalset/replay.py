@@ -21,6 +21,7 @@ from app.core.tenancy import TENANT_OPTION
 from app.detect.base import Severity
 from app.detect.engine import run_detection
 from app.detect.incidents import group_alerts
+from app.enrich.pipeline import enrich_alerts
 from app.evalset.schema import Scenario
 from app.ingest.enrollment import add_server
 from app.ingest.normalize import normalize_pending
@@ -70,6 +71,7 @@ def _process(session: Session, now: datetime) -> None:
     while normalize_pending(session, now).raw:
         pass
     run_detection(session, now)
+    enrich_alerts(session, now)
     group_alerts(session, now)
 
 

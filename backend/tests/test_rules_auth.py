@@ -251,3 +251,31 @@ def test_r02_counts_failures_in_the_same_second() -> None:
     # RFC 3164 timestamps have one-second resolution: failures and success can share it.
     events = [failed("bob") for _ in range(5)] + [ok("bob", ATTACKER)]
     assert len(run_rule(SuccessAfterFailures(), events)) == 1
+
+
+class TestR04Country:
+    """WP-15: with offline geo data, a new network in a new country is medium."""
+
+    rule = NewSource()
+    now = T0 + timedelta(hours=1)
+
+    def hist(self, cc: str | None = "DE") -> list[EventView]:
+        return [ok(ip=ADMIN_IP, at=-(i + 2) * D, src_country=cc) for i in range(5)]
+
+    def test_new_country_raises_severity(self) -> None:
+        [a] = run_rule(self.rule, [*self.hist(), ok(ip=ATTACKER, src_country="BR")], now=self.now)
+        assert a.severity == Severity.MEDIUM and a.entities["new_country"] is True
+        assert "new country (BR)" in a.title and a.entities["country"] == "BR"
+
+    def test_same_country_stays_low(self) -> None:
+        [a] = run_rule(self.rule, [*self.hist(), ok(ip=ATTACKER, src_country="DE")], now=self.now)
+        assert a.severity is None and a.entities["new_country"] is False
+
+    def test_without_geo_data_nothing_changes(self) -> None:
+        [a] = run_rule(self.rule, [*self.hist(None), ok(ip=ATTACKER)], now=self.now)
+        assert a.severity is None and a.entities["country"] is None
+
+    def test_can_be_disabled(self) -> None:
+        events = [*self.hist(), ok(ip=ATTACKER, src_country="BR")]
+        [a] = run_rule(self.rule, events, now=self.now, config={"new_country": False})
+        assert a.severity is None

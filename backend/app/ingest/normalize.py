@@ -33,6 +33,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION
+from app.enrich import store as enrich_store
 from app.models import Event, ParseStatus, RawEvent, Server
 
 log = logging.getLogger("app.normalize")
@@ -518,6 +519,8 @@ def _row(draft: Draft, raws: Sequence[RawEvent], key: str) -> dict[str, Any]:
         "type": draft.type,
         "outcome": draft.outcome,
         **{c: None for c in (*_COLUMN_CAPS, *_INT_COLUMNS, *_IP_COLUMNS)},
+        "src_country": None,  # set from offline geo data in build_events (WP-15)
+        "src_asn": None,
         **columns,
         "details": details,
         "raw_refs": sorted(r.id for r in raws),
@@ -572,8 +575,11 @@ def build_events(
             # A mapper bug must not block the pipeline; log only ids, never content.
             stats.errors += 1
             log.exception("normalization failed", extra={"raw_id": raw.id, "parser": raw.parser})
+    geo = enrich_store.current()
     for row in rows.values():
         stats.by_type[row["type"]] += 1
+        if row.get("src_ip") and (info := geo.lookup(str(row["src_ip"]))) and not info.private:
+            row["src_country"], row["src_asn"] = info.country, info.asn
     stats.events = len(rows)
     return list(rows.values()), stats
 

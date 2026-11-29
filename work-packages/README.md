@@ -33,7 +33,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-13 Alerts to incidents grouping (M)
 - [x] WP-14 Synthetic eval dataset (M)
 ### M3 Triage
-- [ ] WP-15 Offline enrichment (S)
+- [x] WP-15 Offline enrichment (S)
 - [ ] WP-16 Triage interfaces and rule-based triager (M)
 - [ ] WP-17 Eval script and baseline (S)
 ### M4 Response

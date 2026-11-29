@@ -13,6 +13,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.enrich.store import DEFAULT_DATA_DIR as DEFAULT_ENRICH_DATA_DIR
+
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
 
 
@@ -85,6 +87,9 @@ class Settings(BaseSettings):
 
     # Default for tenants without a `retention_days` setting (WP-08).
     retention_days_default: int = Field(default=90, ge=1, le=3650)
+
+    # Offline enrichment databases (WP-15), written by scripts/update-enrichment.sh.
+    enrich_data_dir: str = DEFAULT_ENRICH_DATA_DIR
 
     # Reserved for the optional AI add-on (milestone M7). Read but unused in v1.
     ai_enabled: bool = False

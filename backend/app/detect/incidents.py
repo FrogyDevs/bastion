@@ -40,6 +40,7 @@ from app.audit import Actor, EventType, record
 from app.core.repositories import SettingRepository
 from app.core.tenancy import TENANT_OPTION
 from app.detect.base import Severity, display
+from app.enrich.summary import merge
 from app.models import OPEN_STATUSES, Alert, AlertStatus, Incident, IncidentStatus, Tenant
 
 log = logging.getLogger(__name__)
@@ -114,6 +115,7 @@ class AlertRef:
     last_seen: datetime
     server_id: uuid.UUID | None
     entities: Mapping[str, Any]
+    enrichment: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def stage(self) -> str:
@@ -202,6 +204,7 @@ class Summary:
     first_seen: datetime
     last_seen: datetime
     alert_count: int
+    enrichment: dict[str, Any] = field(default_factory=dict)
 
 
 def escalation(stages: Sequence[str]) -> int:
@@ -245,13 +248,22 @@ def summarize(alerts: Sequence[AlertRef]) -> Summary:
         first_seen=ordered[0].first_seen,
         last_seen=max(a.last_seen for a in ordered),
         alert_count=len(ordered),
+        enrichment=merge(a.enrichment for a in ordered),
     )
 
 
 # --- database --------------------------------------------------------------------------------
 def to_ref(a: Alert) -> AlertRef:
     return AlertRef(
-        a.id, a.rule_id, a.severity, a.title, a.first_seen, a.last_seen, a.server_id, a.entities
+        a.id,
+        a.rule_id,
+        a.severity,
+        a.title,
+        a.first_seen,
+        a.last_seen,
+        a.server_id,
+        a.entities,
+        a.enrichment or {},
     )
 
 
@@ -273,6 +285,7 @@ def _apply(incident: Incident, s: Summary) -> bool:
         "first_seen": s.first_seen,
         "last_seen": s.last_seen,
         "alert_count": s.alert_count,
+        "enrichment": s.enrichment,
     }
     changed = False
     for name, value in values.items():
