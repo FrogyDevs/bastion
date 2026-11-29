@@ -33,7 +33,7 @@ def test_log_lines_are_json_with_request_id() -> None:
 def test_secrets_are_redacted_in_logs() -> None:
     logger, stream = _capture()
     logger.info(
-        "calling graph with Bearer eyJabcdefgh.eyJabcdefgh.sig and password=hunter2",
+        "calling api with Bearer eyJabcdefgh.eyJabcdefgh.sig and password=hunter2",
         extra={"client_secret": "very-secret", "headers": {"Authorization": "Bearer tok"}},
     )
     try:

@@ -1,14 +1,17 @@
 # PLAN.md — KMU-SOC
 
 ## 1. Vision
-An on-prem SOC for KMUs that watches Microsoft 365 / Entra ID, finds attacks with deterministic rules, explains them in plain language using templates, and lets an admin approve one-click responses. **Version 1 has no AI.** The architecture reserves clean extension points so a local LLM can be added later for better triage, summaries and playbook selection.
+An on-prem SOC for KMUs that watches their **Linux servers**, finds attacks with deterministic rules, explains them in plain language using templates, and lets an admin approve one-click responses. **Version 1 has no AI.** The architecture reserves clean extension points so a local LLM can be added later for better triage, summaries and playbook selection.
 
-**Target customer:** KMU (10–250 employees) on Microsoft 365 with no dedicated security team; MSPs managing several tenants later.
+**Target customer:** KMU (10–250 employees) that runs its own Linux servers (on-prem or VPS: web, mail, file, database, application servers) and has no dedicated security team; MSPs managing several customers later.
 
 ## 2. Decisions made
 | Topic | Decision |
 |---|---|
-| First data source | Microsoft 365 / Entra ID (Graph API, audit and sign-in logs) |
+| Data source | Linux servers, **Debian and Ubuntu** in v1 (system and auth logs, optional auditd) |
+| Collection | **Agentless forwarding:** servers send logs with rsyslog over TLS (RFC 5425) with mutual TLS to the KMU-SOC receiver. No KMU-SOC software on the servers, no inbound access needed for monitoring |
+| Server identity | Each server gets a client certificate from the KMU-SOC internal CA at enrollment. Tenant and server identity come **only** from the certificate, never from log content |
+| Response delivery | **SSH with forced commands:** a dedicated `kmusoc` account whose key may run only the fixed action script `kmusoc-action`; host keys pinned at enrollment; response off by default per tenant |
 | Autonomy | Approve-then-act (system proposes, human approves, system executes, all audited) |
 | Deployment | Docker Compose on one on-prem server (no GPU needed in v1) |
 | Stack | Python (FastAPI) + React/TypeScript + PostgreSQL |
@@ -16,72 +19,79 @@ An on-prem SOC for KMUs that watches Microsoft 365 / Entra ID, finds attacks wit
 
 ## 3. Scope
 ### In scope (v1)
-- Connect one or more M365 tenants (app registration, admin consent flow)
-- Ingest: Entra sign-in logs, audit logs, risky users/sign-ins, mailbox rule changes, OAuth consents, role changes, file download activity
+- Enroll one or more Linux servers per tenant: issue a client certificate, generate the rsyslog (and optional auditd) config, test the connection, revoke
+- Ingest: sshd and PAM authentication, sudo/su, account and group changes, cron and systemd unit changes, apt/dpkg history, firewall (ufw/nftables) logs, optional auditd (exec, file watches on `/etc/passwd`, `/etc/sudoers*`, `authorized_keys`)
+- Server health: last-seen per server, alert when a server stops sending logs
 - Deterministic detection rules (section 5)
-- Incident grouping (related alerts per user/time window)
+- Incident grouping (related alerts per user, source IP or server within a time window)
 - Rule-based triage: severity from rule logic, templated plain-language summary, evidence list, suggested playbook
 - Response actions with approval (section 6)
-- Web UI: incident list, incident detail, approve/reject, audit log, settings, analyst feedback buttons ("true positive" / "false positive")
+- Web UI: incident list, incident detail, approve/reject, audit log, servers and settings, analyst feedback buttons ("true positive" / "false positive")
 - Email notifications for new high-severity incidents
 - Append-only audit log
 - Docker Compose install, English UI first (German later)
 
 ### Out of scope (v1)
 - Any LLM or ML component
-- Endpoint agents / EDR, network sensors, other cloud platforms
+- KMU-SOC agents on servers, EDR, network sensors, Windows, macOS, other distributions (RHEL family, SUSE, Alpine), cloud platforms, Microsoft 365
 - Fully autonomous response
 - RBAC beyond admin/viewer; billing; MSP portal; compliance reports; mobile app
 
 ## 4. Architecture
 ```
-M365 / Graph API --> ingest workers --> normalized events (Postgres)
-                                           |
-                               detection engine (rules)
-                                           |
-                                   alerts -> incidents
-                                           |
-                    enrichment (geo/IP lists, user context)
-                                           |
-              Triager interface  <-- RuleBasedTriager (v1)
-                                 <-- LLMTriager (future, same interface)
-                                           |
-              ProposalProvider   <-- rule->playbook mapping (v1)
-                                 <-- LLM playbook picker (future)
-                                           |
-                    policy engine -> pending approval (UI)
-                                           |
-                     human approves -> executor (Graph) -> audit log
+Linux servers (rsyslog, TLS + client cert) --> syslog receiver (mTLS) --> raw events (Postgres)
+                                                                              |
+                                                        parsers + normalization (per log source)
+                                                                              |
+                                                                 detection engine (rules)
+                                                                              |
+                                                                   alerts -> incidents
+                                                                              |
+                                               enrichment (geo/IP lists, server and user context)
+                                                                              |
+                                 Triager interface  <-- RuleBasedTriager (v1)
+                                                    <-- LLMTriager (future, same interface)
+                                                                              |
+                                 ProposalProvider   <-- rule->playbook mapping (v1)
+                                                    <-- LLM playbook picker (future)
+                                                                              |
+                                                       policy engine -> pending approval (UI)
+                                                                              |
+            human approves -> executor (SSH, forced command kmusoc-action on the server) -> audit log
 ```
 
-## 5. Detection rules (v1 set)
-1. Impossible travel / anomalous sign-in location
-2. Sign-in from new country or device after MFA change
-3. MFA fatigue (many MFA prompts then success)
-4. Password spray / brute force pattern
-5. Legacy authentication use
-6. New inbox rule forwarding or deleting mail (BEC indicator)
-7. External mail forwarding enabled
-8. Suspicious OAuth app consent (high-privilege scopes)
-9. Admin role assignment or privileged change outside normal pattern
-10. Mass file download or sharing spike
-11. Entra ID Protection risky user/sign-in passthrough
-12. MFA or Conditional Access policy weakened/disabled
+**Trust model for logs:** a compromised server can send forged or misleading log lines. The receiver authenticates *which* server is talking (mTLS), but log *content* is always untrusted input: it can never change tenant or server identity, and it can never trigger an action without the policy engine and a human.
 
-Each rule: ID, MITRE ATT&CK mapping, tunable per-tenant thresholds, unit tests with sample events.
+## 5. Detection rules (v1 set)
+1. SSH brute force / password spray (many failures from one IP, or one IP across many users or servers)
+2. Successful login after repeated failures from the same source
+3. Root login over SSH, or login by a disabled/system account
+4. Login from a new source IP or country for a user (anomalous source)
+5. New local user, or a second UID 0 account
+6. User added to `sudo`/admin group, or sudoers changed
+7. SSH `authorized_keys` changed (auditd file watch, or key-based login with an unknown key)
+8. Suspicious privilege use (sudo/su failures, "user NOT in sudoers", sudo to an interactive shell)
+9. Persistence: new or changed systemd unit or cron job
+10. Defense evasion: logs cleared or truncated, rsyslog/auditd stopped, or a server silent beyond its threshold
+11. Package installed or removed outside the usual pattern, or known offensive tooling installed
+12. Suspicious command execution (auditd): download-and-execute (`curl | sh`), reverse-shell patterns, binaries run from `/tmp` or `/dev/shm`
+
+Each rule: ID, MITRE ATT&CK mapping, tunable per-tenant thresholds, unit tests with sample events. Rules 7 and 12 need auditd; without it they degrade (rule 7 falls back to key fingerprints in sshd logs) and the UI says so.
 
 ## 6. Response actions (v1 set, all need approval)
 | Action | Undo | Notes |
 |---|---|---|
-| Revoke user sessions/tokens | n/a | Low risk |
-| Disable user account | Re-enable | Blocked for protected accounts (break-glass) |
-| Force password reset / MFA re-registration | n/a | Medium risk |
-| Delete malicious inbox rule | Restore from stored rule JSON | Store before delete |
-| Revoke OAuth app consent | Manual re-grant | Store grant details |
-| Block IP via Conditional Access named location | Remove entry | Optional, late in v1 |
+| Block source IP (nftables set with timeout) | Remove entry | Low risk; never blocks KMU-SOC or configured admin IPs |
+| Kill a user's sessions | n/a | Low risk |
+| Lock user account (`usermod -L` + expire) | Unlock | Blocked for protected accounts (break-glass, `kmusoc`) |
+| Remove an SSH authorized key | Restore stored key line | Store before delete |
+| Disable a systemd unit / remove a cron entry | Restore stored unit or cron line | Store before change |
+| Quarantine host (allow only SOC and admin IPs) | Remove quarantine | Optional, late in v1; high risk, needs confirmation |
 
-Playbooks (code): fixed mapping from rule to suggested actions, e.g. rule 6 → delete inbox rule + revoke sessions + reset password.
-Policy engine (code): protected accounts, max actions per hour, action must target an account in the incident, dry-run mode.
+Delivery: the executor connects as `kmusoc` with a per-tenant key. `authorized_keys` pins `command="/usr/local/sbin/kmusoc-action",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,from="<SOC IP>"`. `kmusoc-action` accepts only the action IDs above with strictly validated arguments (no shell, no free text), and sudo rules allow only the exact commands it needs. It is installed only when the customer enables response.
+
+Playbooks (code): fixed mapping from rule to suggested actions, e.g. rule 2 → block IP + kill sessions + lock account.
+Policy engine (code): protected accounts and IPs, max actions per hour, action must target an entity (user, IP, server) in the incident, dry-run mode.
 
 ## 7. AI-ready design (build the seams now, no AI code)
 - **`Triager` protocol** (`app/triage/base.py`): `triage(incident, evidence) -> TriageResult`. v1 = `RuleBasedTriager`. Future `LLMTriager` implements the same protocol.
@@ -100,38 +110,38 @@ Policy engine (code): protected accounts, max actions per hour, action must targ
 - **AI use (never direct execution):** alert grouping, plain-language summaries, severity re-rating and playbook selection from the existing list.
 
 ## 8. Milestones
-### M0 — Foundations (week 1)
-- [ ] Repo, CLAUDE.md, lint/type/test tooling, CI
-- [ ] Docker Compose skeleton (api, worker, db, ui)
-- [ ] Config, logging, tenancy model, Alembic migrations
-- [ ] Append-only audit log module
-### M1 — M365 ingestion (weeks 2–3)
-- [ ] App registration guide + admin-consent flow
-- [ ] Graph collectors: sign-ins, audit logs, risky users, mailbox rules
+### M0 — Foundations (week 1) — done
+- [x] Repo, CLAUDE.md, lint/type/test tooling, CI
+- [x] Docker Compose skeleton (api, worker, db, ui)
+- [x] Config, logging, tenancy model, Alembic migrations
+- [x] Append-only audit log module
+### M1 — Linux log ingestion (weeks 2–3)
+- [ ] Server enrollment: internal CA, client certificates, generated rsyslog/auditd config, revoke
+- [ ] Syslog TLS receiver (mTLS, RFC 5425 framing) + recorded Debian/Ubuntu fixtures and a replay tool
+- [ ] Raw event storage, server last-seen/health, parsers per log source
 - [ ] Event normalization schema, dedup, retention setting
-- [ ] Mock Graph client + recorded sample data
 ### M2 — Detection engine (weeks 3–5)
-- [ ] Rule engine + first 6 rules with tests
+- [ ] Rule engine + first rules with tests
 - [ ] Alerts → incident grouping
 - [ ] Remaining rules, per-tenant thresholds
 - [ ] Synthetic attack + benign dataset in `/eval`
 ### M3 — Triage, enrichment and AI seams (weeks 5–6)
 - [ ] `Triager` and `ProposalProvider` interfaces, `TriageResult` schema
 - [ ] `RuleBasedTriager`: severity logic, templated summaries, evidence builder with redaction
-- [ ] Offline enrichment: geo, known-bad/VPN/hosting IP lists, user context
+- [ ] Offline enrichment: geo, known-bad/VPN/hosting IP lists, server and user context
 - [ ] Eval script scoring the rule-based triager (baseline numbers recorded)
 ### M4 — Response and approval (weeks 6–8)
 - [ ] Playbooks and policy engine + tests
-- [ ] Executor with Graph actions, undo, dry-run mode
+- [ ] SSH executor and server-side `kmusoc-action` script, undo, dry-run mode
 - [ ] Approval workflow and audit trail
 ### M5 — UI (weeks 7–9, overlaps)
-- [ ] Incident list/detail, approve/reject, audit log view, tenant settings
+- [ ] Incident list/detail, approve/reject, audit log view, servers and tenant settings
 - [ ] True/false-positive feedback buttons
 - [ ] Email notifications
 - [ ] Admin login with TOTP, HTTPS via reverse proxy
 ### M6 — Hardening and pilot (weeks 9–13)
-- [ ] Security review of own code (authz, injection, SSRF, secrets, dependency audit)
-- [ ] Threat model, permissions documentation
+- [ ] Security review of own code (authz, injection, SSRF, secrets, receiver hardening, dependency audit)
+- [ ] Threat model, server-side privileges documentation
 - [ ] Install guide, backup/restore, upgrade path
 - [ ] Pilot with 1–2 friendly KMUs in read-only/propose mode
 - [ ] Review pilot data: decide go/no-go and whether AI is worth adding
@@ -145,29 +155,35 @@ Policy engine (code): protected accounts, max actions per hour, action must targ
 - [ ] Pricing: AI as an add-on tier
 
 ## 9. Pilot success criteria
-- Setup under 1 hour by a non-expert following the guide
+- Setup under 1 hour by a non-expert following the guide (KMU-SOC plus the first server)
 - False-positive incidents under 20% of incidents (tune from there)
 - Admins approve at least 70% of proposed actions
-- Zero unintended actions on real tenants
+- Zero unintended actions on real servers
 - At least 100 labeled incidents collected for a possible AI evaluation
 
 ## 10. Hardware (v1)
-One small server or VM: 4+ cores, 16 GB RAM, 200 GB disk. No GPU. Optional AI later: a small CPU model needs roughly 16–32 GB RAM; larger models need a shared or on-prem GPU node (16–24 GB VRAM).
+One small server or VM: 4+ cores, 16 GB RAM, 200 GB disk, sized for roughly 50 monitored servers (log volume drives disk; see the sizing doc in WP-26). No GPU. Optional AI later: a small CPU model needs roughly 16–32 GB RAM; larger models need a shared or on-prem GPU node (16–24 GB VRAM).
 
 ## 11. Risks
 | Risk | Mitigation |
 |---|---|
 | False positives annoy admins | Per-tenant tuning, feedback buttons, eval set, conservative defaults |
-| Wrong automatic action | Approve-then-act, protected accounts, undo, dry-run |
-| Rules miss novel attacks | Pass through Microsoft's risk signals, add rules from pilot findings; AI later as an extra layer |
-| Graph API limits/changes | Backoff, pagination, versioned collectors, recorded fixtures |
+| Wrong automatic action | Approve-then-act, protected accounts and IPs, undo, dry-run |
+| Rules miss novel attacks | Optional auditd for exec visibility, add rules from pilot findings; AI later as an extra layer |
+| Compromised server forges or floods logs | mTLS server identity, content treated as untrusted, per-server rate limits and size caps, silence detection |
+| Attacker stops log forwarding | Rule 10 (server silent / logging stopped), rsyslog disk-assisted queues for outages |
+| Stolen executor SSH key | Forced command + `from=` restriction, per-tenant keys encrypted at rest, response off by default, short sudo allowlist |
+| Log format differences across Debian/Ubuntu versions | Parsers tested against fixtures from each supported release; unknown lines kept raw, never dropped silently |
+| Log volume on busy servers | Forward only needed facilities/programs, size caps, retention per tenant |
 | Rule-only product looks like many existing tools | Niche focus: Swiss/EU KMUs, on-prem privacy, plain-language German UI, approve-then-act |
 | Liability / trust | Clear docs and terms, audit log, read-only pilot first, legal review before selling |
 | AI added as an afterthought | Interfaces, schemas and feedback data are built in v1 |
 
 ## 12. Open questions
-- Product name and licensing model (subscription, per user, per tenant)?
+- Product name and licensing model (subscription, per server, per tenant)?
 - UI and report languages: EN/DE first?
-- Do you have a Microsoft 365 developer/trial tenant for testing?
+- Supported releases: Debian 12/13 and Ubuntu 22.04/24.04 LTS (and 26.04)?
+- Test servers: which VMs do we use for live enrollment and response tests?
+- How are servers that can't reach the KMU-SOC host directly handled (NAT, other sites)? Relay or VPN guidance?
 - MSP multi-tenant support early or after the first pilot?
 - Legal: data processing agreement, Swiss nDSG/GDPR review, liability terms.
