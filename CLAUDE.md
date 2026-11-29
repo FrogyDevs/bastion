@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Working title: **KMU-SOC** — a privacy-first SOC for small and mid-sized businesses (KMUs).
+Working title: **Bastion** — a privacy-first SOC for small and mid-sized businesses (KMUs).
 It watches customers' Linux servers (Debian/Ubuntu, logs forwarded over rsyslog TLS, no agent), detects threats with deterministic rules, and proposes (and, once approved, executes over SSH forced commands) response actions.
 **Version 1 has no AI.** The design leaves clean extension points so a **local LLM** can be added later without rewriting the core. No customer log data ever leaves the customer's network.
 
@@ -30,7 +30,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 - Never log secrets, tokens or full credentials. Redact before storing or prompting.
 - Secrets (CA and executor SSH private keys, DB passwords) come from environment variables or a secrets file, never from the repo. Never commit `.env`.
 - Server identity comes **only** from the mTLS client certificate. Log content can never set or change tenant or server identity, and a compromised server may send forged logs: parse defensively, cap sizes and rates, never drop unknown lines silently.
-- Least privilege on servers: the `kmusoc` account runs only the forced command `kmusoc-action`, which accepts only the fixed action IDs with validated arguments, and its sudo rules allow only the exact commands needed. Document every server-side privilege and why.
+- Least privilege on servers: the `bastion` account runs only the forced command `bastion-action`, which accepts only the fixed action IDs with validated arguments, and its sudo rules allow only the exact commands needed. Document every server-side privilege and why.
 - Multi-tenant isolation: every DB query is scoped by `tenant_id`. Add tests that prove tenant A cannot read tenant B.
 - Dependencies: pin versions, prefer well-maintained libraries, no unnecessary packages.
 
@@ -58,7 +58,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
   /tests
 /frontend         React app
 /deploy           docker-compose.yml, env examples
-/server-kit       files installed on monitored servers: rsyslog/auditd config templates, kmusoc-action
+/server-kit       files installed on monitored servers: rsyslog/auditd config templates, bastion-action
 /eval             labeled incident datasets + benchmark scripts
 /docs             architecture, permissions, runbooks
 ```
@@ -66,7 +66,7 @@ See `PLAN.md` for scope, milestones and task order. Do not build outside the cur
 ## Conventions
 - Small, focused commits. Conventional commit style (`feat:`, `fix:`, `test:`, `docs:`).
 - Every detection rule has: ID, description, MITRE ATT&CK mapping, severity logic, unit tests with sample events.
-- Every response action has: ID, required server-side privilege (exact sudo command), parameters schema, preconditions, undo, and tests with a mocked SSH executor plus a test of `kmusoc-action` in a disposable Debian/Ubuntu container.
+- Every response action has: ID, required server-side privilege (exact sudo command), parameters schema, preconditions, undo, and tests with a mocked SSH executor plus a test of `bastion-action` in a disposable Debian/Ubuntu container.
 - When AI is added later: prompts live in `app/llm/prompts/` as versioned files, not inline strings, and changing a prompt requires re-running the eval set.
 - No business logic in routers. Routers validate and delegate.
 - Type hints everywhere; `mypy --strict` on `app/`.

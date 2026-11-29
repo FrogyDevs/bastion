@@ -1,6 +1,6 @@
 """Attach enrichment to new alerts (worker job, between detection and grouping).
 
-An alert's `enrichment` holds what KMU-SOC knew when it was raised:
+An alert's `enrichment` holds what Bastion knew when it was raised:
 
     {"ips":     {"203.0.113.66": {"country": "NL", "asn": 64500, "lists": ["tor_exit"], ...}},
      "users":   {"alice": {"protected": false, "admin": true, "usual_countries": ["DE"], ...}},

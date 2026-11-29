@@ -1,7 +1,7 @@
 """R06: user added to an admin group, or sudoers changed.
 
 - `group_member_added` for `sudo`, `admin`, `wheel`, `root` (configurable).
-- A write to /etc/sudoers or /etc/sudoers.d/ (auditd watch `kmusoc_sudoers`;
+- A write to /etc/sudoers or /etc/sudoers.d/ (auditd watch `bastion_sudoers`;
   needs `enroll.sh --with-auditd`).
 """
 
@@ -23,7 +23,7 @@ from app.detect.base import (
     matches_any,
 )
 
-SUDOERS_KEY = "kmusoc_sudoers"
+SUDOERS_KEY = "bastion_sudoers"
 
 
 class Config(RuleConfig):

@@ -220,7 +220,7 @@ def build_server_context(ca_pem: str, cert_pem: str, key_pem: bytes) -> ssl.SSLC
 
 def load_chain(ctx: ssl.SSLContext, cert_pem: str, key_pem: bytes) -> None:
     # ssl only loads keys from files: use a private temp dir and delete at once.
-    with tempfile.TemporaryDirectory(prefix="kmusoc-tls-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bastion-tls-") as tmp:
         os.chmod(tmp, 0o700)
         cert_path = os.path.join(tmp, "cert.pem")
         key_path = os.path.join(tmp, "key.pem")

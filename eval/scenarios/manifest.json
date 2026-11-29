@@ -1,8 +1,8 @@
 {
- "dataset_version": "1.0.0",
+ "dataset_version": "1.1.0",
  "schema_version": 1,
  "generated_by": "eval/generate.py",
- "content_sha256": "c242b62cb86de9079af64684ba1a45605e7a423d3847d1beb16aba6b6558f9b2",
+ "content_sha256": "3732a3a2adbd871f7b21e216caf48acedf64d6e76a51d5c92f30eb5127054abe",
  "counts": {
   "attack": 30,
   "benign": 36
@@ -44,7 +44,7 @@
   "ben-004-daily-key-logins",
   "ben-005-dynamic-address-same-provider",
   "ben-006-root-from-jump-host",
-  "ben-007-kmusoc-executor-logins",
+  "ben-007-bastion-executor-logins",
   "ben-008-planned-deploy-user",
   "ben-009-package-creates-system-user",
   "ben-010-package-system-user-default",

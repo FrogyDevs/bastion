@@ -75,7 +75,7 @@ class EnrollmentResult:
     def as_text(self) -> str:
         """Line format the POSIX install script can parse without jq/python."""
         return (
-            "KMUSOC-ENROLL v1\n"
+            "BASTION-ENROLL v1\n"
             f"server_id={self.server.id}\n"
             f"receiver_host={self.receiver_host}\n"
             f"receiver_port={self.receiver_port}\n"

@@ -145,7 +145,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     ie.add_argument("--tenant", required=True)
     ie.add_argument("--limit", type=int, default=20)
 
-    tp = t.add_parser("protected", help="accounts responses never touch (root, kmusoc + these)")
+    tp = t.add_parser("protected", help="accounts responses never touch (root, bastion + these)")
     tp.add_argument("--tenant", required=True)
     tp.add_argument("--add", action="append", default=[])
     tp.add_argument("--remove", action="append", default=[])

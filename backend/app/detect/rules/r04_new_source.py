@@ -38,7 +38,7 @@ class Config(RuleConfig):
     prefix_v4: int = Field(default=24, ge=8, le=32)
     prefix_v6: int = Field(default=64, ge=16, le=128)
     ignore_src: Networks = Field(default=(), description="e.g. the company VPN ranges")
-    ignore_users: tuple[str, ...] = ("kmusoc",)
+    ignore_users: tuple[str, ...] = ("bastion",)
     new_country: bool = Field(
         default=True, description="medium severity when the country is new too (needs geo data)"
     )

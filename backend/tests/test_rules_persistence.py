@@ -35,13 +35,13 @@ class TestR09:
     rule = Persistence()
 
     def test_systemd_unit_file_written(self) -> None:
-        [a] = run_rule(self.rule, [audit("kmusoc_persistence", "/etc/systemd/system/x.service")],
+        [a] = run_rule(self.rule, [audit("bastion_persistence", "/etc/systemd/system/x.service")],
                        now=NOW)  # fmt: skip
         assert a.title == "systemd file written: /etc/systemd/system/x.service"
         assert a.severity == Severity.HIGH and a.entities["file"].endswith("x.service")
 
     def test_cron_file_written(self) -> None:
-        [a] = run_rule(self.rule, [audit("kmusoc_persistence", "/etc/cron.d/backdoor")], now=NOW)
+        [a] = run_rule(self.rule, [audit("bastion_persistence", "/etc/cron.d/backdoor")], now=NOW)
         assert a.entities["kind"] == "cron_file"
 
     def test_crontab_replaced(self) -> None:
@@ -56,7 +56,7 @@ class TestR09:
         assert a.dedup_key.endswith(":evil.service")
 
     def test_benign_package_writes_unit_files(self) -> None:
-        e = audit("kmusoc_persistence", "/etc/systemd/system/nginx.service", exe="/usr/bin/dpkg")
+        e = audit("bastion_persistence", "/etc/systemd/system/nginx.service", exe="/usr/bin/dpkg")
         assert run_rule(self.rule, [e], now=NOW) == []
 
     def test_benign_new_server_has_no_baseline(self) -> None:
@@ -79,7 +79,7 @@ class TestR09:
 
     def test_benign_old_change_and_crontab_list(self) -> None:
         events = [
-            audit("kmusoc_persistence", "/etc/cron.d/old", at=-3 * D),
+            audit("bastion_persistence", "/etc/cron.d/old", at=-3 * D),
             event("crontab_list", outcome="success", actor_user="bob"),
         ]
         assert run_rule(self.rule, events, now=NOW) == []
@@ -99,7 +99,7 @@ class TestR10:
         assert a.title == "auditd.service stopped"
 
     def test_log_file_truncated(self) -> None:
-        e = audit("kmusoc_log_tamper", "/var/log/auth.log", exe="/usr/bin/truncate")
+        e = audit("bastion_log_tamper", "/var/log/auth.log", exe="/usr/bin/truncate")
         [a] = run_rule(self.rule, [e])
         assert a.severity == Severity.HIGH and a.entities["file"] == "/var/log/auth.log"
 
@@ -112,15 +112,15 @@ class TestR10:
             assert a.entities["kind"] == "wipe_command", cmd
 
     def test_server_silent(self) -> None:
-        e = event("server_silent", source="kmusoc", details={"quiet_s": 1200, "threshold_s": 900})
+        e = event("server_silent", source="bastion", details={"quiet_s": 1200, "threshold_s": 900})
         [a] = run_rule(self.rule, [e])
         assert a.title == "Server silent for 20 min" and a.entities["quiet_s"] == 1200
 
     def test_benign_other_units_and_logrotate(self) -> None:
         events = [
             event("unit_stopped", outcome="success", target_unit="nginx.service"),
-            audit("kmusoc_log_tamper", "/var/log/syslog.1", exe="/usr/sbin/logrotate"),
-            audit("kmusoc_identity", "/etc/passwd"),
+            audit("bastion_log_tamper", "/var/log/syslog.1", exe="/usr/sbin/logrotate"),
+            audit("bastion_identity", "/etc/passwd"),
         ]
         assert run_rule(self.rule, events) == []
 
@@ -131,7 +131,7 @@ class TestR10:
         assert run_rule(self.rule, events) == []
 
     def test_benign_silence_tuned_out(self) -> None:
-        e = event("server_silent", source="kmusoc", details={"quiet_s": 1200})
+        e = event("server_silent", source="bastion", details={"quiet_s": 1200})
         assert run_rule(self.rule, [e], config={"report_silence": False}) == []
 
 

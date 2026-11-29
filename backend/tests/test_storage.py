@@ -184,9 +184,9 @@ def test_silence_check_with_fake_clock(db_session: Session, tenants: TwoTenants)
     assert events[-2:] == ["server.silent", "server.resumed"]
     assert verify_chain(db_session, tenants.a.id).ok
 
-    # Both are also events (source kmusoc) that rules read; R10 alerts on the silence.
+    # Both are also events (source bastion) that rules read; R10 alerts on the silence.
     health = db_session.scalars(
-        select(Event).where(Event.source == "kmusoc").order_by(Event.time),
+        select(Event).where(Event.source == "bastion").order_by(Event.time),
         execution_options={TENANT_OPTION: tenants.a.id},
     ).all()
     assert [(e.type, e.server_id) for e in health] == [

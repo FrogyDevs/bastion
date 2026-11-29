@@ -1,30 +1,30 @@
 #!/bin/sh
-# KMU-SOC server enrollment for Debian and Ubuntu.
+# Bastion server enrollment for Debian and Ubuntu.
 #
-# Run as root with the command shown in KMU-SOC (it pins this script's SHA-256):
+# Run as root with the command shown in Bastion (it pins this script's SHA-256):
 #   sh enroll.sh --url https://soc.example.ch/api --token <one-time token> --ca-sha256 <fingerprint>
 #
 # What it does (nothing else):
 #   1. Installs rsyslog + rsyslog-gnutls (and curl/openssl) if missing.
-#   2. Generates a private key in /etc/kmusoc (it never leaves this server).
+#   2. Generates a private key in /etc/bastion (it never leaves this server).
 #   3. Sends a certificate request with the token; receives this server's
-#      certificate, the KMU-SOC CA certificate and the receiver address.
+#      certificate, the Bastion CA certificate and the receiver address.
 #   4. Checks the CA certificate against the fingerprint from the command.
-#   5. Writes /etc/rsyslog.d/60-kmusoc.conf (forward auth, cron, daemon, kern, syslog,
+#   5. Writes /etc/rsyslog.d/60-bastion.conf (forward auth, cron, daemon, kern, syslog,
 #      apt history over TLS) and a 5-minute heartbeat timer, then restarts rsyslog.
-# Optional: --with-auditd installs auditd with the KMU-SOC watch rules.
+# Optional: --with-auditd installs auditd with the Bastion watch rules.
 # Undo:     sh enroll.sh --uninstall
 set -eu
 
-CONF_DIR=/etc/kmusoc
-RSYSLOG_CONF=/etc/rsyslog.d/60-kmusoc.conf
-AUDIT_RULES=/etc/audit/rules.d/60-kmusoc.rules
+CONF_DIR=/etc/bastion
+RSYSLOG_CONF=/etc/rsyslog.d/60-bastion.conf
+AUDIT_RULES=/etc/audit/rules.d/60-bastion.rules
 TIMER_DIR=/etc/systemd/system
 
 URL="" TOKEN="" CA_SHA256="" WITH_AUDITD=0 UNINSTALL=0
 
-die() { echo "kmusoc-enroll: $*" >&2; exit 1; }
-info() { echo "kmusoc-enroll: $*"; }
+die() { echo "bastion-enroll: $*" >&2; exit 1; }
+info() { echo "bastion-enroll: $*"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -41,12 +41,12 @@ done
 have_systemd() { [ -d /run/systemd/system ]; }
 
 if [ "$UNINSTALL" -eq 1 ]; then
-  if have_systemd; then systemctl disable --now kmusoc-heartbeat.timer 2>/dev/null || true; fi
+  if have_systemd; then systemctl disable --now bastion-heartbeat.timer 2>/dev/null || true; fi
   rm -f "$RSYSLOG_CONF" "$AUDIT_RULES" \
-    "$TIMER_DIR/kmusoc-heartbeat.service" "$TIMER_DIR/kmusoc-heartbeat.timer"
+    "$TIMER_DIR/bastion-heartbeat.service" "$TIMER_DIR/bastion-heartbeat.timer"
   rm -rf "$CONF_DIR"
   if have_systemd; then systemctl daemon-reload; systemctl restart rsyslog || true; fi
-  info "removed KMU-SOC forwarding from this server"
+  info "removed Bastion forwarding from this server"
   exit 0
 fi
 
@@ -64,7 +64,7 @@ OS_ID=$(. /etc/os-release && echo "${ID:-}")
 OS_PRETTY=$(. /etc/os-release && echo "${PRETTY_NAME:-unknown}")
 case "$OS_ID" in
   debian|ubuntu) ;;
-  *) die "unsupported OS '$OS_ID' (KMU-SOC v1 supports Debian and Ubuntu)" ;;
+  *) die "unsupported OS '$OS_ID' (Bastion v1 supports Debian and Ubuntu)" ;;
 esac
 
 # --- packages ---------------------------------------------------------------------
@@ -92,9 +92,9 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 openssl ecparam -name prime256v1 -genkey -noout -out "$WORK/client.key"
-openssl req -new -key "$WORK/client.key" -subj "/CN=kmusoc-enroll" -out "$WORK/client.csr"
+openssl req -new -key "$WORK/client.key" -subj "/CN=bastion-enroll" -out "$WORK/client.csr"
 
-# Reported values are display-only on the KMU-SOC side; keep them plain.
+# Reported values are display-only on the Bastion side; keep them plain.
 HOSTNAME_REPORTED=$(hostname -f 2>/dev/null || hostname)
 HOSTNAME_REPORTED=$(printf '%s' "$HOSTNAME_REPORTED" | tr -cd 'A-Za-z0-9._-' | cut -c1-200)
 OS_REPORTED=$(printf '%s' "$OS_PRETTY" | tr -cd 'A-Za-z0-9._ ()/-' | cut -c1-200)
@@ -104,12 +104,12 @@ HTTP_CODE=$(curl -sS -o "$WORK/response" -w '%{http_code}' --max-time 30 \
   -X POST "$URL/enroll" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/pkcs10" \
-  -H "X-Kmusoc-Hostname: $HOSTNAME_REPORTED" \
-  -H "X-Kmusoc-Os: $OS_REPORTED" \
+  -H "X-Bastion-Hostname: $HOSTNAME_REPORTED" \
+  -H "X-Bastion-Os: $OS_REPORTED" \
   --data-binary "@$WORK/client.csr") || die "could not reach $URL"
 [ "$HTTP_CODE" = "200" ] || die "enrollment failed (HTTP $HTTP_CODE): $(head -c 300 "$WORK/response")"
 
-head -n1 "$WORK/response" | grep -qx 'KMUSOC-ENROLL v1' || die "unexpected response format"
+head -n1 "$WORK/response" | grep -qx 'BASTION-ENROLL v1' || die "unexpected response format"
 field() { sed -n "s/^$1=//p" "$WORK/response" | head -n1; }
 SERVER_ID=$(field server_id)
 RECEIVER_HOST=$(field receiver_host)
@@ -152,7 +152,7 @@ fi
 
 umask 022
 cat > "$RSYSLOG_CONF" <<EOF
-# Managed by KMU-SOC (server $SERVER_ID). Remove with: sh enroll.sh --uninstall
+# Managed by Bastion (server $SERVER_ID). Remove with: sh enroll.sh --uninstall
 $IMFILE_LOAD
 input(type="imfile" File="/var/log/apt/history.log" Tag="apt-history" Facility="local6" Severity="info")
 input(type="imfile" File="/var/log/dpkg.log" Tag="dpkg" Facility="local6" Severity="info")
@@ -165,25 +165,25 @@ if prifilt("auth,authpriv.*;cron.*;daemon.*;kern.*;syslog.*;local6.*;user.notice
          StreamDriver.CertFile="$CONF_DIR/client.pem"
          StreamDriver.KeyFile="$CONF_DIR/client.key"
          TCP_Framing="octet-counted" template="RSYSLOG_SyslogProtocol23Format"
-         queue.type="LinkedList" queue.filename="kmusoc_fwd" queue.maxDiskSpace="1g"
+         queue.type="LinkedList" queue.filename="bastion_fwd" queue.maxDiskSpace="1g"
          queue.saveOnShutdown="on" action.resumeRetryCount="-1")
 }
 EOF
 
 rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null 2>&1 || die "rsyslog rejected the generated config ($RSYSLOG_CONF)"
 
-# --- heartbeat (lets KMU-SOC tell a quiet server from a silenced one) -----------------
-cat > "$TIMER_DIR/kmusoc-heartbeat.service" <<'EOF'
+# --- heartbeat (lets Bastion tell a quiet server from a silenced one) -----------------
+cat > "$TIMER_DIR/bastion-heartbeat.service" <<'EOF'
 [Unit]
-Description=KMU-SOC log forwarding heartbeat
+Description=Bastion log forwarding heartbeat
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/logger -p daemon.info -t kmusoc-heartbeat alive
+ExecStart=/usr/bin/logger -p daemon.info -t bastion-heartbeat alive
 EOF
-cat > "$TIMER_DIR/kmusoc-heartbeat.timer" <<'EOF'
+cat > "$TIMER_DIR/bastion-heartbeat.timer" <<'EOF'
 [Unit]
-Description=KMU-SOC log forwarding heartbeat every 5 minutes
+Description=Bastion log forwarding heartbeat every 5 minutes
 
 [Timer]
 OnBootSec=1min
@@ -196,20 +196,20 @@ EOF
 # --- optional auditd --------------------------------------------------------------------
 if [ "$WITH_AUDITD" -eq 1 ]; then
   cat > "$AUDIT_RULES" <<'EOF'
-# Managed by KMU-SOC
--w /etc/passwd -p wa -k kmusoc_identity
--w /etc/shadow -p wa -k kmusoc_identity
--w /etc/group -p wa -k kmusoc_identity
--w /etc/sudoers -p wa -k kmusoc_sudoers
--w /etc/sudoers.d/ -p wa -k kmusoc_sudoers
--w /root/.ssh/ -p wa -k kmusoc_ssh_keys
--w /etc/ssh/sshd_config -p wa -k kmusoc_sshd_config
--w /etc/systemd/system/ -p wa -k kmusoc_persistence
--w /etc/cron.d/ -p wa -k kmusoc_persistence
--w /var/spool/cron/ -p wa -k kmusoc_persistence
--a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k kmusoc_exec
--a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k kmusoc_exec_root
--a always,exit -F arch=b64 -S truncate,ftruncate,unlink,unlinkat,rename,renameat -F dir=/var/log -F auid>=1000 -F auid!=unset -k kmusoc_log_tamper
+# Managed by Bastion
+-w /etc/passwd -p wa -k bastion_identity
+-w /etc/shadow -p wa -k bastion_identity
+-w /etc/group -p wa -k bastion_identity
+-w /etc/sudoers -p wa -k bastion_sudoers
+-w /etc/sudoers.d/ -p wa -k bastion_sudoers
+-w /root/.ssh/ -p wa -k bastion_ssh_keys
+-w /etc/ssh/sshd_config -p wa -k bastion_sshd_config
+-w /etc/systemd/system/ -p wa -k bastion_persistence
+-w /etc/cron.d/ -p wa -k bastion_persistence
+-w /var/spool/cron/ -p wa -k bastion_persistence
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k bastion_exec
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=unset -k bastion_exec_root
+-a always,exit -F arch=b64 -S truncate,ftruncate,unlink,unlinkat,rename,renameat -F dir=/var/log -F auid>=1000 -F auid!=unset -k bastion_log_tamper
 EOF
   for f in /etc/audit/plugins.d/syslog.conf /etc/audisp/plugins.d/syslog.conf; do
     [ -f "$f" ] && sed -i 's/^active *=.*/active = yes/' "$f"
@@ -218,10 +218,10 @@ fi
 
 if have_systemd; then
   systemctl daemon-reload
-  systemctl enable --now kmusoc-heartbeat.timer >/dev/null
+  systemctl enable --now bastion-heartbeat.timer >/dev/null
   if [ "$WITH_AUDITD" -eq 1 ]; then augenrules --load >/dev/null || true; systemctl restart auditd || true; fi
   systemctl restart rsyslog
-  logger -p daemon.info -t kmusoc-heartbeat "enrolled"
+  logger -p daemon.info -t bastion-heartbeat "enrolled"
 else
   info "systemd is not running here: restart rsyslog yourself to start forwarding"
 fi

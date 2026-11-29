@@ -90,7 +90,7 @@ def sudoers_write(
         target_file=path,
         actor_user="alice",
         actor_process=exe,
-        details={"audit_key": "kmusoc_sudoers"},
+        details={"audit_key": "bastion_sudoers"},
         **kw,
     )
 
@@ -137,7 +137,7 @@ class TestR06:
 
     def test_benign_other_audit_keys(self) -> None:
         e = event(
-            "file_access", target_file="/etc/passwd", details={"audit_key": "kmusoc_identity"}
+            "file_access", target_file="/etc/passwd", details={"audit_key": "bastion_identity"}
         )
         assert run_rule(self.rule, [e]) == []
 
@@ -164,7 +164,7 @@ def keys_write(path: str = "/root/.ssh/authorized_keys", **kw: Any) -> EventView
         target_file=path,
         actor_user="alice",
         actor_process="/usr/bin/tee",
-        details={"audit_key": "kmusoc_ssh_keys"},
+        details={"audit_key": "bastion_ssh_keys"},
         **kw,
     )
 
@@ -209,17 +209,17 @@ class TestR07:
             "file_access",
             target_file="/root/.ssh/authorized_keys",
             actor_process="/usr/bin/puppet",
-            details={"audit_key": "kmusoc_ssh_keys"},
+            details={"audit_key": "bastion_ssh_keys"},
         )
         cfg = {"ignore_exes": ["/usr/bin/puppet"]}
         events = [keys_write("/root/.ssh/known_hosts"), tuned]
         assert run_rule(self.rule, events, config=cfg, now=NOW) == []
 
-    def test_benign_password_login_and_kmusoc(self) -> None:
+    def test_benign_password_login_and_bastion(self) -> None:
         pw = event(
             "ssh_login", outcome="success", actor_user="alice", details={"method": "password"}
         )
-        events = [*known_history("kmusoc"), key_login("kmusoc", fp="SHA256:rotated"), pw]
+        events = [*known_history("bastion"), key_login("bastion", fp="SHA256:rotated"), pw]
         assert run_rule(self.rule, events, now=NOW) == []
 
 

@@ -169,14 +169,14 @@
   },
   "LogEvent": {
    "additionalProperties": false,
-   "description": "One forwarded line, or a KMU-SOC action at that moment.",
+   "description": "One forwarded line, or a Bastion action at that moment.",
    "properties": {
     "server": {
      "title": "Server",
      "type": "string"
     },
     "offset_s": {
-     "description": "seconds after `start` when KMU-SOC receives it",
+     "description": "seconds after `start` when Bastion receives it",
      "title": "Offset S",
      "type": "number"
     },

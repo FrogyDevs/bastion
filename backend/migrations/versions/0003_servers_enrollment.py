@@ -4,7 +4,7 @@ Revision ID: 0003
 Revises: 0002
 Create Date: 2026-11-29
 
-The app role `kmusoc_app` gets access to these tables through the default
+The app role `bastion_app` gets access to these tables through the default
 privileges set in 0002.
 """
 

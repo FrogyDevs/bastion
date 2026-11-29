@@ -3,7 +3,7 @@
 - **Code:** `backend/app/detect/rules/r10_defense_evasion.py`
 - **MITRE ATT&CK:** T1562.001 Impair Defenses: Disable or Modify Tools, T1070.002 Clear Linux or Mac System Logs, T1070.003 Clear Command History
 - **Severity:** medium; high for log tampering and wipe commands
-- **Events:** `logging_stopped`, `unit_stopped`, `unit_failed`, `file_access` (auditd key `kmusoc_log_tamper`), `process_exec`, `sudo_command`, `server_silent`
+- **Events:** `logging_stopped`, `unit_stopped`, `unit_failed`, `file_access` (auditd key `bastion_log_tamper`), `process_exec`, `sudo_command`, `server_silent`
 
 Replaces the R00 demo rule from WP-09. Signals:
 
@@ -13,10 +13,10 @@ Replaces the R00 demo rule from WP-09. Signals:
 | `rsyslog`, `auditd`, `systemd-journald` unit stopped or failed | systemd | yes |
 | a logged-in user truncates, deletes or renames a file under `/var/log` | auditd syscall rule | no |
 | commands that wipe logs or history: `auditctl -D` / `-e 0`, `shred`/`truncate`/`rm` on system logs, `journalctl --vacuum-*`, deleting `.bash_history`, `systemctl stop rsyslog` | auditd exec, sudo | sudo only |
-| **server silent** past its threshold | KMU-SOC's own clock | yes |
+| **server silent** past its threshold | Bastion's own clock | yes |
 
-The silence signal comes from KMU-SOC itself: the worker's silence check writes
-a `server_silent` event (source `kmusoc`, never from log content) when a server
+The silence signal comes from Bastion itself: the worker's silence check writes
+a `server_silent` event (source `bastion`, never from log content) when a server
 sends nothing for longer than its threshold (default 15 min), and
 `server_resumed` when it sends again. It still fires when an attacker stops
 rsyslog so quickly that the "exiting" line is never forwarded.
@@ -25,7 +25,7 @@ rsyslog so quickly that the "exiting" line is never forwarded.
 
 ```
 -a always,exit -F arch=b64 -S truncate,ftruncate,unlink,unlinkat,rename,renameat \
-   -F dir=/var/log -F auid>=1000 -F auid!=unset -k kmusoc_log_tamper
+   -F dir=/var/log -F auid>=1000 -F auid!=unset -k bastion_log_tamper
 ```
 
 `logrotate` runs from cron/systemd timers without a login uid (`auid` unset),

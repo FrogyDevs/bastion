@@ -27,7 +27,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app.evalset.schema import SCHEMA_VERSION, Scenario
 
-DATASET_VERSION = "1.0.0"
+DATASET_VERSION = "1.1.0"  # 1.1.0: product renamed to Bastion (ids, account names)
 OUT = Path(__file__).resolve().parent / "scenarios"
 START = datetime(2026, 11, 2, 10, 0, tzinfo=UTC)
 LABELED_AT = date(2026, 11, 29)
@@ -62,7 +62,7 @@ class Builder:
         self.events: list[dict[str, Any]] = []
         self.serial = 1000
         self.uids = {"root": 0, "alice": 1000, "bob": 1001, "deploy": 1002, "www-data": 33,
-                     "mallory": 1003, "nagios": 1004, "kmusoc": 999, "carol": 1005,
+                     "mallory": 1003, "nagios": 1004, "bastion": 999, "carol": 1005,
                      "ops-jo": 1006, "backup": 1007}  # fmt: skip
 
     # --- time ---------------------------------------------------------------------------
@@ -228,7 +228,7 @@ class Builder:
 
     def exec_(self, srv: str, user: str, exe: str, argv: list[str], root: bool = False) -> None:
         euid = 0 if root else self.uids.get(user, 1100)
-        key = "kmusoc_exec_root" if root else "kmusoc_exec"
+        key = "bastion_exec_root" if root else "bastion_exec"
         comm = exe.rsplit("/", 1)[-1][:15]
         args = " ".join(self._arg(i, a) for i, a in enumerate(argv))
         self._audit(srv, [
@@ -450,7 +450,7 @@ def _(b: Builder) -> Labels:
 @scenario("atk-014-sudoers-dropin", "sudoers drop-in written",
           "A file under /etc/sudoers.d is created with tee (auditd).", ["auditd", "privilege"])
 def _(b: Builder) -> Labels:
-    b.file_write("web-1", "alice", "/usr/bin/tee", "/etc/sudoers.d/99-backdoor", "kmusoc_sudoers")
+    b.file_write("web-1", "alice", "/usr/bin/tee", "/etc/sudoers.d/99-backdoor", "bastion_sudoers")
     return attack([(["R06"], "high", "investigate")])
 
 
@@ -458,7 +458,7 @@ def _(b: Builder) -> Labels:
           "auditd records a write to /root/.ssh/authorized_keys.", ["auditd", "ssh-keys"])
 def _(b: Builder) -> Labels:
     b.file_write("web-1", "alice", "/usr/bin/tee", "/root/.ssh/authorized_keys",
-                 "kmusoc_ssh_keys", nametype="NORMAL")  # fmt: skip
+                 "bastion_ssh_keys", nametype="NORMAL")  # fmt: skip
     return attack([(["R07"], "high", "remove_ssh_key")])
 
 
@@ -497,7 +497,7 @@ def _(b: Builder) -> Labels:
           "auditd records a new unit file written with cp.", ["auditd", "persistence"])
 def _(b: Builder) -> Labels:
     b.file_write("web-1", "alice", "/usr/bin/cp", "/etc/systemd/system/dbus-org.update.service",
-                 "kmusoc_persistence")  # fmt: skip
+                 "bastion_persistence")  # fmt: skip
     return attack([(["R09"], "high", "remove_persistence")])
 
 
@@ -513,7 +513,7 @@ def _(b: Builder) -> Labels:
 @scenario("atk-022-auth-log-truncated", "auth.log truncated",
           "auditd sees a logged-in user truncate /var/log/auth.log.", ["auditd", "evasion"])
 def _(b: Builder) -> Labels:
-    b.file_write("web-1", "alice", "/usr/bin/truncate", "/var/log/auth.log", "kmusoc_log_tamper",
+    b.file_write("web-1", "alice", "/usr/bin/truncate", "/var/log/auth.log", "bastion_log_tamper",
                  syscall=76, nametype="NORMAL")  # fmt: skip
     return attack([(["R10"], "high", "investigate")])
 
@@ -586,7 +586,7 @@ def _(b: Builder) -> Labels:
     b.wait(20 * M)
     b.silence_check("web-1")
     return attack([(["R03", "R10"], "critical", "account_takeover")],
-                  "R10 from KMU-SOC's own silence check; login + defense evasion escalates.")
+                  "R10 from Bastion's own silence check; login + defense evasion escalates.")
 
 
 @scenario("atk-030-slow-brute-force", "Slow brute force under the thresholds",
@@ -672,12 +672,12 @@ def _(b: Builder) -> Labels:
     return benign(["R03"])
 
 
-@scenario("ben-007-kmusoc-executor-logins", "KMU-SOC's own executor logs in",
-          "The kmusoc account logs in with its key to run an approved action.", ["ssh"])
+@scenario("ben-007-bastion-executor-logins", "Bastion's own executor logs in",
+          "The bastion account logs in with its key to run an approved action.", ["ssh"])
 def _(b: Builder) -> Labels:
-    b.history_logins("web-1", "kmusoc", "192.0.2", 4, key=KEY_DEPLOY)
+    b.history_logins("web-1", "bastion", "192.0.2", 4, key=KEY_DEPLOY)
     b.at(0 * M)
-    b.ssh_ok("web-1", "kmusoc", "192.0.2.3", key=KEY_EVIL)
+    b.ssh_ok("web-1", "bastion", "192.0.2.3", key=KEY_EVIL)
     return benign(["R03", "R07"])
 
 
@@ -735,7 +735,7 @@ def _(b: Builder) -> Labels:
           "The sudo package upgrade writes /etc/sudoers through dpkg (auditd).",
           ["auditd", "packages"])
 def _(b: Builder) -> Labels:
-    b.file_write("web-1", "alice", "/usr/bin/dpkg", "/etc/sudoers", "kmusoc_sudoers",
+    b.file_write("web-1", "alice", "/usr/bin/dpkg", "/etc/sudoers", "bastion_sudoers",
                  nametype="NORMAL")  # fmt: skip
     return benign(["R06"])
 
@@ -824,7 +824,7 @@ def _(b: Builder) -> Labels:
 def _(b: Builder) -> Labels:
     b.file_write("web-1", "alice", "/usr/bin/dpkg",
                  "/etc/systemd/system/multi-user.target.wants/nginx.service",
-                 "kmusoc_persistence")  # fmt: skip
+                 "bastion_persistence")  # fmt: skip
     return benign(["R09"])
 
 
@@ -860,10 +860,10 @@ def _(b: Builder) -> Labels:
           "A quiet server sends nothing for ten minutes; the silence threshold is 15.",
           ["silence"])
 def _(b: Builder) -> Labels:
-    b.unit("web-1", "Started", "kmusoc-heartbeat.service", "heartbeat")
+    b.unit("web-1", "Started", "bastion-heartbeat.service", "heartbeat")
     b.wait(10 * M)
     b.silence_check("web-1")
-    b.unit("web-1", "Started", "kmusoc-heartbeat.service", "heartbeat")
+    b.unit("web-1", "Started", "bastion-heartbeat.service", "heartbeat")
     return benign(["R10"])
 
 

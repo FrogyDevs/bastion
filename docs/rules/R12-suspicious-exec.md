@@ -19,7 +19,7 @@ slow.
 
 ## Coverage
 
-- **With auditd:** every command run by a logged-in user (`kmusoc_exec`, auid ≥
+- **With auditd:** every command run by a logged-in user (`bastion_exec`, auid ≥
   1000). The auditd exec rules don't record services, so a web shell running
   as `www-data` from nginx is only seen when it goes through sudo or cron.
 - **Without auditd:** sudo commands and cron jobs only.

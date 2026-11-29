@@ -36,7 +36,7 @@ class ServerStatus(enum.StrEnum):
 
 
 class Server(IdMixin, TimestampMixin, TenantScoped, Base):
-    """A customer Linux server that forwards its logs to KMU-SOC.
+    """A customer Linux server that forwards its logs to Bastion.
 
     `hostname` and `os_release` are reported by the server itself at enrollment
     and are untrusted display data. Identity is the certificate serial.

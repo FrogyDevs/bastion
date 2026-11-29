@@ -32,7 +32,7 @@ def admin_url() -> str:
 def temporary_database() -> Iterator[str]:
     """Create an empty database for one test session; drop it afterwards."""
     base = make_url(sqlalchemy_url(admin_url()))
-    name = f"kmusoc_test_{uuid.uuid4().hex[:12]}"
+    name = f"bastion_test_{uuid.uuid4().hex[:12]}"
     admin = create_engine(base, isolation_level="AUTOCOMMIT")
     with admin.connect() as conn:
         conn.execute(text(f'CREATE DATABASE "{name}"'))

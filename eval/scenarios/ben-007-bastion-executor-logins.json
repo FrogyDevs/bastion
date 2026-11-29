@@ -1,0 +1,77 @@
+{
+ "schema_version": 1,
+ "id": "ben-007-bastion-executor-logins",
+ "title": "Bastion's own executor logs in",
+ "description": "The bastion account logs in with its key to run an approved action.",
+ "tags": [
+  "ssh"
+ ],
+ "source": "synthetic",
+ "start": "2026-10-29T09:07:00+00:00",
+ "servers": [
+  "web-1"
+ ],
+ "tenant_config": {},
+ "events": [
+  {
+   "server": "web-1",
+   "offset_s": 0.0,
+   "line": "<38>1 2026-10-29T09:07:00.000000+00:00 srv-web-1 sshd 25462 - -  Accepted publickey for bastion from 192.0.2.25 port 40213 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 0.356,
+   "line": "<86>1 2026-10-29T09:07:00.356000+00:00 srv-web-1 sshd 25462 - -  pam_unix(sshd:session): session opened for user bastion(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87960.0,
+   "line": "<38>1 2026-10-30T09:33:00.000000+00:00 srv-web-1 sshd 58625 - -  Accepted publickey for bastion from 192.0.2.38 port 41206 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 87960.02,
+   "line": "<86>1 2026-10-30T09:33:00.020000+00:00 srv-web-1 sshd 58625 - -  pam_unix(sshd:session): session opened for user bastion(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 173400.0,
+   "line": "<38>1 2026-10-31T09:17:00.000000+00:00 srv-web-1 sshd 17545 - -  Accepted publickey for bastion from 192.0.2.33 port 57164 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 173400.115,
+   "line": "<86>1 2026-10-31T09:17:00.115000+00:00 srv-web-1 sshd 17545 - -  pam_unix(sshd:session): session opened for user bastion(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259740.0,
+   "line": "<38>1 2026-11-01T09:16:00.000000+00:00 srv-web-1 sshd 17189 - -  Accepted publickey for bastion from 192.0.2.32 port 49093 ssh2: ED25519 SHA256:q2F9xGv1yL0mJ4cZ8tR7wE3sA6dK5hN1pB0uV9oI2zQ"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 259740.076,
+   "line": "<86>1 2026-11-01T09:16:00.076000+00:00 srv-web-1 sshd 17189 - -  pam_unix(sshd:session): session opened for user bastion(uid=999) by (uid=0)"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348780.0,
+   "line": "<38>1 2026-11-02T10:00:00.000000+00:00 srv-web-1 sshd 51678 - -  Accepted publickey for bastion from 192.0.2.3 port 39898 ssh2: ED25519 SHA256:Zx8cV7bN6mQ5wE4rT3yU2iO1pA0sD9fG8hJ7kL6zX5c"
+  },
+  {
+   "server": "web-1",
+   "offset_s": 348780.381,
+   "line": "<86>1 2026-11-02T10:00:00.381000+00:00 srv-web-1 sshd 51678 - -  pam_unix(sshd:session): session opened for user bastion(uid=999) by (uid=0)"
+  }
+ ],
+ "labels": {
+  "verdict": "benign",
+  "exercises": [
+   "R03",
+   "R07"
+  ],
+  "notes": "",
+  "labeled_by": "generator",
+  "labeled_at": "2026-11-29"
+ }
+}

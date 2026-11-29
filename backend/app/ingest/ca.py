@@ -1,10 +1,10 @@
 """Internal certificate authority for server identity (mTLS).
 
-One CA per KMU-SOC install signs a client certificate for every enrolled
+One CA per Bastion install signs a client certificate for every enrolled
 server. Servers generate their own key pair and send only a CSR, so server
 private keys never leave the server.
 
-The CSR's subject and extensions are ignored: KMU-SOC decides what goes into
+The CSR's subject and extensions are ignored: Bastion decides what goes into
 the certificate (CN = server id). Which tenant a certificate belongs to is
 decided by looking up its serial in the `servers` table, never by anything the
 certificate or the log stream claims.
@@ -28,11 +28,13 @@ from app.core.secretbox import SecretBox
 from app.models import PkiAuthority
 
 CA_NAME = "server-ca"
+# Storage format id, bound into the encryption: it keeps its original value so
+# existing CA keys stay readable. Not a product name; never rename it.
 CA_KEY_CONTEXT = "kmusoc:pki:server-ca:key:v1"
 CA_VALIDITY_DAYS = 3650
 MAX_CSR_BYTES = 8 * 1024
 _CLOCK_SKEW = timedelta(minutes=5)
-_CA_LOCK_KEY = 0x4B4D5553_4F43_4341  # arbitrary constant: "KMUSOCCA"
+_CA_LOCK_KEY = 0x4B4D5553_4F43_4341  # arbitrary advisory-lock id ("KMUSOCCA", the old name)
 
 
 class CsrError(ValueError):
@@ -82,7 +84,7 @@ class CertificateAuthority:
             .subject_name(
                 x509.Name(
                     [
-                        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KMU-SOC"),
+                        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Bastion"),
                         x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "servers"),
                         x509.NameAttribute(NameOID.COMMON_NAME, str(server_id)),
                     ]
@@ -111,7 +113,7 @@ class CertificateAuthority:
             .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=False)
             .add_extension(
                 x509.SubjectAlternativeName(
-                    [x509.UniformResourceIdentifier(f"urn:kmusoc:server:{server_id}")]
+                    [x509.UniformResourceIdentifier(f"urn:bastion:server:{server_id}")]
                 ),
                 critical=False,
             )
@@ -148,7 +150,7 @@ class CertificateAuthority:
             .subject_name(
                 x509.Name(
                     [
-                        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KMU-SOC"),
+                        x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Bastion"),
                         x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "receiver"),
                         x509.NameAttribute(NameOID.COMMON_NAME, dns_names[0]),
                     ]
@@ -218,8 +220,8 @@ def _new_ca() -> tuple[x509.Certificate, ec.EllipticCurvePrivateKey]:
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "KMU-SOC"),
-            x509.NameAttribute(NameOID.COMMON_NAME, f"KMU-SOC {CA_NAME} {uuid.uuid4().hex[:8]}"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Bastion"),
+            x509.NameAttribute(NameOID.COMMON_NAME, f"Bastion {CA_NAME} {uuid.uuid4().hex[:8]}"),
         ]
     )
     now = datetime.now(UTC)

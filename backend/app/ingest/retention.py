@@ -2,7 +2,7 @@
 
 The period is the tenant setting `retention_days` (1-3650), falling back to
 `RETENTION_DAYS_DEFAULT` (90). Age is measured on `received_at`, which comes
-from KMU-SOC's own clock: a forged timestamp in a log line can't keep data
+from Bastion's own clock: a forged timestamp in a log line can't keep data
 forever or get it deleted early. Every run writes a `retention.run` audit entry
 per tenant with the counts.
 """

@@ -83,7 +83,7 @@ def test_full_enrollment(
     assert result.server.cert_serial == format(cert.serial_number, "x")
 
     text_out = result.as_text()
-    assert text_out.startswith("KMUSOC-ENROLL v1\n")
+    assert text_out.startswith("BASTION-ENROLL v1\n")
     assert text_out.count("BEGIN CERTIFICATE") == 2
 
 

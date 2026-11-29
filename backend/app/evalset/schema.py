@@ -45,10 +45,10 @@ class _Model(BaseModel):
 
 
 class LogEvent(_Model):
-    """One forwarded line, or a KMU-SOC action at that moment."""
+    """One forwarded line, or a Bastion action at that moment."""
 
     server: str
-    offset_s: float = Field(description="seconds after `start` when KMU-SOC receives it")
+    offset_s: float = Field(description="seconds after `start` when Bastion receives it")
     line: str | None = Field(default=None, max_length=MAX_LINE)
     action: Literal["silence_check"] | None = None
 

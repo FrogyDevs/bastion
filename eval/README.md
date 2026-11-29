@@ -13,7 +13,7 @@ triager must beat.
 - `scenario.schema.json`: JSON Schema exported from
   `backend/app/evalset/schema.py`, the source of truth.
 
-Version 1.0.0 has 66 synthetic scenarios: 30 attacks (single techniques up to a
+Version 1.1.0 has 66 synthetic scenarios: 30 attacks (single techniques up to a
 full account takeover chain) and 36 benign or noisy ones (typos, monitoring,
 unattended upgrades, reboots, onboarding, vendor installers, CI deploys). Every
 rule R01–R12 has at least one attack and one benign scenario.
@@ -67,8 +67,8 @@ for new scenarios, the major version for changed labels.
 }
 ```
 
-`offset_s` is when KMU-SOC receives the line, and the line keeps its own
-timestamp. `silence_check` runs KMU-SOC's silence check at that moment, which
+`offset_s` is when Bastion receives the line, and the line keeps its own
+timestamp. `silence_check` runs Bastion's silence check at that moment, which
 is how a server going quiet is expressed.
 
 Playbook ids are provisional (from PLAN.md's action table): `block_ip`,

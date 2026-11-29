@@ -8,7 +8,7 @@ Define what the system may propose and what it may never do, in code.
 - Action catalog: id, parameters schema, required server-side privilege (exact sudo command), risk level, reversibility (undo or irreversible flag)
 - Playbooks: fixed mapping from rule/incident type to ordered suggested actions
 - `ProposalProvider` implementation using playbooks
-- Policy engine: protected accounts and IPs (break-glass, `kmusoc`, SOC and admin IPs; configurable), action must target an entity (user, IP, server) in the incident, rate limits per hour, required confirmation for irreversible actions, dry-run mode, tenant-level "response enabled" switch (default off)
+- Policy engine: protected accounts and IPs (break-glass, `bastion`, SOC and admin IPs; configurable), action must target an entity (user, IP, server) in the incident, rate limits per hour, required confirmation for irreversible actions, dry-run mode, tenant-level "response enabled" switch (default off)
 - Every decision (allowed/denied + reason) written to the audit log
 
 ## Acceptance criteria

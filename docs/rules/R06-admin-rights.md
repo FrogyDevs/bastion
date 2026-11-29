@@ -3,7 +3,7 @@
 - **Code:** `backend/app/detect/rules/r06_admin_rights.py`
 - **MITRE ATT&CK:** T1098 Account Manipulation, T1548.003 Sudo and Sudo Caching
 - **Severity:** high
-- **Events:** `group_member_added`; `file_access` with auditd key `kmusoc_sudoers`
+- **Events:** `group_member_added`; `file_access` with auditd key `bastion_sudoers`
 
 Reports an account added to an admin group (`admin_groups`, default `sudo`,
 `admin`, `wheel`, `root`) and every write to `/etc/sudoers` or

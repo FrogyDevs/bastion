@@ -12,7 +12,7 @@ from app.models import Tenant
 from tests.db import migrated_engine, temporary_database
 
 # An unreachable placeholder; tests that need a real DB use TEST_DATABASE_URL.
-UNREACHABLE_DB = "postgresql://kmusoc:placeholder-pw@127.0.0.1:1/kmusoc"
+UNREACHABLE_DB = "postgresql://bastion:placeholder-pw@127.0.0.1:1/bastion"
 
 
 @pytest.fixture(autouse=True)

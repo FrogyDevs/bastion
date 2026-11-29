@@ -1,4 +1,4 @@
-# PLAN.md — KMU-SOC
+# PLAN.md — Bastion
 
 ## 1. Vision
 An on-prem SOC for KMUs that watches their **Linux servers**, finds attacks with deterministic rules, explains them in plain language using templates, and lets an admin approve one-click responses. **Version 1 has no AI.** The architecture reserves clean extension points so a local LLM can be added later for better triage, summaries and playbook selection.
@@ -9,9 +9,9 @@ An on-prem SOC for KMUs that watches their **Linux servers**, finds attacks with
 | Topic | Decision |
 |---|---|
 | Data source | Linux servers, **Debian and Ubuntu** in v1 (system and auth logs, optional auditd) |
-| Collection | **Agentless forwarding:** servers send logs with rsyslog over TLS (RFC 5425) with mutual TLS to the KMU-SOC receiver. No KMU-SOC software on the servers, no inbound access needed for monitoring |
-| Server identity | Each server gets a client certificate from the KMU-SOC internal CA at enrollment. Tenant and server identity come **only** from the certificate, never from log content |
-| Response delivery | **SSH with forced commands:** a dedicated `kmusoc` account whose key may run only the fixed action script `kmusoc-action`; host keys pinned at enrollment; response off by default per tenant |
+| Collection | **Agentless forwarding:** servers send logs with rsyslog over TLS (RFC 5425) with mutual TLS to the Bastion receiver. No Bastion software on the servers, no inbound access needed for monitoring |
+| Server identity | Each server gets a client certificate from the Bastion internal CA at enrollment. Tenant and server identity come **only** from the certificate, never from log content |
+| Response delivery | **SSH with forced commands:** a dedicated `bastion` account whose key may run only the fixed action script `bastion-action`; host keys pinned at enrollment; response off by default per tenant |
 | Autonomy | Approve-then-act (system proposes, human approves, system executes, all audited) |
 | Deployment | Docker Compose on one on-prem server (no GPU needed in v1) |
 | Stack | Python (FastAPI) + React/TypeScript + PostgreSQL |
@@ -33,7 +33,7 @@ An on-prem SOC for KMUs that watches their **Linux servers**, finds attacks with
 
 ### Out of scope (v1)
 - Any LLM or ML component
-- KMU-SOC agents on servers, EDR, network sensors, Windows, macOS, other distributions (RHEL family, SUSE, Alpine), cloud platforms, Microsoft 365
+- Bastion agents on servers, EDR, network sensors, Windows, macOS, other distributions (RHEL family, SUSE, Alpine), cloud platforms, Microsoft 365
 - Fully autonomous response
 - RBAC beyond admin/viewer; billing; MSP portal; compliance reports; mobile app
 
@@ -57,7 +57,7 @@ Linux servers (rsyslog, TLS + client cert) --> syslog receiver (mTLS) --> raw ev
                                                                               |
                                                        policy engine -> pending approval (UI)
                                                                               |
-            human approves -> executor (SSH, forced command kmusoc-action on the server) -> audit log
+            human approves -> executor (SSH, forced command bastion-action on the server) -> audit log
 ```
 
 **Trust model for logs:** a compromised server can send forged or misleading log lines. The receiver authenticates *which* server is talking (mTLS), but log *content* is always untrusted input: it can never change tenant or server identity, and it can never trigger an action without the policy engine and a human.
@@ -81,14 +81,14 @@ Each rule: ID, MITRE ATT&CK mapping, tunable per-tenant thresholds, unit tests w
 ## 6. Response actions (v1 set, all need approval)
 | Action | Undo | Notes |
 |---|---|---|
-| Block source IP (nftables set with timeout) | Remove entry | Low risk; never blocks KMU-SOC or configured admin IPs |
+| Block source IP (nftables set with timeout) | Remove entry | Low risk; never blocks Bastion or configured admin IPs |
 | Kill a user's sessions | n/a | Low risk |
-| Lock user account (`usermod -L` + expire) | Unlock | Blocked for protected accounts (break-glass, `kmusoc`) |
+| Lock user account (`usermod -L` + expire) | Unlock | Blocked for protected accounts (break-glass, `bastion`) |
 | Remove an SSH authorized key | Restore stored key line | Store before delete |
 | Disable a systemd unit / remove a cron entry | Restore stored unit or cron line | Store before change |
 | Quarantine host (allow only SOC and admin IPs) | Remove quarantine | Optional, late in v1; high risk, needs confirmation |
 
-Delivery: the executor connects as `kmusoc` with a per-tenant key. `authorized_keys` pins `command="/usr/local/sbin/kmusoc-action",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,from="<SOC IP>"`. `kmusoc-action` accepts only the action IDs above with strictly validated arguments (no shell, no free text), and sudo rules allow only the exact commands it needs. It is installed only when the customer enables response.
+Delivery: the executor connects as `bastion` with a per-tenant key. `authorized_keys` pins `command="/usr/local/sbin/bastion-action",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding,from="<SOC IP>"`. `bastion-action` accepts only the action IDs above with strictly validated arguments (no shell, no free text), and sudo rules allow only the exact commands it needs. It is installed only when the customer enables response.
 
 Playbooks (code): fixed mapping from rule to suggested actions, e.g. rule 2 → block IP + kill sessions + lock account.
 Policy engine (code): protected accounts and IPs, max actions per hour, action must target an entity (user, IP, server) in the incident, dry-run mode.
@@ -132,7 +132,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [ ] Eval script scoring the rule-based triager (baseline numbers recorded)
 ### M4 — Response and approval (weeks 6–8)
 - [ ] Playbooks and policy engine + tests
-- [ ] SSH executor and server-side `kmusoc-action` script, undo, dry-run mode
+- [ ] SSH executor and server-side `bastion-action` script, undo, dry-run mode
 - [ ] Approval workflow and audit trail
 ### M5 — UI (weeks 7–9, overlaps)
 - [ ] Incident list/detail, approve/reject, audit log view, servers and tenant settings
@@ -155,7 +155,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [ ] Pricing: AI as an add-on tier
 
 ## 9. Pilot success criteria
-- Setup under 1 hour by a non-expert following the guide (KMU-SOC plus the first server)
+- Setup under 1 hour by a non-expert following the guide (Bastion plus the first server)
 - False-positive incidents under 20% of incidents (tune from there)
 - Admins approve at least 70% of proposed actions
 - Zero unintended actions on real servers
@@ -184,6 +184,6 @@ One small server or VM: 4+ cores, 16 GB RAM, 200 GB disk, sized for roughly 50 m
 - UI and report languages: EN/DE first?
 - Supported releases: Debian 12/13 and Ubuntu 22.04/24.04 LTS (and 26.04)?
 - Test servers: which VMs do we use for live enrollment and response tests?
-- How are servers that can't reach the KMU-SOC host directly handled (NAT, other sites)? Relay or VPN guidance?
+- How are servers that can't reach the Bastion host directly handled (NAT, other sites)? Relay or VPN guidance?
 - MSP multi-tenant support early or after the first pilot?
 - Legal: data processing agreement, Swiss nDSG/GDPR review, liability terms.

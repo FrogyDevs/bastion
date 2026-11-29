@@ -280,11 +280,11 @@ def health_event(
     at: datetime,
     details: dict[str, Any],
 ) -> None:
-    """A KMU-SOC-generated event (`server_silent`, `server_resumed`) that rules can read.
+    """A Bastion-generated event (`server_silent`, `server_resumed`) that rules can read.
 
-    Source `kmusoc`: these come from our own clock and state, not from log content.
+    Source `bastion`: these come from our own clock and state, not from log content.
     """
-    key = hashlib.sha256(f"{server_id}|kmusoc|{kind}|{at.isoformat()}".encode()).hexdigest()
+    key = hashlib.sha256(f"{server_id}|bastion|{kind}|{at.isoformat()}".encode()).hexdigest()
     session.execute(
         insert(Event)
         .values(
@@ -294,7 +294,7 @@ def health_event(
             schema_version=1,
             time=at,
             received_at=at,
-            source="kmusoc",
+            source="bastion",
             category="logging",
             type=kind,
             outcome="unknown",

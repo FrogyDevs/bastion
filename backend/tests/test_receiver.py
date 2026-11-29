@@ -75,7 +75,7 @@ def test_identity_comes_from_certificate_not_content(tmp_path: Path) -> None:
         async with running_receiver(tmp_path) as h:
             a, b = h.client(), h.client()
             b_id = b.identity
-            forged = f'<38>1 - {b_id.server_id} sshd - - [kmusoc tenant="{b_id.tenant_id}"] x'
+            forged = f'<38>1 - {b_id.server_id} sshd - - [bastion tenant="{b_id.tenant_id}"] x'
             await send_lines(
                 [forged],
                 host="127.0.0.1",

@@ -6,7 +6,7 @@ Code: `backend/app/ingest/` (`receiver.py`, `framing.py`, `syslog.py`, `identity
 ## What it accepts
 
 - TLS 1.2 or 1.3, ECDHE with AES-GCM or ChaCha20, no compression or renegotiation.
-- A client certificate is **required** and must chain to the KMU-SOC CA.
+- A client certificate is **required** and must chain to the Bastion CA.
 - Its serial must be the current serial of an `active` or `silent` server, and
   its CN must be that server's id. Revoked servers and replaced certificates
   are turned away. The lookup is cached for `RECEIVER_IDENTITY_CACHE_S` (30 s),

@@ -4,7 +4,7 @@ Revision ID: 0006
 Revises: 0005
 Create Date: 2026-11-29
 
-`kmusoc_app` gets table and sequence access through the default privileges
+`bastion_app` gets table and sequence access through the default privileges
 set in 0002.
 """
 

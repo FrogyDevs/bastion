@@ -44,7 +44,7 @@ class IdentityResolver(Protocol):
 
 
 def identity_from_der(der: bytes) -> tuple[str, str]:
-    """Return (serial_hex, CN) after checking the cert is a KMU-SOC client cert."""
+    """Return (serial_hex, CN) after checking the cert is a Bastion client cert."""
     try:
         cert = x509.load_der_x509_certificate(der)
         cns = cert.subject.get_attributes_for_oid(NameOID.COMMON_NAME)
@@ -54,7 +54,7 @@ def identity_from_der(der: bytes) -> tuple[str, str]:
             "bad_client_cert", "certificate lacks required fields"
         ) from None
     if ExtendedKeyUsageOID.CLIENT_AUTH not in eku or len(cns) != 1:
-        raise IdentityRejectedError("bad_client_cert", "not a KMU-SOC client certificate")
+        raise IdentityRejectedError("bad_client_cert", "not a Bastion client certificate")
     cn = cns[0].value
     return serial_hex(cert.serial_number), cn if isinstance(cn, str) else cn.decode()
 
