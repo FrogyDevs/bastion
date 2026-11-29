@@ -68,8 +68,8 @@ Counted in `ReceiverMetrics` and logged as `connection rejected` with `kind`
 
 ## Storage
 
-In WP-06 accepted messages go to a counting sink (counts only). WP-07 adds the
-`raw_events` database sink.
+Accepted messages are stored in `raw_events` by the database sink (see
+docs/raw-events.md).
 
 ## Testing
 

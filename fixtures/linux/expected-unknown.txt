@@ -1,0 +1,2 @@
+# Fixture lines (message text after the syslog header) that are expected to stay
+# parse_status=unknown. Format: <message text><TAB><reason>. Empty: every line parses.

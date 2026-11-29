@@ -76,7 +76,14 @@ def _redact_key_value(match: re.Match[str]) -> str:
     return f"{match['prefix']}{match['q2']}{REDACTED}{match['q2']}"
 
 
+# Exact-case names that contain a secret-looking part but are not secrets:
+# the working-directory variables sudo logs as `PWD=/home/alice`.
+_NOT_SECRET_KEYS = frozenset({"PWD", "OLDPWD"})
+
+
 def is_secret_key(key: str) -> bool:
+    if key in _NOT_SECRET_KEYS:
+        return False
     return bool(_SECRET_KEY_RE.search(key))
 
 

@@ -19,3 +19,9 @@ Every accepted log line is stored, parsed by the right log-source parser, and ea
 
 ## Out of scope
 Normalization into the shared event schema (WP-08), detection.
+
+## Decisions (2026-11-29)
+- Parsing happens at ingest, in the receiver's database sink; message text and string fields are redacted before storage (`PWD`/`OLDPWD` are exempt, they are working directories).
+- Dedup key = SHA-256 of server id, event timestamp and redacted message; unique per server.
+- Multi-line records (apt history, auditd SYSCALL/EXECVE/PATH) are stored per line and correlated in WP-08.
+- Health is shown by the CLI (`server health`, `ingest unknown`) until the UI exists (WP-23).

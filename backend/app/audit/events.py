@@ -26,6 +26,8 @@ class EventType(enum.StrEnum):
     SERVER_ENROLLMENT_ISSUED = "server.enrollment_issued"
     SERVER_ENROLLED = "server.enrolled"
     SERVER_REVOKED = "server.revoked"
+    SERVER_SILENT = "server.silent"
+    SERVER_RESUMED = "server.resumed"
 
     # Operations
     RETENTION_RUN = "retention.run"
