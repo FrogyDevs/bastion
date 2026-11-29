@@ -37,6 +37,25 @@ class Settings(BaseSettings):
     # Optional
     log_level: LogLevel = "INFO"
     api_root_path: str = Field(default="", pattern=r"^(/[A-Za-z0-9._-]+)*$")
+    # Secrets at rest (CA key, later SSH executor keys): AES-256-GCM master key file.
+    master_key_file: str = "/run/secrets/master_key"
+
+    # Server enrollment (WP-05)
+    public_url: str | None = Field(
+        default=None,
+        pattern=r"^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._/-]*)?$",
+        description="URL servers use to reach the API, e.g. https://soc.example.ch/api",
+    )
+    receiver_host: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9]([A-Za-z0-9-]{0,62})(\.[A-Za-z0-9]([A-Za-z0-9-]{0,62}))*$",
+        description="DNS name servers use to reach the syslog TLS receiver",
+    )
+    receiver_port: int = Field(default=6514, ge=1, le=65535)
+    enrollment_token_ttl_s: int = Field(default=3600, ge=60, le=86400)
+    server_cert_validity_days: int = Field(default=365, ge=1, le=825)
+    server_kit_dir: str = "/srv/server-kit"
+
     worker_heartbeat_path: str = "/tmp/kmusoc-worker-heartbeat"  # noqa: S108
     worker_heartbeat_interval_s: float = Field(default=10.0, gt=0)
 

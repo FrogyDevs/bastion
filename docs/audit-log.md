@@ -83,6 +83,10 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `user.created` / `user.updated` / `user.deleted` | admin account changes |
 | `retention.run` | the retention job deletes expired data (WP-08) |
 | `audit.chain_verified` | a chain verification was run (WP-23) |
+| `server.created` | a server is added to a tenant (WP-05) |
+| `server.enrollment_issued` | a one-time enrollment token is created (only its expiry is logged) |
+| `server.enrolled` | a server enrolled and got a certificate (serial, fingerprint, replaced serial) |
+| `server.revoked` | a server is revoked (reason) |
 
 Later work packages add their own types, using the `<area>.<action>` format:
 `server.*` (WP-05, WP-07), `ingest.*` (WP-06), `detection.*` (WP-09), `incident.*` (WP-13), `policy.*` (WP-18),

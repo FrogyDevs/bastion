@@ -1,15 +1,18 @@
 # syntax=docker/dockerfile:1
+# Build context is the repository root (see deploy/docker-compose.yml), so the
+# image can ship server-kit/ (served to servers during enrollment).
 FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
 
 FROM python:3.12-slim AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /srv
-COPY pyproject.toml uv.lock .python-version ./
+COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
 RUN uv sync --locked --no-dev --no-install-project
-COPY app ./app
-COPY alembic.ini ./
-COPY migrations ./migrations
+COPY backend/app ./app
+COPY backend/alembic.ini ./
+COPY backend/migrations ./migrations
+COPY server-kit ./server-kit
 
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH="/srv/.venv/bin:$PATH"
