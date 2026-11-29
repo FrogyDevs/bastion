@@ -255,3 +255,12 @@ def test_classify_is_pure_matching() -> None:
     # Hostile content is only matched; odd input never raises.
     assert classify("$(rm -rf /)") is None and classify("") is None and classify(None) is None
     assert classify("x" * 100_000 + " | sh") is None  # capped before matching
+
+
+def test_r11_matches_arch_qualified_names() -> None:
+    # apt and dpkg log "name:arch"; found by the WP-14 dataset replay.
+    events = [pkg("nmap:amd64"), pkg("nmap:amd64", source="dpkg"), pkg("auditd:arm64", op="purge")]
+    found = sorted(
+        (a.entities["kind"], a.entities["package"]) for a in run_rule(Packages(), events, now=NOW)
+    )
+    assert found == [("offensive", "nmap"), ("security_removed", "auditd")]
