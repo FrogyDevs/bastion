@@ -354,6 +354,7 @@ def group_tenant(session: Session, tenant_id: uuid.UUID, now: datetime) -> Group
             if not _apply(incident, summary) and not new_ids:
                 continue
             stats.updated += 1
+            incident.triaged_at = None  # changed: triage again
             if new_ids:
                 record(
                     session,

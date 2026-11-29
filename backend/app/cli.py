@@ -365,6 +365,7 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
             "source ips: " + (", ".join(incident.entities.get("src_ips", [])) or "-"),
             "flags: " + (", ".join((incident.enrichment or {}).get("flags", [])) or "-"),
             *_ip_lines(incident.enrichment or {}),
+            *_triage_lines(incident.triage),
             "alerts:",
         ]
         for a in alerts:
@@ -399,6 +400,19 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     raise CliError("unknown command")
 
 
+def _triage_lines(triage: dict[str, Any] | None) -> list[str]:
+    """The stored TriageResult as plain terminal lines (text from logs stays printable-only)."""
+    if not triage:
+        return ["assessment: pending"]
+    out = [
+        f"assessment ({triage.get('triager')}): {triage.get('severity')}",
+        "  " + _printable(str(triage.get("summary", "")), 600),
+    ]
+    out += ["  - " + _printable(str(d), 300) for d in triage.get("details", [])]
+    out += ["  next: " + _printable(str(s), 300) for s in triage.get("next_steps", [])]
+    return out
+
+
 def _ip_lines(enrichment: dict[str, Any]) -> list[str]:
     """One line per source address: country, ASN and list hits (offline data)."""
     out = []
@@ -406,7 +420,7 @@ def _ip_lines(enrichment: dict[str, Any]) -> list[str]:
         if info.get("private"):
             desc = "local address"
         else:
-            parts = [info.get("country") or "??"]
+            parts = [info.get("country") or "no geo data"]
             if info.get("asn"):
                 parts.append(f"AS{info['asn']} {_printable(info.get('as_org') or '', 40)}")
             parts += info.get("lists") or []

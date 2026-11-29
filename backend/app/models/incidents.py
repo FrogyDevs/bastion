@@ -35,6 +35,7 @@ class Incident(IdMixin, TimestampMixin, TenantScoped, Base):
     __table_args__ = (
         Index("ix_incidents_tenant_status", "tenant_id", "status"),
         Index("ix_incidents_tenant_last_seen", "tenant_id", "last_seen"),
+        Index("ix_incidents_untriaged", "tenant_id", postgresql_where=text("triaged_at IS NULL")),
     )
 
     title: Mapped[str] = mapped_column(Text)
@@ -60,3 +61,6 @@ class Incident(IdMixin, TimestampMixin, TenantScoped, Base):
     enrichment: Mapped[dict[str, Any]] = mapped_column(
         default=dict, server_default=text("'{}'::jsonb")
     )
+    # Latest TriageResult (WP-16) as JSON; NULL = needs (re-)triage.
+    triage: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    triaged_at: Mapped[datetime | None]
