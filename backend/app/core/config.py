@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     worker_normalize_interval_s: float = Field(default=5.0, gt=0)
     worker_normalize_batch: int = Field(default=2000, ge=1, le=50000)
     worker_retention_interval_s: float = Field(default=86400.0, gt=0)
+    worker_detect_interval_s: float = Field(default=30.0, gt=0)
 
     # Default for tenants without a `retention_days` setting (WP-08).
     retention_days_default: int = Field(default=90, ge=1, le=3650)

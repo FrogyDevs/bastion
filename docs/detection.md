@@ -1,0 +1,98 @@
+# Detection engine
+
+Code: `backend/app/detect/` (`base.py` types, `engine.py` runner, `rules/` one
+file per rule, `testing.py` test helpers). Rules read normalized `events`
+(docs/events.md) and produce `alerts`. No AI is involved.
+
+## How a run works
+
+The worker runs the engine every 30 s (`WORKER_DETECT_INTERVAL_S`). Per tenant
+and enabled rule it:
+
+1. loads the rule's event types received within the rule's `lookback`
+   (default 15 min), oldest first, at most 50,000 rows;
+2. calls `rule.evaluate(events, ctx)`, which returns `AlertDraft`s;
+3. upserts them on `(tenant_id, rule_id, dedup_key)`. A finding seen again
+   only updates the existing alert when it grew (later `last_seen`, more
+   events, or higher severity). New alerts are audited as
+   `detection.alert_created`.
+
+Events are selected by receive time (our clock), so logs a server delivers late
+from its disk queue are still evaluated, with their own timestamps.
+
+**Idempotent:** the same events give the same dedup keys, so re-running adds
+nothing. **Isolated:** each rule runs in a savepoint. If it raises, or its
+drafts fail to store, that rule is rolled back and logged with its id (never
+the exception text, which may contain log content), and the others carry on.
+
+## Writing a rule
+
+```python
+class MyRule(Rule):
+    class Config(RuleConfig):          # per-tenant tunables with defaults
+        threshold: int = 10
+
+    id = "R01"
+    name = "SSH brute force"
+    description = "..."
+    mitre = ("T1110.001",)
+    default_severity = Severity.MEDIUM
+    config_model = Config
+    event_types = frozenset({"ssh_login"})
+    lookback = timedelta(minutes=30)
+
+    def evaluate(self, events, ctx):
+        cfg = self.config(ctx)
+        ...
+        return [AlertDraft(dedup_key=..., title=..., first_seen=..., last_seen=...,
+                           entities={"src_ip": ip, "users": [...]}, evidence=[e.id, ...])]
+```
+
+- `dedup_key` identifies "the same finding". For windowed rules use the entity
+  plus `bucket(time, window)` so each window gives one alert that grows. For
+  single events use `f"event:{e.id}"`.
+- `severity` on a draft is optional (e.g. escalate for large counts). Order of
+  precedence: tenant override, draft, rule default.
+- Titles go through `display()` (printable characters, capped). Entities and
+  evidence are stored as data and never executed or interpolated into
+  commands.
+- Register the rule in `app/detect/rules/__init__.py` (`ALL_RULES`).
+- Tests use `app.detect.testing.event()` and `run_rule()`, which behave like the
+  engine without a database. Every rule needs true-positive and benign cases and
+  a page in `docs/rules/`.
+
+## Per-tenant configuration
+
+The tenant setting `rules` holds overrides per rule id:
+`{"R01": {"threshold": 20}, "R00": {"enabled": false, "severity": "high"}}`.
+Every rule accepts `enabled` and `severity`, plus its own fields. Overrides are
+validated against the rule's config model (unknown keys rejected). An invalid
+stored override is logged and the rule runs with its defaults.
+
+```
+python -m app.cli rules list --tenant <slug>
+python -m app.cli rules set --tenant <slug> --rule R00 --config '{"enabled": false}'
+python -m app.cli alerts list --tenant <slug>
+```
+
+`rules set` replaces that rule's override and is audited as `settings.changed`.
+
+## alerts table
+
+| Column | |
+|---|---|
+| `rule_id`, `rule_version` | which rule (and version) found it |
+| `dedup_key` | stable identity of the finding (long keys are hashed) |
+| `severity` | `low` < `medium` < `high` < `critical` |
+| `status` | `open` / `closed` (incident handling in WP-13) |
+| `title` | sanitized display text |
+| `server_id` | set when the finding is about one server |
+| `first_seen`, `last_seen`, `event_count` | event time range and count |
+| `entities` | users, IPs, servers involved (JSON) |
+| `evidence_event_ids` | up to 100 event ids |
+
+## Rules
+
+| Id | Name | Doc |
+|---|---|---|
+| R00 | Logging stopped (demo, folded into rule 10 in WP-12) | [rules/R00-logging-stopped.md](rules/R00-logging-stopped.md) |

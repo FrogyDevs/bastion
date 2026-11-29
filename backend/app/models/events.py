@@ -93,6 +93,7 @@ class Event(TenantScoped, Base):
         UniqueConstraint("tenant_id", "event_key"),
         Index("ix_events_tenant_time", "tenant_id", "time"),
         Index("ix_events_tenant_type_time", "tenant_id", "type", "time"),
+        Index("ix_events_tenant_type_received", "tenant_id", "type", "received_at"),
         Index("ix_events_tenant_src_ip", "tenant_id", "src_ip"),
         Index("ix_events_tenant_actor_user", "tenant_id", "actor_user"),
     )

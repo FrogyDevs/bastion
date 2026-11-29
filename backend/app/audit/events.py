@@ -29,6 +29,9 @@ class EventType(enum.StrEnum):
     SERVER_SILENT = "server.silent"
     SERVER_RESUMED = "server.resumed"
 
+    # Detection (WP-09)
+    ALERT_CREATED = "detection.alert_created"
+
     # Operations
     RETENTION_RUN = "retention.run"
     AUDIT_CHAIN_VERIFIED = "audit.chain_verified"

@@ -1,0 +1,263 @@
+"""Detection engine core: rule metadata, runner idempotency, isolation, overrides."""
+
+import uuid
+from collections import defaultdict
+from collections.abc import Sequence
+from datetime import timedelta
+from typing import ClassVar
+
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app import cli
+from app.core.config import Settings
+from app.core.repositories import SettingRepository
+from app.core.tenancy import TENANT_OPTION
+from app.detect.base import (
+    MITRE_ID,
+    AlertDraft,
+    EventView,
+    Rule,
+    RuleConfig,
+    RuleContext,
+    Severity,
+    bucket,
+)
+from app.detect.engine import run_detection
+from app.detect.rules import ALL_RULES
+from app.detect.rules.r00_logging_stopped import LoggingStopped
+from app.detect.testing import event, run_rule
+from app.ingest.normalize import normalize_pending
+from app.models import Alert, AuditEntry, Server
+from tests.conftest import TwoTenants
+from tests.test_normalize import LATER, _ingest, _line
+from tests.test_storage import _active_server
+
+RUN_AT = LATER + timedelta(seconds=10)
+STOP = "exiting on signal 15."
+
+
+# --- rule metadata ---------------------------------------------------------------------------
+def test_rule_metadata_is_complete() -> None:
+    ids = [r.id for r in ALL_RULES]
+    assert len(ids) == len(set(ids))
+    for rule in ALL_RULES:
+        assert rule.id and rule.name and rule.description and rule.event_types
+        assert rule.mitre and all(MITRE_ID.match(t) for t in rule.mitre), rule.id
+        assert isinstance(rule.default_severity, Severity)
+        assert rule.config_model().enabled is True  # defaults alone are valid
+        assert len(rule.id) <= 16
+
+
+def test_r00_with_the_test_helper() -> None:
+    alerts = run_rule(
+        LoggingStopped(),
+        [event("logging_stopped"), event("ssh_login", outcome="failure"), event("logging_stopped")],
+    )
+    assert len(alerts) == 2 and alerts[0].title == "rsyslog stopped"
+    assert run_rule(LoggingStopped(), [event("logging_started")]) == []
+
+
+# --- engine (database) -----------------------------------------------------------------------
+class FailedLoginBurst(Rule):
+    """Test-only windowed rule: >= `threshold` failed logins from one IP per 10 minutes."""
+
+    class Config(RuleConfig):
+        threshold: int = 3
+
+    id = "T01"
+    name = "test burst"
+    description = "test"
+    mitre = ("T1110",)
+    default_severity = Severity.LOW
+    config_model = Config
+    event_types = frozenset({"ssh_login"})
+    window: ClassVar[timedelta] = timedelta(minutes=10)
+
+    def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
+        cfg = self.config(ctx)
+        groups: dict[tuple[str, int], list[EventView]] = defaultdict(list)
+        for e in events:
+            if e.outcome == "failure" and e.src_ip:
+                groups[(e.src_ip, bucket(e.time, self.window))].append(e)
+        return [
+            AlertDraft(
+                dedup_key=f"{ip}:{b}",
+                title=f"{len(es)} failures from {ip}",
+                first_seen=es[0].time,
+                last_seen=es[-1].time,
+                entities={"src_ip": ip},
+                evidence=[e.id for e in es],
+                severity=Severity.HIGH if len(es) >= 10 else None,
+            )
+            for (ip, b), es in groups.items()
+            if len(es) >= cfg.threshold
+        ]
+
+
+class Broken(Rule):
+    id = "T02"
+    name = "broken"
+    description = "always raises"
+    mitre = ("T1110",)
+    default_severity = Severity.LOW
+    event_types = frozenset({"logging_stopped"})
+
+    def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
+        raise RuntimeError("rule bug")
+
+
+class BadDraft(Broken):
+    """Fails while storing (unknown server id violates the foreign key)."""
+
+    id = "T03"
+
+    def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
+        e = events[0]
+        return [AlertDraft("x", "x", e.time, e.time, {}, [e.id], server_id=uuid.uuid4())]
+
+
+def _alerts(session: Session, tenant_id: uuid.UUID) -> list[Alert]:
+    return list(
+        session.scalars(
+            select(Alert).order_by(Alert.id), execution_options={TENANT_OPTION: tenant_id}
+        )
+    )
+
+
+def _alert_audits(session: Session, tenant_id: uuid.UUID) -> list[AuditEntry]:
+    return list(
+        session.scalars(
+            select(AuditEntry).where(AuditEntry.event_type == "detection.alert_created"),
+            execution_options={TENANT_OPTION: tenant_id},
+        )
+    )
+
+
+def _stop_logging(session: Session, server: Server, n: int = 1) -> None:
+    lines = [
+        _line("rsyslogd", f'[origin software="rsyslogd"] {STOP}', ts=f"2026-11-29T11:59:0{i}Z")
+        for i in range(n)
+    ]
+    _ingest(session, server, lines)
+    normalize_pending(session, LATER)
+
+
+def _failures(session: Session, server: Server, ports: range) -> None:
+    lines = [
+        _line(
+            "sshd",
+            f"Failed password for root from 203.0.113.9 port {p} ssh2",
+            ts=f"2026-11-29T11:59:{p % 60:02d}Z",
+        )
+        for p in ports
+    ]
+    _ingest(session, server, lines)
+    normalize_pending(session, LATER)
+
+
+def test_end_to_end_and_idempotent(db_session: Session, tenants: TwoTenants) -> None:
+    server = _active_server(db_session, tenants.a.id)
+    _stop_logging(db_session, server)
+    first = run_detection(db_session, RUN_AT)
+    again = run_detection(db_session, RUN_AT + timedelta(seconds=30))
+    assert (first.created, again.created, again.updated) == (1, 0, 0)
+
+    [alert] = _alerts(db_session, tenants.a.id)
+    assert (alert.rule_id, alert.severity, alert.server_id) == ("R00", Severity.MEDIUM, server.id)
+    assert alert.event_count == 1 and len(alert.evidence_event_ids) == 1
+    [audit] = _alert_audits(db_session, tenants.a.id)
+    assert audit.target == f"alert:{alert.id}" and audit.payload["rule_id"] == "R00"
+
+
+def test_windowed_alert_grows_instead_of_duplicating(
+    db_session: Session, tenants: TwoTenants
+) -> None:
+    rules = (FailedLoginBurst(),)
+    server = _active_server(db_session, tenants.a.id)
+    _failures(db_session, server, range(1, 4))
+    assert run_detection(db_session, RUN_AT, rules).created == 1
+    _failures(db_session, server, range(4, 12))
+    stats = run_detection(db_session, RUN_AT, rules)
+    assert (stats.created, stats.updated) == (0, 1)
+
+    [alert] = _alerts(db_session, tenants.a.id)
+    assert alert.event_count == 11 and len(alert.evidence_event_ids) == 11
+    assert alert.severity == Severity.HIGH  # escalated by the rule
+    assert alert.title == "11 failures from 203.0.113.9"
+    assert len(_alert_audits(db_session, tenants.a.id)) == 1
+
+
+def test_rule_failures_are_isolated(db_session: Session, tenants: TwoTenants) -> None:
+    server = _active_server(db_session, tenants.a.id)
+    _stop_logging(db_session, server)
+    stats = run_detection(db_session, RUN_AT, (Broken(), BadDraft(), LoggingStopped()))
+    assert stats.errors == 2 and set(stats.failed_rules) == {"T02", "T03"}
+    assert [a.rule_id for a in _alerts(db_session, tenants.a.id)] == ["R00"]
+
+
+def test_per_tenant_overrides(db_session: Session, tenants: TwoTenants) -> None:
+    rules = (FailedLoginBurst(), LoggingStopped())
+    a = _active_server(db_session, tenants.a.id)
+    b = _active_server(db_session, tenants.b.id)
+    for server in (a, b):
+        _stop_logging(db_session, server)
+        _failures(db_session, server, range(1, 3))  # 2 failures: below the default of 3
+    SettingRepository(db_session, tenants.a.id).set_value(
+        "rules", {"R00": {"enabled": False}, "T01": {"threshold": 2}}
+    )
+    SettingRepository(db_session, tenants.b.id).set_value(
+        "rules",
+        {"R00": {"severity": "critical"}, "T01": {"threshold": "lots"}},  # T01 invalid
+    )
+    run_detection(db_session, RUN_AT, rules)
+    assert [(x.rule_id, x.severity) for x in _alerts(db_session, tenants.a.id)] == [
+        ("T01", Severity.LOW)
+    ]
+    assert [(x.rule_id, x.severity) for x in _alerts(db_session, tenants.b.id)] == [
+        ("R00", Severity.CRITICAL)
+    ]
+
+
+def test_alerts_are_tenant_isolated(db_session: Session, tenants: TwoTenants) -> None:
+    server = _active_server(db_session, tenants.a.id)
+    _stop_logging(db_session, server, n=2)
+    run_detection(db_session, RUN_AT)
+    assert len(_alerts(db_session, tenants.a.id)) == 2
+    assert _alerts(db_session, tenants.b.id) == []
+    assert _alert_audits(db_session, tenants.b.id) == []
+
+
+# --- CLI -------------------------------------------------------------------------------------
+def test_cli_rules_and_alerts(db_session: Session, tenants: TwoTenants, settings: Settings) -> None:
+    slug = tenants.a.slug
+    out = cli.run(["rules", "list", "--tenant", slug], settings, db_session)
+    assert "R00\tLogging stopped\tTrue\tmedium" in out
+    cli.run(
+        ["rules", "set", "--tenant", slug, "--rule", "R00", "--config", '{"severity": "high"}'],
+        settings,
+        db_session,
+    )
+    assert "R00\tLogging stopped\tTrue\thigh" in cli.run(
+        ["rules", "list", "--tenant", slug], settings, db_session
+    )
+    for bad in ('{"severity": "extreme"}', '{"nope": 1}', "[1]", "not json"):
+        with pytest.raises(cli.CliError):
+            cli.run(
+                ["rules", "set", "--tenant", slug, "--rule", "R00", "--config", bad],
+                settings,
+                db_session,
+            )
+    with pytest.raises(cli.CliError):
+        cli.run(
+            ["rules", "set", "--tenant", slug, "--rule", "R99", "--config", "{}"],
+            settings,
+            db_session,
+        )
+
+    server = _active_server(db_session, tenants.a.id)
+    _stop_logging(db_session, server)
+    run_detection(db_session, RUN_AT)
+    listing = cli.run(["alerts", "list", "--tenant", slug], settings, db_session)
+    assert "R00\thigh\topen\t1\trsyslog stopped" in listing

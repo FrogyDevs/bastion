@@ -15,3 +15,6 @@ services:
     environment:
       RECEIVER_HOST: receiver.kmusoc.test
       PUBLIC_URL: http://api:8000
+  worker:
+    environment:
+      WORKER_DETECT_INTERVAL_S: "5"
