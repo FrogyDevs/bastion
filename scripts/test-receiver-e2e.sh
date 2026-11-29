@@ -83,10 +83,12 @@ for image in $IMAGES; do
       logger -p auth.info -t sshd "Failed password for invalid user $u from 203.0.113.66 port 4242 ssh2"
     done
     logger -p auth.info -t sshd "Accepted password for deploy from 203.0.113.66 port 4243 ssh2"'
-  for rule in R01 R02; do
+  # Real account tools (WP-11): new user (R05), added to sudo (R06).
+  $DOCKER exec "$cid" sh -c 'useradd -m e2e-mallory && gpasswd -a e2e-mallory sudo >/dev/null'
+  for rule in R01 R02 R05 R06; do
     found=0
     for _ in $(seq 1 60); do
-      if cli alerts list --tenant "$TENANT" --limit 50 | awk -F'\t' -v r="$rule" '$3==r' | grep -q 203.0.113.66; then
+      if cli alerts list --tenant "$TENANT" --limit 50 | awk -F'\t' -v r="$rule" '$3==r' | grep -qE '203.0.113.66|e2e-mallory'; then
         found=1; break
       fi
       sleep 1

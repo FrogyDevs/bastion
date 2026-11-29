@@ -102,3 +102,7 @@ python -m app.cli alerts list --tenant <slug>
 | R02 | SSH login after repeated failures | [rules/R02-success-after-failures.md](rules/R02-success-after-failures.md) |
 | R03 | Root, service or disabled account login | [rules/R03-privileged-login.md](rules/R03-privileged-login.md) |
 | R04 | SSH login from a new network | [rules/R04-new-source.md](rules/R04-new-source.md) |
+| R05 | New local user or second UID 0 account | [rules/R05-new-user.md](rules/R05-new-user.md) |
+| R06 | Admin group membership or sudoers change | [rules/R06-admin-rights.md](rules/R06-admin-rights.md) |
+| R07 | SSH authorized key changed or unknown key used | [rules/R07-ssh-keys.md](rules/R07-ssh-keys.md) |
+| R08 | Suspicious privilege use | [rules/R08-privilege-misuse.md](rules/R08-privilege-misuse.md) |

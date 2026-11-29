@@ -1,6 +1,7 @@
 """WP-10 rules R01-R04: true positives and benign cases per rule."""
 
 from datetime import timedelta
+from typing import Any
 
 from app.detect.base import EventView, Severity
 from app.detect.rules.r01_ssh_brute_force import SshBruteForce
@@ -17,7 +18,7 @@ D = timedelta(days=1)
 
 
 def failed(
-    user: str = "root", ip: str = ATTACKER, at: timedelta = timedelta(0), **kw: object
+    user: str = "root", ip: str = ATTACKER, at: timedelta = timedelta(0), **kw: Any
 ) -> EventView:
     return event(
         "ssh_login",
@@ -26,7 +27,7 @@ def failed(
         src_ip=ip,
         at=at,
         **({"details": {"method": "password"}} | kw),
-    )  # type: ignore[arg-type]
+    )
 
 
 def invalid(user: str, ip: str = ATTACKER, at: timedelta = timedelta(0)) -> EventView:
@@ -34,7 +35,7 @@ def invalid(user: str, ip: str = ATTACKER, at: timedelta = timedelta(0)) -> Even
 
 
 def ok(
-    user: str = "alice", ip: str = ADMIN_IP, at: timedelta = timedelta(0), **kw: object
+    user: str = "alice", ip: str = ADMIN_IP, at: timedelta = timedelta(0), **kw: Any
 ) -> EventView:
     return event(
         "ssh_login",
@@ -43,7 +44,7 @@ def ok(
         src_ip=ip,
         at=at,
         **({"details": {"method": "publickey"}} | kw),
-    )  # type: ignore[arg-type]
+    )
 
 
 # --- R01 -------------------------------------------------------------------------------------
