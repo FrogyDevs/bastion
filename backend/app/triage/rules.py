@@ -45,6 +45,8 @@ def _r08(e: Mapping[str, Any]) -> str:
     kind = _v(e, "kind", "")
     if kind == "not_allowed":
         return f"{_v(e, 'user')} tried a sudo command they are not allowed to run"
+    if kind == "not_in_sudoers":
+        return f"{_v(e, 'user')}, an account without sudo rights, tried to use sudo"
     if kind == "root_shell":
         return f"{_v(e, 'user')} opened an interactive root shell with sudo"
     if kind.endswith("_failures"):
