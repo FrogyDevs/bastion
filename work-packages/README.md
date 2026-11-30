@@ -42,7 +42,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-20 Approval workflow (M)
 ### M5 Product surface
 - [x] WP-21 API layer and admin authentication (M)
-- [ ] WP-22 UI: incidents and approvals (L)
+- [x] WP-22 UI: incidents and approvals (L)
 - [ ] WP-23 UI: audit log, settings, feedback (M)
 - [ ] WP-24 Email notifications (S)
 ### M6 Hardening and pilot
