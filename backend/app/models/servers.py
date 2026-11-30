@@ -70,6 +70,11 @@ class Server(IdMixin, TimestampMixin, TenantScoped, Base):
     admin_networks: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
+    # Response actions (WP-19): where the executor connects, and the pinned host key
+    # (reported at enrollment or set by the admin; validated by app.respond.ssh).
+    ssh_host: Mapped[str | None] = mapped_column(String(255))
+    ssh_port: Mapped[int] = mapped_column(Integer, default=22, server_default=text("22"))
+    ssh_host_key: Mapped[str | None] = mapped_column(Text)
 
 
 class EnrollmentToken(IdMixin, TenantScoped, Base):

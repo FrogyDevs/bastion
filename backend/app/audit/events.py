@@ -38,6 +38,13 @@ class EventType(enum.StrEnum):
     INCIDENT_STATUS_CHANGED = "incident.status_changed"
     INCIDENT_TRIAGED = "incident.triaged"
     POLICY_DECISION = "policy.decision"
+    ACTION_APPROVED = "response.action_approved"
+    ACTION_STARTED = "response.action_started"
+    ACTION_EXECUTED = "response.action_executed"  # done, noop, dry_run or partial
+    ACTION_FAILED = "response.action_failed"
+    ACTION_UNDONE = "response.action_undone"
+    EXECUTOR_KEY_CREATED = "response.executor_key_created"
+    SERVER_SSH_CHANGED = "server.ssh_changed"
 
     # Operations
     RETENTION_RUN = "retention.run"

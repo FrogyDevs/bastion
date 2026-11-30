@@ -1,5 +1,6 @@
 """SQLAlchemy models. Import every model here so Alembic sees the full metadata."""
 
+from app.models.actions import ActionRun, RunStatus
 from app.models.alerts import Alert, AlertStatus
 from app.models.audit import ActorType, AuditEntry
 from app.models.base import Base, TenantScoped
@@ -10,6 +11,7 @@ from app.models.servers import EnrollmentToken, PkiAuthority, Server, ServerStat
 
 __all__ = [
     "OPEN_STATUSES",
+    "ActionRun",
     "ActorType",
     "Alert",
     "AlertStatus",
@@ -22,6 +24,7 @@ __all__ = [
     "ParseStatus",
     "PkiAuthority",
     "RawEvent",
+    "RunStatus",
     "Server",
     "ServerStatus",
     "Setting",
