@@ -59,8 +59,13 @@ visible in the server's process list while the script runs.
 | `bastion-heartbeat.service` + `.timer` | `logger` line every 5 minutes, so Bastion can tell a quiet server from a silenced one | yes |
 | with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-bastion.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users; truncate/unlink/rename under `/var/log` by logged-in users (R10) | rules yes, packages no |
 
+The script also sends the server's SSH host public key (`/etc/ssh/ssh_host_ed25519_key.pub`)
+with the single-use token, so Bastion can pin it for response actions. It is only
+used by the executor, never for log identity; a malformed key is ignored.
+
 Nothing listens on the server, no inbound access is needed, and no Bastion code
-runs there. Response actions (WP-19) are separate and off by default.
+runs there. Response actions are separate, off by default, and installed only
+with `install-response.sh` (see [permissions.md](permissions.md)).
 
 ## Operator setup
 
