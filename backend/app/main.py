@@ -9,9 +9,11 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import __version__
-from app.api import enroll
+from app.api import auth, enroll, errors, incidents, proposals, tenant
+from app.api.security import RateLimitMiddleware, SecurityHeadersMiddleware
 from app.core.config import Settings, get_settings
 from app.core.health import database_ready
 from app.core.logging import RequestIdMiddleware, configure_logging
@@ -20,12 +22,22 @@ from app.core.logging import RequestIdMiddleware, configure_logging
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
+    dev = settings.app_env != "production"
 
     # root_path: set when served behind a prefix (the UI proxies /api/ -> api).
-    app = FastAPI(title="Bastion API", version=__version__, root_path=settings.api_root_path)
+    # The OpenAPI schema is always served; the interactive docs only outside production.
+    app = FastAPI(title="Bastion API", version=__version__, root_path=settings.api_root_path,
+                  docs_url="/docs" if dev else None, redoc_url=None)  # fmt: skip
     app.dependency_overrides[get_settings] = lambda: settings
+    errors.install(app)
+    # Added last = runs first: client address, then rate limit, headers, request id.
     app.add_middleware(RequestIdMiddleware)
-    app.include_router(enroll.router)
+    app.add_middleware(SecurityHeadersMiddleware, hsts=settings.auth_cookie_secure)
+    app.add_middleware(RateLimitMiddleware, per_minute=settings.api_rate_per_minute)
+    proxies = [p.strip() for p in settings.trusted_proxies.split(",") if p.strip()]
+    app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=proxies or ["127.0.0.1"])
+    for module in (enroll, auth, incidents, proposals, tenant):
+        app.include_router(module.router)
 
     @app.get("/health", tags=["ops"])
     def health() -> dict[str, str]:

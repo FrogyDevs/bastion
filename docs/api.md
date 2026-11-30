@@ -1,0 +1,93 @@
+# API and admin login (WP-21)
+
+The REST API the UI uses. Everything except `/health`, `/ready`, `/enroll*`
+and `/auth/login` needs a logged-in user. Behind the UI it is served under
+`/api` (nginx proxies `/api/` to the api container). The OpenAPI schema is at
+`/api/openapi.json`; the interactive docs (`/api/docs`) exist only outside
+`APP_ENV=production`.
+
+## Login
+
+```
+POST /api/auth/login   {"tenant": "alpha", "email": "a@alpha.ch", "password": "…", "totp": "123456"}
+→ 200 {"user": {...}, "csrf_token": "…", "expires_at": "…", "idle_minutes": 30}
+  Set-Cookie: bastion_session=…; HttpOnly; Secure; SameSite=Strict; Path=/
+GET  /api/auth/me      → the same body (fetch the CSRF token again after a reload)
+POST /api/auth/logout  → ends the session server-side
+```
+
+| Topic | Behaviour |
+|-------|-----------|
+| Passwords | argon2id (`argon2-cffi`), 12–256 characters, rehashed on login when the parameters change. Set with the CLI, read from stdin, never as an argument. |
+| Second factor | TOTP (RFC 6238, 30 s, ±1 step). Required by default (`AUTH_REQUIRE_TOTP=true`): users without TOTP cannot log in. Each code works once. The secret is encrypted with the master key. |
+| Failures | Every failure (unknown tenant or user, wrong password or code, locked, inactive) gets the same 401 answer. The audit log has the reason (`auth.login_failed`), never the attempted password or, for unknown users, the attempted name. |
+| Lockout | `AUTH_MAX_FAILURES` (5) wrong passwords or codes lock the account for `AUTH_LOCKOUT_MINUTES` (15), audited as `auth.locked`. |
+| Per address | `AUTH_IP_MAX_FAILURES` (30) failed logins from one address in 15 minutes → 429 for that address. |
+| Sessions | Random 256-bit token in the cookie; only its SHA-256 is stored (`user_sessions`). Ends after `AUTH_SESSION_IDLE_MINUTES` (30) without use, after `AUTH_SESSION_ABSOLUTE_HOURS` (12), on logout, when the password or TOTP changes, or when the user or tenant is deactivated. Role changes apply on the next request. |
+| CSRF | Every POST/PUT/DELETE needs `X-CSRF-Token` (from login or `/auth/me`), plus the SameSite=Strict cookie. The token is derived from the session token, so all tabs share it. |
+| CORS | None: the UI is same-origin, cross-origin requests get no CORS headers. |
+| Headers | `Content-Security-Policy: default-src 'none'`, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`, `Cache-Control: no-store`, HSTS when cookies are Secure. |
+| Rate limit | `API_RATE_PER_MINUTE` (300) requests per client address (429 with `Retry-After`). Client addresses come from `X-Forwarded-For` only when sent by `TRUSTED_PROXIES` (the UI container's fixed address). |
+
+Account setup (until self-service in the UI):
+
+```
+python -m app.cli user add      --tenant alpha --email a@alpha.ch --role admin
+echo 'a long passphrase' | python -m app.cli user password --tenant alpha --email a@alpha.ch
+python -m app.cli user totp     --tenant alpha --email a@alpha.ch     # secret + otpauth URI, once
+python -m app.cli user set      --tenant alpha --email a@alpha.ch --active no
+```
+
+With `docker compose exec`, pass `-T` and pipe the password (or run without `-T`
+and type it twice).
+
+## Roles
+
+| | viewer | admin |
+|-|:-:|:-:|
+| Read incidents, alerts, proposals, servers, response settings | ✓ | ✓ |
+| Approve, reject, execute, undo proposals | | ✓ |
+| Incident status, true/false-positive feedback | | ✓ |
+| Change response settings | | ✓ |
+| Read the audit log (holds addresses and account ids) | | ✓ |
+
+Every user belongs to one tenant, and every query is scoped to it: another
+tenant's ids answer 404.
+
+## Endpoints
+
+| Method and path | Role | |
+|-----------------|------|-|
+| `GET /tenant` | any | name, response on/off, servers with connection state |
+| `GET /incidents?status=new&limit=50&offset=0` | any | page of incidents, newest activity first |
+| `GET /incidents/{id}` | any | incident, its alerts and proposals |
+| `POST /incidents/{id}/status` `{"status": "resolved", "note": ""}` | admin | lifecycle (WP-13 rules) |
+| `POST /incidents/{id}/feedback` `{"verdict": "false_positive", "note": ""}` | admin | analyst label, audited; status unchanged |
+| `GET /alerts?incident_id=&limit=&offset=` | any | page of alerts |
+| `GET /proposals?incident_id=&status=&open_only=true` | any | proposals (WP-20) |
+| `GET /proposals/{id}` | any | proposal with its runs |
+| `POST /proposals/{id}/approve` `{"confirm": false, "note": null, "execute": false}` | admin | |
+| `POST /proposals/{id}/reject` `{"note": "…"}` | admin | |
+| `POST /proposals/{id}/execute` | admin | run or retry |
+| `POST /proposals/{id}/undo` `{"confirm": false}` | admin | |
+| `GET /settings/response`, `PUT /settings/response` | any / admin | partial update, audited |
+| `GET /audit?event=response.&target=&limit=&offset=` | admin | newest first |
+
+Pages look like `{"items": [...], "total": 12, "limit": 50, "offset": 0}`
+(`limit` at most 200).
+
+## Errors
+
+Always `{"error": {"code": "...", "message": "..."}}`: `unauthenticated` (401),
+`login_failed` (401), `forbidden` or `csrf` (403), `not_found` (404),
+`conflict` (409, e.g. a proposal in the wrong state or a policy refusal),
+`bad_request` (400, invalid settings), `invalid_request` (422, with
+`fields: [{"field", "problem"}]` but never the submitted values),
+`rate_limited` (429).
+
+## What the API never returns
+
+Responses are explicit models (`app/api/schemas.py`), never whole database
+rows: no password hashes, TOTP secrets, session or CSRF hashes, private keys
+or encrypted key material. `tests/test_api.py` checks every read endpoint and
+the OpenAPI schema for them.

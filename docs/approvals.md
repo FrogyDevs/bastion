@@ -46,7 +46,7 @@ states enforces it). If triage runs again:
 | Stale runs | a proposal stuck in `executing` for more than 15 minutes (a crashed process) is marked `failed` on the next execute and may be retried; server actions are idempotent. |
 | Undo | allowed for `done` proposals at any time (no expiry, no rate limit), still through every other policy check; `undone` only once the server confirms. |
 
-Execution and undo are started by an admin (the CLI now, the API in WP-21).
+Execution and undo are started by an admin, with the CLI or the API ([api.md](api.md)).
 Nothing runs automatically after approval unless the caller asks
 (`--execute`).
 

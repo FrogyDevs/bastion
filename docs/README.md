@@ -14,5 +14,6 @@ Architecture, data model, server-side privileges and runbooks.
 - [response.md](response.md): action catalog, playbooks, policy engine, tenant response settings
 - [permissions.md](permissions.md): every server-side privilege of the bastion account and why
 - [approvals.md](approvals.md): proposal states, who approves, expiry, second approval
+- [api.md](api.md): REST API, admin login (password + TOTP), sessions, roles, errors
 - [executor.md](executor.md): running approved actions over SSH, undo, dry-run, results
 - [runbooks/response-test-vm.md](runbooks/response-test-vm.md): manual checklist for a dedicated test VM

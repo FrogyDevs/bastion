@@ -41,7 +41,7 @@ Each work package (WP) is a self-contained unit: own goal, inputs, deliverables,
 - [x] WP-19 SSH action executor and bastion-action, with undo and dry-run (L)
 - [x] WP-20 Approval workflow (M)
 ### M5 Product surface
-- [ ] WP-21 API layer and admin authentication (M)
+- [x] WP-21 API layer and admin authentication (M)
 - [ ] WP-22 UI: incidents and approvals (L)
 - [ ] WP-23 UI: audit log, settings, feedback (M)
 - [ ] WP-24 Email notifications (S)

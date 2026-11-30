@@ -15,6 +15,7 @@ Every change is written to the audit log with actor `system:cli`; approval decis
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import sys
 import uuid
@@ -27,6 +28,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit import Actor, EventType, record
+from app.auth.credentials import PasswordPolicyError
+from app.auth.service import enroll_totp, remove_totp, set_password
 from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.keys import get_secretbox
@@ -77,6 +80,17 @@ from app.respond.ssh import (
 )
 
 CLI_ACTOR = Actor.system("cli")
+
+
+def read_secret() -> str:
+    """A password from the terminal (asked twice) or the first line of stdin. Never argv,
+    so it does not end up in shell history or the process list."""
+    if sys.stdin.isatty():
+        first = getpass.getpass("New password: ")
+        if getpass.getpass("Again: ") != first:
+            raise CliError("the passwords do not match")
+        return first
+    return sys.stdin.readline().rstrip("\r\n")
 
 
 class CliError(RuntimeError):
@@ -258,6 +272,13 @@ def run(
     usu.add_argument("--active", choices=["yes", "no"], default=None)
     usl = us.add_parser("list")
     usl.add_argument("--tenant", required=True)
+    usp2 = us.add_parser("password", help="set a password (read from stdin, never an argument)")
+    usp2.add_argument("--tenant", required=True)
+    usp2.add_argument("--email", required=True)
+    ust = us.add_parser("totp", help="enroll a new TOTP secret (shown once) or remove it")
+    ust.add_argument("--tenant", required=True)
+    ust.add_argument("--email", required=True)
+    ust.add_argument("--remove", action="store_true")
 
     sc = s.add_parser("context", help="show or set role, criticality, maintenance, admin nets")
     sc.add_argument("--tenant", required=True)
@@ -372,12 +393,26 @@ def run(
                 active = None if args.active is None else args.active == "yes"
                 u = update_user(session, tenant.id, args.email, actor=CLI_ACTOR, role=args.role,
                                 active=active)  # fmt: skip
+            elif args.cmd == "password":
+                when = datetime.now(UTC)
+                u = set_password(session, tenant.id, args.email, read_secret(), actor=CLI_ACTOR,
+                                 now=when)  # fmt: skip
+                return f"{u.email}: password set; existing sessions ended"
+            elif args.cmd == "totp":
+                when = datetime.now(UTC)
+                if args.remove:
+                    u = remove_totp(session, tenant.id, args.email, actor=CLI_ACTOR, now=when)
+                    return f"{u.email}: TOTP removed (login is refused while TOTP is required)"
+                u, secret, uri = enroll_totp(session, get_secretbox(settings), tenant.id,
+                                             args.email, actor=CLI_ACTOR, now=when)  # fmt: skip
+                return (f"{u.email}: add this to the authenticator app (shown once):\n"
+                        f"  secret: {secret}\n  uri:    {uri}")  # fmt: skip
             else:
                 return "email\trole\tactive\n" + "\n".join(
                     f"{x.email}\t{x.role.value}\t{x.is_active}"
                     for x in list_users(session, tenant.id)
                 )
-        except UserError as exc:
+        except (UserError, PasswordPolicyError) as exc:
             raise CliError(str(exc)) from None
         return f"{u.email}\t{u.role.value}\tactive={u.is_active}\t{u.id}"
 

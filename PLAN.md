@@ -138,7 +138,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [ ] Incident list/detail, approve/reject, audit log view, servers and tenant settings
 - [ ] True/false-positive feedback buttons
 - [ ] Email notifications
-- [ ] Admin login with TOTP, HTTPS via reverse proxy
+- [ ] Admin login with TOTP (done in WP-21), HTTPS via reverse proxy (open, WP-26)
 ### M6 — Hardening and pilot (weeks 9–13)
 - [ ] Security review of own code (authz, injection, SSRF, secrets, receiver hardening, dependency audit)
 - [ ] Threat model, server-side privileges documentation

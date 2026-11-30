@@ -15,6 +15,10 @@ x-app-env: &app-env
   PUBLIC_URL: ${PUBLIC_URL:-}
   RECEIVER_HOST: ${RECEIVER_HOST:-}
   RECEIVER_PORT: ${RECEIVER_PORT:-6514}
+  # Login (WP-21): only the UI's nginx (fixed address) may set X-Forwarded-For.
+  TRUSTED_PROXIES: ${UI_ADDRESS:-172.30.10.11}/32
+  AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+  AUTH_REQUIRE_TOTP: ${AUTH_REQUIRE_TOTP:-true}
 
 x-backend: &backend
   build:
@@ -116,6 +120,9 @@ services:
     build:
       context: ../frontend
     image: bastion-ui:dev
+    networks:
+      default:
+        ipv4_address: ${UI_ADDRESS:-172.30.10.11}  # the one trusted proxy (TRUSTED_PROXIES)
     restart: unless-stopped
     read_only: true
     tmpfs:

@@ -4,7 +4,7 @@ from app.models.actions import ActionRun, RunStatus
 from app.models.alerts import Alert, AlertStatus
 from app.models.audit import ActorType, AuditEntry
 from app.models.base import Base, TenantScoped
-from app.models.core import Setting, Tenant, User, UserRole
+from app.models.core import LoginFailure, Setting, Tenant, User, UserRole, UserSession
 from app.models.events import Event, ParseStatus, RawEvent
 from app.models.incidents import OPEN_STATUSES, Incident, IncidentStatus
 from app.models.proposals import OPEN_PROPOSALS, ActionProposal, ProposalStatus
@@ -24,6 +24,7 @@ __all__ = [
     "Event",
     "Incident",
     "IncidentStatus",
+    "LoginFailure",
     "ParseStatus",
     "PkiAuthority",
     "ProposalStatus",
@@ -36,4 +37,5 @@ __all__ = [
     "TenantScoped",
     "User",
     "UserRole",
+    "UserSession",
 ]

@@ -20,6 +20,15 @@ class EventType(enum.StrEnum):
     USER_CREATED = "user.created"
     USER_UPDATED = "user.updated"
     USER_DELETED = "user.deleted"
+    USER_PASSWORD_SET = "user.password_set"  # noqa: S105 - event name; never the password
+    USER_TOTP_CHANGED = "user.totp_changed"  # enrolled or removed; never the secret
+
+    # Login (WP-21)
+    AUTH_LOGIN = "auth.login"
+    AUTH_LOGIN_FAILED = "auth.login_failed"
+    AUTH_LOCKED = "auth.locked"
+    AUTH_LOGOUT = "auth.logout"
+    INCIDENT_FEEDBACK = "incident.feedback"
 
     # Monitored servers (WP-05)
     SERVER_CREATED = "server.created"
