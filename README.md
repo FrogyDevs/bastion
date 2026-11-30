@@ -66,6 +66,7 @@ npm run lint       # ESLint, zero warnings allowed
 npm run typecheck  # tsc
 npm test           # vitest
 npm run dev        # dev server on http://localhost:5173
+npm run test:e2e:docker  # Playwright smoke tests (mocked API) in the official image
 ```
 
 ## Pre-commit hooks
