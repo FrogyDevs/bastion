@@ -98,6 +98,12 @@ openssl req -new -key "$WORK/client.key" -subj "/CN=bastion-enroll" -out "$WORK/
 HOSTNAME_REPORTED=$(hostname -f 2>/dev/null || hostname)
 HOSTNAME_REPORTED=$(printf '%s' "$HOSTNAME_REPORTED" | tr -cd 'A-Za-z0-9._-' | cut -c1-200)
 OS_REPORTED=$(printf '%s' "$OS_PRETTY" | tr -cd 'A-Za-z0-9._ ()/-' | cut -c1-200)
+# The SSH host public key, so Bastion can pin it for response actions (WP-19).
+SSH_HOST_KEY=""
+if [ -r /etc/ssh/ssh_host_ed25519_key.pub ]; then
+  SSH_HOST_KEY=$(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub | head -n1)
+  echo "$SSH_HOST_KEY" | grep -Eq '^ssh-ed25519 [A-Za-z0-9+/]{68}$' || SSH_HOST_KEY=""
+fi
 
 info "requesting certificate from $URL"
 HTTP_CODE=$(curl -sS -o "$WORK/response" -w '%{http_code}' --max-time 30 \
@@ -106,6 +112,7 @@ HTTP_CODE=$(curl -sS -o "$WORK/response" -w '%{http_code}' --max-time 30 \
   -H "Content-Type: application/pkcs10" \
   -H "X-Bastion-Hostname: $HOSTNAME_REPORTED" \
   -H "X-Bastion-Os: $OS_REPORTED" \
+  -H "X-Bastion-Ssh-Host-Key: $SSH_HOST_KEY" \
   --data-binary "@$WORK/client.csr") || die "could not reach $URL"
 [ "$HTTP_CODE" = "200" ] || die "enrollment failed (HTTP $HTTP_CODE): $(head -c 300 "$WORK/response")"
 
