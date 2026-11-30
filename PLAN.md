@@ -133,7 +133,7 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 ### M4 — Response and approval (weeks 6–8)
 - [x] Playbooks and policy engine + tests
 - [x] SSH executor and server-side `bastion-action` script, undo, dry-run mode
-- [ ] Approval workflow and audit trail
+- [x] Approval workflow and audit trail
 ### M5 — UI (weeks 7–9, overlaps)
 - [ ] Incident list/detail, approve/reject, audit log view, servers and tenant settings
 - [ ] True/false-positive feedback buttons

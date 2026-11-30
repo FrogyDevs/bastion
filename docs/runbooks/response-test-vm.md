@@ -24,7 +24,7 @@ whole time, in case isolation goes wrong.
 ## Checklist
 
 Trigger an incident (for example failed logins for `mallory` from a second
-machine), then for each proposal run `actions approve --number N` and check:
+machine), then for each proposal run `proposals approve --id ID --as EMAIL --execute` (add an admin first with `user add`) and check:
 
 - [ ] Dry-run: the status is `dry_run`, nothing changed on the VM (shadow,
   files and `nft list table inet bastion` are unchanged).
