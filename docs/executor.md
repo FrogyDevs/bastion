@@ -107,3 +107,21 @@ the executor refuses any run whose proposal is not `executing`.
   the sudo hardening, uninstall, and the real `Executor` end to end, including
   a changed host key stopping it.
 - A real test VM: [runbooks/response-test-vm.md](runbooks/response-test-vm.md).
+
+## Source address of response actions
+
+Monitored servers only accept the executor key from the networks given with
+`install-response.sh --from` (and never block the `--allow` networks), so the
+address SSH connections come from must not change:
+
+- Servers elsewhere on your network see the **Bastion host's own address**
+  (Docker NATs outgoing traffic). Use that for `--from`, `--allow` and the
+  tenant's SOC networks.
+- Containers on the compose network itself (lab and tests) see the api
+  container, which keeps the fixed `API_ADDRESS` (default `172.30.10.10` in
+  `BASTION_SUBNET` `172.30.10.0/24`; change both in `deploy/.env` if that
+  subnet clashes with your LAN or VPN).
+
+If the address does change, sshd on the server logs "not from a permitted host"
+and the run fails with "Permission denied"; rerun `install-response.sh` with the
+new `--from` and update `tenant response --soc-networks`.
