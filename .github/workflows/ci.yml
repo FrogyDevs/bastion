@@ -93,3 +93,17 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  frontend-e2e:
+    runs-on: ubuntu-latest
+    # Same image as `npm run test:e2e:docker`; keep the tag in step with @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npx playwright test
+        env:
+          HOME: /root

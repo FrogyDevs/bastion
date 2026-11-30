@@ -21,6 +21,7 @@ from app.models import (
     User,
 )
 from app.queries import Page
+from app.respond.actions import ACTIONS
 
 
 class Strict(BaseModel):
@@ -168,9 +169,15 @@ class ProposalOut(BaseModel):
     run_id: uuid.UUID | None
     undo_run_id: uuid.UUID | None
     created_at: datetime
+    # From the action catalogue, for risk labels in the UI.
+    title: str
+    risk: str
+    irreversible: bool
+    undoable: bool
 
     @classmethod
     def of(cls, p: ActionProposal) -> ProposalOut:
+        spec = ACTIONS.get(p.action)
         return cls(id=p.id, incident_id=p.incident_id, server_id=p.server_id, action=p.action,
                    params=p.params, playbook=p.playbook, reason=p.reason, source=p.source,
                    status=p.status.value, decision=p.decision,
@@ -178,7 +185,11 @@ class ProposalOut(BaseModel):
                    expires_at=p.expires_at, first_approver_id=p.first_approver_id,
                    approver_id=p.approver_id, approved_at=p.approved_at,
                    rejected_by_id=p.rejected_by_id, note=p.note, run_id=p.run_id,
-                   undo_run_id=p.undo_run_id, created_at=p.created_at)  # fmt: skip
+                   undo_run_id=p.undo_run_id, created_at=p.created_at,
+                   title=spec.title if spec else p.action,
+                   risk=spec.risk.value if spec else "high",
+                   irreversible=spec.irreversible if spec else True,
+                   undoable=bool(spec and spec.undo))  # fmt: skip
 
 
 class RunOut(BaseModel):
