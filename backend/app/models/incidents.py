@@ -66,3 +66,5 @@ class Incident(IdMixin, TimestampMixin, TenantScoped, Base):
     triaged_at: Mapped[datetime | None]
     # Proposed response actions with their propose-phase policy decisions (WP-18).
     proposals: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    # True/false-positive verdict from an analyst (WP-21): verdict, note, by, at.
+    feedback: Mapped[dict[str, Any] | None] = mapped_column(JSONB)

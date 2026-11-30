@@ -79,7 +79,7 @@ def test_token_reuse_rejected_with_generic_error(client: TestClient, token: str)
     assert _post(client, token, make_csr()[0]).status_code == 200  # type: ignore[attr-defined]
     again = _post(client, token, make_csr()[0])
     assert again.status_code == 401  # type: ignore[attr-defined]
-    assert again.json() == {"detail": "enrollment token is invalid, used or expired"}  # type: ignore[attr-defined]
+    assert again.json()["error"]["message"] == "enrollment token is invalid, used or expired"  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize("auth", [None, "Basic abc", "Bearer ", "Bearer wrong-token-1234567890"])

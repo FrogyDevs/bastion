@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import enum
+import uuid
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Enum, String, UniqueConstraint
+from sqlalchemy import BigInteger, Enum, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -30,7 +32,7 @@ class UserRole(enum.StrEnum):
 class User(IdMixin, TimestampMixin, TenantScoped, Base):
     """An account that can log in to the Bastion UI for one tenant.
 
-    Password hashing and TOTP arrive with authentication in WP-21.
+    Password (argon2id) and TOTP since WP-21; see app/auth.
     """
 
     __tablename__ = "users"
@@ -44,6 +46,41 @@ class User(IdMixin, TimestampMixin, TenantScoped, Base):
     )
     password_hash: Mapped[str | None] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True, server_default="true")
+    # Login (WP-21). The TOTP secret is encrypted with the master key (SecretBox).
+    password_changed_at: Mapped[datetime | None]
+    totp_secret: Mapped[str | None] = mapped_column(Text)
+    totp_enabled: Mapped[bool] = mapped_column(default=False, server_default="false")
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)  # no code is used twice
+    failed_logins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    locked_until: Mapped[datetime | None]
+    last_login_at: Mapped[datetime | None]
+
+
+class UserSession(IdMixin, TimestampMixin, TenantScoped, Base):
+    """A logged-in browser. Only hashes of the session and CSRF tokens are stored."""
+
+    __tablename__ = "user_sessions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"),
+                                               index=True)  # fmt: skip
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    csrf_hash: Mapped[str] = mapped_column(String(64))
+    last_seen_at: Mapped[datetime]
+    expires_at: Mapped[datetime]  # absolute end; the idle timeout uses last_seen_at
+    revoked_at: Mapped[datetime | None]
+    ip: Mapped[str | None] = mapped_column(String(64))
+    user_agent: Mapped[str | None] = mapped_column(String(200))
+
+
+class LoginFailure(Base):
+    """Failed logins per client address, for throttling (not tenant data)."""
+
+    __tablename__ = "login_failures"
+    __table_args__ = (Index("ix_login_failures_ip_at", "ip", "at"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    ip: Mapped[str] = mapped_column(String(64))
+    at: Mapped[datetime]
 
 
 class Setting(IdMixin, TimestampMixin, TenantScoped, Base):

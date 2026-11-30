@@ -72,6 +72,14 @@ class ApprovalError(RuntimeError):
     """A refused request. Nothing changed except what the message says."""
 
 
+class ProposalNotFoundError(ApprovalError):
+    pass
+
+
+class NotAllowedError(ApprovalError):
+    """The user may not take this decision (not an active admin of the tenant)."""
+
+
 class InvalidTransitionError(ApprovalError):
     pass
 
@@ -121,7 +129,7 @@ def get_proposal(session: Session, tenant_id: uuid.UUID, proposal_id: uuid.UUID,
         stmt = stmt.with_for_update()
     p = session.scalars(stmt, execution_options={TENANT_OPTION: tenant_id}).one_or_none()
     if p is None:
-        raise ApprovalError("no such proposal")
+        raise ProposalNotFoundError("no such proposal")
     return p
 
 
@@ -202,7 +210,7 @@ def _admin(session: Session, tenant_id: uuid.UUID, user_id: uuid.UUID, verb: str
         execution_options={TENANT_OPTION: tenant_id},
     ).one_or_none()
     if user is None or not user.is_active or user.role != UserRole.ADMIN:
-        raise ApprovalError(f"only active admins of this tenant may {verb} actions")
+        raise NotAllowedError(f"only active admins of this tenant may {verb} actions")
     return user
 
 
@@ -404,3 +412,18 @@ def expire_proposals(session: Session, now: datetime, limit: int = 500) -> int:
         move(session, p, S.EXPIRED, actor=EXPIRY_ACTOR, reason="expired",
              expires_at=p.expires_at.isoformat())  # fmt: skip
     return len(due)
+
+
+def proposal_runs(session: Session, p: ActionProposal) -> list[ActionRun]:
+    """The proposal's action run and, if any, its undo run."""
+    ids = [i for i in (p.run_id, p.undo_run_id) if i is not None]
+    if not ids:
+        return []
+    return list(
+        session.scalars(
+            select(ActionRun)
+            .where(ActionRun.tenant_id == p.tenant_id, ActionRun.id.in_(ids))
+            .order_by(ActionRun.created_at),
+            execution_options={TENANT_OPTION: p.tenant_id},
+        )
+    )

@@ -91,6 +91,18 @@ class Settings(BaseSettings):
     # Offline enrichment databases (WP-15), written by scripts/update-enrichment.sh.
     enrich_data_dir: str = DEFAULT_ENRICH_DATA_DIR
 
+    # Admin login and the API (WP-21).
+    auth_require_totp: bool = True
+    auth_session_idle_minutes: int = Field(default=30, ge=5, le=480)
+    auth_session_absolute_hours: int = Field(default=12, ge=1, le=72)
+    auth_cookie_secure: bool = True  # only false for plain-http lab setups
+    auth_max_failures: int = Field(default=5, ge=3, le=20)  # then the account locks
+    auth_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+    auth_ip_max_failures: int = Field(default=30, ge=5, le=1000)  # per address, 15 min
+    api_rate_per_minute: int = Field(default=300, ge=10, le=10000)  # per client address
+    # Proxies whose X-Forwarded-For is believed (the UI's nginx), comma-separated CIDRs.
+    trusted_proxies: str = Field(default="127.0.0.1", pattern=r"^[0-9a-fA-F.:/, ]*$")
+
     # Reserved for the optional AI add-on (milestone M7). Read but unused in v1.
     ai_enabled: bool = False
     ai_endpoint: str | None = None
