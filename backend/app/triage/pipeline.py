@@ -13,7 +13,8 @@ from sqlalchemy.orm import Session
 from app.audit import Actor, EventType, record
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION
 from app.models import Incident
-from app.respond.pipeline import propose
+from app.respond.approvals import sync_proposals
+from app.respond.pipeline import PROPOSAL_ACTOR, as_dicts, plan_actions
 from app.respond.policy import PolicyEngine
 from app.triage.base import Triager, get_triager
 from app.triage.evidence import build_evidence
@@ -50,7 +51,9 @@ def triage_tenant(
                 previous = (incident.triage or {}).get("severity")
                 incident.triage = result.model_dump(mode="json")
                 incident.triaged_at = now
-                incident.proposals = propose(engine, incident, result.suggested_playbook)
+                planned = plan_actions(engine, incident, result.suggested_playbook)
+                incident.proposals = as_dicts(planned)
+                sync_proposals(session, tenant_id, incident, planned, now, actor=PROPOSAL_ACTOR)
                 record(
                     session,
                     tenant_id,

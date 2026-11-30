@@ -7,10 +7,13 @@ from app.models.base import Base, TenantScoped
 from app.models.core import Setting, Tenant, User, UserRole
 from app.models.events import Event, ParseStatus, RawEvent
 from app.models.incidents import OPEN_STATUSES, Incident, IncidentStatus
+from app.models.proposals import OPEN_PROPOSALS, ActionProposal, ProposalStatus
 from app.models.servers import EnrollmentToken, PkiAuthority, Server, ServerStatus
 
 __all__ = [
+    "OPEN_PROPOSALS",
     "OPEN_STATUSES",
+    "ActionProposal",
     "ActionRun",
     "ActorType",
     "Alert",
@@ -23,6 +26,7 @@ __all__ = [
     "IncidentStatus",
     "ParseStatus",
     "PkiAuthority",
+    "ProposalStatus",
     "RawEvent",
     "RunStatus",
     "Server",

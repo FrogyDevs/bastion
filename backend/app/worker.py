@@ -32,6 +32,7 @@ from app.enrich.pipeline import enrich_alerts
 from app.ingest.normalize import normalize_pending
 from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
+from app.respond.approvals import expire_proposals
 from app.triage.base import get_triager
 from app.triage.pipeline import triage_incidents
 
@@ -97,15 +98,17 @@ def apply_retention(factory: sessionmaker[Session], default_days: int) -> None:
 
 
 def detect(factory: sessionmaker[Session], ai_enabled: bool = False) -> None:
-    """Detection (WP-09), enrichment (WP-15), grouping (WP-13), then triage (WP-16)."""
+    """Detection (WP-09), enrichment (WP-15), grouping (WP-13), triage (WP-16), expiry (WP-20)."""
     with factory() as session:
         now = datetime.now(UTC)
         stats = run_detection(session, now)
         enriched = enrich_alerts(session, now)
         grouped = group_alerts(session, now)
         triaged = triage_incidents(session, now, get_triager(ai_enabled))
+        expired = expire_proposals(session, now)
         session.commit()
-    if stats.created or stats.errors or grouped.grouped_alerts or triaged.triaged or triaged.failed:
+    if (stats.created or stats.errors or grouped.grouped_alerts or triaged.triaged
+            or triaged.failed or expired):  # fmt: skip
         log.info(
             "detection run",
             extra={
@@ -118,6 +121,7 @@ def detect(factory: sessionmaker[Session], ai_enabled: bool = False) -> None:
                 "alerts_enriched": enriched.alerts,
                 "incidents_triaged": triaged.triaged,
                 "triage_failures": triaged.failed,
+                "proposals_expired": expired,
             },
         )
 

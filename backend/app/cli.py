@@ -8,7 +8,8 @@ Run inside the api container, e.g.:
   ... python -m app.cli server list --tenant alpha
   ... python -m app.cli server revoke --tenant alpha --name web1 --reason "decommissioned"
 
-Every change is written to the audit log with actor `system:cli`.
+Every change is written to the audit log with actor `system:cli`; approval decisions
+(`proposals ...`) are recorded with the admin given in `--as` as the actor.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.audit import Actor, EventType, record
@@ -29,6 +31,8 @@ from app.core.config import ConfigError, Settings, load_settings
 from app.core.db import make_engine, make_session_factory
 from app.core.keys import get_secretbox
 from app.core.repositories import SettingRepository, TenantStore
+from app.core.tenancy import TENANT_OPTION
+from app.core.users import UserError, add_user, get_user, list_users, update_user
 from app.detect.engine import (
     RULES_SETTING,
     load_rule_configs,
@@ -51,9 +55,18 @@ from app.ingest.normalize import recent_events
 from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
 from app.ingest.retention import SETTING_KEY as RETENTION_KEY
 from app.ingest.storage import server_health, unknown_by_program
-from app.models import ActionRun, IncidentStatus, Tenant
-from app.respond.executor import Executor, ExecutorError, approve, list_runs
-from app.respond.plan import ProposedAction
+from app.models import (
+    OPEN_PROPOSALS,
+    ActionProposal,
+    ActionRun,
+    IncidentStatus,
+    ProposalStatus,
+    RunStatus,
+    Tenant,
+)
+from app.respond import approvals
+from app.respond.approvals import ApprovalError, list_proposals
+from app.respond.executor import Executor, list_runs
 from app.respond.settings import response_settings, set_response_settings
 from app.respond.ssh import (
     OpenSshTransport,
@@ -172,6 +185,26 @@ def run(
     trs.add_argument("--per-hour", type=int, default=None)
     trs.add_argument("--per-server-per-hour", type=int, default=None)
     trs.add_argument("--isolate-per-hour", type=int, default=None)
+    trs.add_argument(
+        "--proposal-ttl",
+        dest="proposal_ttl_minutes",
+        type=int,
+        default=None,
+        help="minutes until an unapproved proposal expires",
+    )
+    trs.add_argument(
+        "--execute-within",
+        dest="execute_within_minutes",
+        type=int,
+        default=None,
+        help="minutes an approved action may wait before it expires",
+    )
+    trs.add_argument(
+        "--second-approval",
+        choices=["on", "off"],
+        default=None,
+        help="high-risk actions need a second admin",
+    )
 
     tk = t.add_parser("executor-key", help="the SSH public key to install for response actions")
     tk.add_argument("--tenant", required=True)
@@ -188,19 +221,43 @@ def run(
     acl = ac.add_parser("list", help="approved and executed response actions")
     acl.add_argument("--tenant", required=True)
     acl.add_argument("--incident", default=None)
-    aca = ac.add_parser("approve", help="approve one proposed action of an incident and run it")
-    aca.add_argument("--tenant", required=True)
-    aca.add_argument("--incident", required=True)
-    aca.add_argument("--number", type=int, required=True, help="as listed by 'incidents show'")
-    aca.add_argument("--confirm", action="store_true", help="needed for irreversible/high risk")
-    aca.add_argument("--no-run", action="store_true", help="only record the approval")
-    acr = ac.add_parser("run", help="run (or retry) an approved action")
-    acr.add_argument("--tenant", required=True)
-    acr.add_argument("--id", required=True)
-    acu = ac.add_parser("undo", help="run the undo action of a done action")
-    acu.add_argument("--tenant", required=True)
-    acu.add_argument("--id", required=True)
-    acu.add_argument("--confirm", action="store_true")
+
+    prp = sub.add_parser("proposals", help="the approval workflow (only admins decide)")
+    pr = prp.add_subparsers(dest="cmd", required=True)
+    prl = pr.add_parser("list", help="proposed actions and their state")
+    prl.add_argument("--tenant", required=True)
+    prl.add_argument("--incident", default=None)
+    prl.add_argument("--open", action="store_true", help="only those still awaiting a decision")
+    for name, text in (("approve", "approve (a second admin may be needed)"),
+                       ("reject", "reject with a note"),
+                       ("execute", "run an approved action (or retry a failed one)"),
+                       ("undo", "revert a done action")):  # fmt: skip
+        p = pr.add_parser(name, help=text)
+        p.add_argument("--tenant", required=True)
+        p.add_argument("--id", required=True)
+        p.add_argument("--as", dest="as_user", required=True, metavar="EMAIL",
+                       help="the admin taking this decision")  # fmt: skip
+        if name in ("approve", "undo"):
+            p.add_argument("--confirm", action="store_true", help="needed for high-risk actions")
+        if name in ("approve", "reject"):
+            p.add_argument("--note", default=None)
+        if name == "approve":
+            p.add_argument("--execute", action="store_true", help="run it right after approval")
+
+    usp = sub.add_parser("user", help="tenant accounts (admins approve actions)")
+    us = usp.add_subparsers(dest="cmd", required=True)
+    usa = us.add_parser("add")
+    usa.add_argument("--tenant", required=True)
+    usa.add_argument("--email", required=True)
+    usa.add_argument("--role", choices=["admin", "viewer"], required=True)
+    usa.add_argument("--name", default=None)
+    usu = us.add_parser("set")
+    usu.add_argument("--tenant", required=True)
+    usu.add_argument("--email", required=True)
+    usu.add_argument("--role", choices=["admin", "viewer"], default=None)
+    usu.add_argument("--active", choices=["yes", "no"], default=None)
+    usl = us.add_parser("list")
+    usl.add_argument("--tenant", required=True)
 
     sc = s.add_parser("context", help="show or set role, criticality, maintenance, admin nets")
     sc.add_argument("--tenant", required=True)
@@ -298,7 +355,31 @@ def run(
                 f"host key {ssh_cfg['host_key'] or '(not pinned: no actions)'}")  # fmt: skip
 
     if args.area == "actions":
-        return _actions_command(session, settings, tenant, args, transport)
+        incident_id = uuid.UUID(args.incident) if args.incident else None
+        return "\n".join(_run_line(r) for r in list_runs(session, tenant.id, incident_id)) or (
+            "no actions"
+        )
+
+    if args.area == "proposals":
+        return _proposals_command(session, settings, tenant, args, transport)
+
+    if args.area == "user":
+        try:
+            if args.cmd == "add":
+                u = add_user(session, tenant.id, args.email, role=args.role, actor=CLI_ACTOR,
+                             display_name=args.name)  # fmt: skip
+            elif args.cmd == "set":
+                active = None if args.active is None else args.active == "yes"
+                u = update_user(session, tenant.id, args.email, actor=CLI_ACTOR, role=args.role,
+                                active=active)  # fmt: skip
+            else:
+                return "email\trole\tactive\n" + "\n".join(
+                    f"{x.email}\t{x.role.value}\t{x.is_active}"
+                    for x in list_users(session, tenant.id)
+                )
+        except UserError as exc:
+            raise CliError(str(exc)) from None
+        return f"{u.email}\t{u.role.value}\tactive={u.is_active}\t{u.id}"
 
     if args.area == "server" and args.cmd == "context":
         server_id = _server_id(session, tenant, args.name)
@@ -446,7 +527,7 @@ def run(
             "flags: " + (", ".join((incident.enrichment or {}).get("flags", [])) or "-"),
             *_ip_lines(incident.enrichment or {}),
             *_triage_lines(incident.triage),
-            *_proposal_lines(incident.proposals),
+            *_proposal_lines(list_proposals(session, tenant.id, incident_id=incident.id)),
             "alerts:",
         ]
         for a in alerts:
@@ -504,6 +585,11 @@ def _response_command(session: Session, tenant: Tenant, args: argparse.Namespace
         raw = getattr(args, key)
         if raw is not None:
             changes[key] = [n.strip() for n in raw.split(",") if n.strip()]
+    for key in ("proposal_ttl_minutes", "execute_within_minutes"):
+        if getattr(args, key) is not None:
+            changes[key] = getattr(args, key)
+    if args.second_approval is not None:
+        changes["second_approval"] = args.second_approval == "on"
     names = ("per_hour", "per_server_per_hour", "isolate_per_hour")
     limits = {k: getattr(args, k) for k in names if getattr(args, k) is not None}
     if limits:
@@ -526,22 +612,28 @@ def _response_command(session: Session, tenant: Tenant, args: argparse.Namespace
             f"  SOC networks: {', '.join(map(str, cfg.soc_networks)) or 'none'}",
             f"  rate limits: {lim.per_hour}/h per tenant, {lim.per_server_per_hour}/h per server, "
             f"{lim.isolate_per_hour}/h isolations",
+            f"  approvals: proposals expire after {cfg.proposal_ttl_minutes} min, approved actions "
+            f"after {cfg.execute_within_minutes} min; second admin for high-risk: "
+            f"{'on' if cfg.second_approval else 'off'}",
         ]
     )
 
 
-def _proposal_lines(proposals: list[dict[str, Any]] | None) -> list[str]:
-    """Proposed actions with their policy decision (nothing runs from here)."""
+def _proposal_line(p: ActionProposal) -> str:
+    params = " ".join(f"{k}={_printable(str(v), 80)}" for k, v in p.params.items())
+    decision = _printable(str((p.decision or {}).get("reason", "?")), 160)
+    flags = "".join((" [confirm]" if p.needs_confirmation else "",
+                     " [2 admins]" if p.needs_second else ""))  # fmt: skip
+    return (f"{p.id}\t{p.status.value}\t{p.action} {params}\tserver {p.server_id}\t"
+            f"until {p.expires_at:%Y-%m-%d %H:%M}\t{decision}{flags}")  # fmt: skip
+
+
+def _proposal_lines(proposals: list[ActionProposal]) -> list[str]:
+    """Proposed actions with their state and policy decision (nothing runs from here)."""
     if not proposals:
         return []
-    out = ["proposed actions (not run; approve with 'actions approve --number N'):"]
-    for n, p in enumerate(proposals, start=1):
-        params = " ".join(
-            f"{k}={_printable(str(v), 80)}" for k, v in (p.get("params") or {}).items()
-        )
-        decision = (p.get("decision") or {}).get("reason", "?")
-        out.append(f"  {n}. {p.get('action')} {params} on {p.get('server_id')}: {decision}")
-    return out
+    return ["proposed actions (decide with 'proposals approve|reject --id ID --as EMAIL'):",
+            *(f"  {_proposal_line(p)}" for p in proposals)]  # fmt: skip
 
 
 def _run_line(run: ActionRun) -> str:
@@ -552,37 +644,51 @@ def _run_line(run: ActionRun) -> str:
             f"attempts {run.attempts}{undo}{extra}")  # fmt: skip
 
 
-def _actions_command(session: Session, settings: Settings, tenant: Tenant,
-                     args: argparse.Namespace, transport: Transport | None) -> str:  # fmt: skip
+def _tenant_run(session: Session, tenant: Tenant, run_id: uuid.UUID) -> ActionRun | None:
+    return session.scalars(
+        select(ActionRun).where(ActionRun.id == run_id, ActionRun.tenant_id == tenant.id),
+        execution_options={TENANT_OPTION: tenant.id},
+    ).one_or_none()
+
+
+def _proposals_command(session: Session, settings: Settings, tenant: Tenant,
+                       args: argparse.Namespace, transport: Transport | None) -> str:  # fmt: skip
     if args.cmd == "list":
         incident_id = uuid.UUID(args.incident) if args.incident else None
-        return "\n".join(_run_line(r) for r in list_runs(session, tenant.id, incident_id)) or (
-            "no actions"
-        )
+        rows = list_proposals(session, tenant.id, incident_id=incident_id,
+                              statuses=OPEN_PROPOSALS if args.open else None)  # fmt: skip
+        return "\n".join(_proposal_line(p) for p in rows) or "no proposals"
+    try:
+        user = get_user(session, tenant.id, args.as_user)
+    except UserError as exc:
+        raise CliError(str(exc)) from None
+    pid = uuid.UUID(args.id)
     executor = Executor(session, get_secretbox(settings), transport or OpenSshTransport())
     try:
         if args.cmd == "approve":
-            incident, _ = incident_with_alerts(session, tenant.id, uuid.UUID(args.incident))
-            proposals = incident.proposals or []
-            if not 1 <= args.number <= len(proposals):
-                raise CliError(f"incident has {len(proposals)} proposed action(s)")
-            p = proposals[args.number - 1]
-            proposed = ProposedAction(str(p["action"]), dict(p.get("params") or {}),
-                                      uuid.UUID(str(p["server_id"])), source="user")  # fmt: skip
-            run = approve(session, tenant.id, incident, proposed, actor=CLI_ACTOR,
-                          confirmed=args.confirm)  # fmt: skip
-            if not args.no_run:
-                run = executor.run(tenant.id, run.id, actor=CLI_ACTOR)
-        elif args.cmd == "run":
-            run = executor.run(tenant.id, uuid.UUID(args.id), actor=CLI_ACTOR)
+            p = approvals.approve(session, tenant.id, pid, user_id=user.id,
+                                  confirmed=args.confirm, note=args.note)  # fmt: skip
+            if args.execute and p.status == ProposalStatus.APPROVED:
+                p = approvals.execute(session, tenant.id, pid, user_id=user.id, executor=executor)
+        elif args.cmd == "reject":
+            p = approvals.reject(session, tenant.id, pid, user_id=user.id, note=args.note)
+        elif args.cmd == "execute":
+            p = approvals.execute(session, tenant.id, pid, user_id=user.id, executor=executor)
         else:
-            run = executor.undo(tenant.id, uuid.UUID(args.id), actor=CLI_ACTOR,
-                                confirmed=args.confirm)  # fmt: skip
-    except ExecutorError as exc:
+            p = approvals.undo(session, tenant.id, pid, user_id=user.id, executor=executor,
+                               confirmed=args.confirm)  # fmt: skip
+    except ApprovalError as exc:
+        session.commit()  # keep what happened before the refusal (expiry, audit entries)
         raise CliError(str(exc)) from None
-    lines = [_run_line(run)]
-    if run.result:
-        lines.append(f"  server said: {_printable(str(run.result.get('message', '')), 200)}")
+    lines = [_proposal_line(p)]
+    for run_id in (p.run_id, p.undo_run_id):
+        run = _tenant_run(session, tenant, run_id) if run_id else None
+        if run is not None and run.status != RunStatus.APPROVED:
+            lines.append(f"  run {_run_line(run)}")
+            if run.result:
+                lines.append(
+                    f"  server said: {_printable(str(run.result.get('message', '')), 200)}"
+                )
     return "\n".join(lines)
 
 

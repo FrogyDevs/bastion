@@ -18,7 +18,8 @@
   undo data itself stays on the server (/var/lib/bastion).
 - Every step is audited: approved, started, executed or failed, undone.
 
-WP-20 builds the full proposal/approval state machine on top of `approve()`.
+The approval workflow (WP-20, app/respond/approvals.py) is the only way in: a run
+executes only while its proposal is `executing`.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ from app.audit import Actor, EventType, record
 from app.core.redaction import redact
 from app.core.secretbox import SecretBox, SecretBoxError
 from app.core.tenancy import TENANT_OPTION
-from app.models import ActionRun, Incident, RunStatus, Server
+from app.models import ActionProposal, ActionRun, Incident, ProposalStatus, RunStatus, Server
 from app.respond.actions import ACTIONS, validate_params
 from app.respond.plan import ProposedAction
 from app.respond.policy import AllowedAction, PolicyBypassError, PolicyEngine
@@ -236,6 +237,7 @@ class Executor:
                 raise ExecutorError("this action is already running")
         elif run.status not in (RunStatus.APPROVED, RunStatus.FAILED):
             return run  # done, noop, dry_run, partial or undone: never run twice
+        self._require_proposal(run)
         incident = _load(self.session, Incident, tenant_id, run.incident_id)
         if incident is None:
             raise ExecutorError("incident not found")
@@ -275,6 +277,20 @@ class Executor:
                            confirmed=confirmed, undo_of=original.id)  # fmt: skip
         return self.run(tenant_id, undo_run.id, actor=actor)
 
+    def _require_proposal(self, run: ActionRun) -> None:
+        """Runs belong to the approval workflow (WP-20): an action runs only while its
+        proposal is `executing`; an undo only while the original proposal is `done`."""
+        own, wanted = (run.id, ProposalStatus.EXECUTING) if run.undo_of is None else (
+            run.undo_of, ProposalStatus.DONE)  # fmt: skip
+        p = self.session.scalars(
+            select(ActionProposal).where(ActionProposal.tenant_id == run.tenant_id,
+                                         ActionProposal.run_id == own),
+            execution_options={TENANT_OPTION: run.tenant_id},
+        ).one_or_none()  # fmt: skip
+        if p is None or p.status != wanted:
+            raise ExecutorError("only actions approved through the approval workflow run "
+                                f"(proposal is {p.status if p else 'missing'})")  # fmt: skip
+
     # --- the one place that talks to servers ---------------------------------------------------
     def execute(self, grant: AllowedAction, run: ActionRun, *, actor: Actor) -> ActionRun:
         if not isinstance(grant, AllowedAction):
@@ -292,6 +308,7 @@ class Executor:
             raise PolicyBypassError("the policy grant does not match this action run")
         if run.status not in (RunStatus.APPROVED, RunStatus.FAILED, RunStatus.RUNNING):
             raise ExecutorError(f"action run is {run.status}")
+        self._require_proposal(run)
 
         server: Server | None = _load(self.session, Server, run.tenant_id, run.server_id)
         if server is None:
