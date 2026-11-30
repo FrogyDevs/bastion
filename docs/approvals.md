@@ -44,7 +44,7 @@ states enforces it). If triage runs again:
 | Optional second admin | with `second_approval` on (off by default), those same actions need a second, **different** admin: the first approval moves the proposal to `pending_second`. The setting is read again at execution: if it was switched on after a single approval, the proposal goes back to `pending_second` instead of running. |
 | Only via the workflow | the executor runs an action run only while its proposal is `executing`, and an undo only while the original proposal is `done`. A run created any other way, or for a rejected or expired proposal, is refused. |
 | Stale runs | a proposal stuck in `executing` for more than 15 minutes (a crashed process) is marked `failed` on the next execute and may be retried; server actions are idempotent. |
-| Undo | allowed for `done` proposals at any time (no expiry), still through the policy engine; `undone` only once the server confirms. |
+| Undo | allowed for `done` proposals at any time (no expiry, no rate limit), still through every other policy check; `undone` only once the server confirms. |
 
 Execution and undo are started by an admin (the CLI now, the API in WP-21).
 Nothing runs automatically after approval unless the caller asks
