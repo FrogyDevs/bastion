@@ -72,11 +72,8 @@ Executor.run() ──┴─▶ PolicyEngine.authorize()  ── denied ──▶
 python -m app.cli tenant executor-key --tenant <slug> [--rotate]   # public key + install line
 python -m app.cli server ssh --tenant <slug> --name web1 --host 10.0.0.5 [--port 22] \
        [--host-key "$(cat /etc/ssh/ssh_host_ed25519_key.pub)"]
-python -m app.cli incidents show --tenant <slug> --id <incident>     # numbered proposals
-python -m app.cli actions approve --tenant <slug> --incident <id> --number 1 [--confirm] [--no-run]
-python -m app.cli actions run  --tenant <slug> --id <run>              # run or retry
-python -m app.cli actions undo --tenant <slug> --id <run> [--confirm]
 python -m app.cli actions list --tenant <slug> [--incident <id>]
+# approve, execute and undo go through the approval workflow: see approvals.md
 ```
 
 On the server (as root, from a copy of `server-kit/`):
@@ -86,8 +83,8 @@ sh install-response.sh --public-key "ssh-ed25519 AAAA… bastion-executor" \
    --allow <bastion address>/32 [--allow <admin network>] [--from <bastion address>/32]
 ```
 
-`actions approve` is the minimal approval path until WP-20 adds the proposal
-state machine (expiry, second approver, API) on top of `approve()`.
+Runs are created and started only by the approval workflow ([approvals.md](approvals.md)):
+the executor refuses any run whose proposal is not `executing`.
 
 ## Tests
 

@@ -85,6 +85,8 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `response.action_executed` | the server answered done, noop, dry_run or partial |
 | `response.action_failed` | policy denied it at execution, setup failed (no host key, no executor key) or the server/ssh failed (stage, error) |
 | `response.action_undone` | a done action was reverted by its undo action |
+| `response.proposal_created` | the planner stored a new proposal (WP-20; incident, server, action, params, allowed, expires at) |
+| `response.proposal_status` | every proposal transition (from, to, reason; approver, run, execute-before, note where relevant) |
 | `response.executor_key_created` | a tenant's executor SSH key was created or rotated (fingerprints only) |
 | `server.ssh_changed` | a server's SSH address, port or pinned host key changed (old and new, host key as fingerprint) |
 | `settings.changed` | a tenant setting changes (key, old, new), e.g. `retention_days` |

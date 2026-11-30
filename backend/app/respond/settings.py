@@ -37,6 +37,11 @@ class ResponseSettings(BaseModel):
     # Where this Bastion installation reaches servers from (receiver, executor).
     soc_networks: tuple[IPvAnyNetwork, ...] = ()
     rate_limits: RateLimits = RateLimits()
+    # Approval workflow (WP-20): unapproved proposals expire, approved ones must run soon.
+    proposal_ttl_minutes: int = Field(default=1440, ge=5, le=10080)
+    execute_within_minutes: int = Field(default=60, ge=1, le=1440)
+    # High-risk or irreversible actions need a second, different admin.
+    second_approval: bool = False
 
     def public(self) -> dict[str, Any]:
         return self.model_dump(mode="json")

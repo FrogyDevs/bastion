@@ -43,6 +43,8 @@ class EventType(enum.StrEnum):
     ACTION_EXECUTED = "response.action_executed"  # done, noop, dry_run or partial
     ACTION_FAILED = "response.action_failed"
     ACTION_UNDONE = "response.action_undone"
+    PROPOSAL_CREATED = "response.proposal_created"
+    PROPOSAL_STATUS = "response.proposal_status"  # every state transition, with from and to
     EXECUTOR_KEY_CREATED = "response.executor_key_created"
     SERVER_SSH_CHANGED = "server.ssh_changed"
 

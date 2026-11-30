@@ -8,6 +8,7 @@ import json
 import os
 import uuid
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,16 @@ from app.audit import Actor, EventType
 from app.core.config import Settings
 from app.core.secretbox import SecretBox, SecretBoxError
 from app.core.tenancy import TENANT_OPTION
-from app.models import ActionRun, AuditEntry, Incident, IncidentStatus, RunStatus, Server
+from app.models import (
+    ActionProposal,
+    ActionRun,
+    AuditEntry,
+    Incident,
+    IncidentStatus,
+    ProposalStatus,
+    RunStatus,
+    Server,
+)
 from app.respond.executor import Executor, ExecutorError, approve, interpret
 from app.respond.plan import ProposedAction
 from app.respond.policy import AllowedAction, PolicyBypassError, PolicyEngine
@@ -116,10 +126,33 @@ def world(db_session: Session, tenants: TwoTenants, box: SecretBox) -> World:
 
 def _approve(session: Session, w: World, action: str = "block_ip", *, confirmed: bool = False,
              **params: Any) -> ActionRun:  # fmt: skip
+    """An approved run whose proposal is `executing`, as the approval workflow leaves it."""
     params = params or ({"ip": ATTACKER} if action in ("block_ip", "unblock_ip") else {})
-    return approve(session, w.server.tenant_id, w.incident,
-                   ProposedAction(action, params, w.server.id), actor=ADMIN,
-                   confirmed=confirmed)  # fmt: skip
+    pa = ProposedAction(action, params, w.server.id)
+    run = approve(session, w.server.tenant_id, w.incident, pa, actor=ADMIN, confirmed=confirmed)
+    _link(session, run, ProposalStatus.EXECUTING)
+    return run
+
+
+def _link(session: Session, run: ActionRun, status: ProposalStatus) -> ActionProposal:
+    p = ActionProposal(
+        tenant_id=run.tenant_id, incident_id=run.incident_id, server_id=run.server_id,
+        action=run.action, params=run.params, key=uuid.uuid4().hex, reason="", source="rules",
+        status=status, needs_confirmation=False, needs_second=False, confirmed=run.confirmed,
+        expires_at=datetime.now(UTC) + timedelta(hours=1), run_id=run.id,
+    )  # fmt: skip
+    session.add(p)
+    session.flush()
+    return p
+
+
+def _mark(session: Session, run: ActionRun, status: ProposalStatus) -> None:
+    p = session.scalars(
+        select(ActionProposal).where(ActionProposal.run_id == run.id),
+        execution_options={TENANT_OPTION: run.tenant_id},
+    ).one()
+    p.status = status
+    session.flush()
 
 
 def _events(session: Session, tenant_id: uuid.UUID, target: str | None = None) -> list[str]:
@@ -171,6 +204,37 @@ def test_nothing_runs_without_an_approved_record(db_session: Session, world: Wor
     with pytest.raises(ExecutorError):
         world.executor.run(world.server.tenant_id, uuid.uuid4(), actor=ADMIN)
     assert world.transport.calls == []
+
+
+@pytest.mark.parametrize(
+    "status", [None, *(s for s in ProposalStatus if s != ProposalStatus.EXECUTING)]
+)
+def test_runs_only_while_the_proposal_is_executing(
+    db_session: Session, world: World, status: ProposalStatus | None
+) -> None:
+    """An approved run alone is not enough: the approval workflow must have started it."""
+    pa = ProposedAction("block_ip", {"ip": ATTACKER}, world.server.id)
+    run = approve(db_session, world.server.tenant_id, world.incident, pa, actor=ADMIN)
+    if status is not None:
+        _link(db_session, run, status)
+    with pytest.raises(ExecutorError, match="approval workflow"):
+        world.executor.run(run.tenant_id, run.id, actor=ADMIN)
+    engine = PolicyEngine(db_session, run.tenant_id)
+    _, grant = engine.authorize(world.incident, pa, actor=ADMIN)
+    assert grant is not None
+    with pytest.raises(ExecutorError, match="approval workflow"):
+        world.executor.execute(grant, run, actor=ADMIN)
+    assert world.transport.calls == [] and run.status == RunStatus.APPROVED
+
+
+def test_undo_runs_only_while_the_original_proposal_is_done(
+    db_session: Session, world: World
+) -> None:
+    run = world.executor.run(world.server.tenant_id, _approve(db_session, world).id, actor=ADMIN)
+    assert run.status == RunStatus.DONE  # proposal still "executing", not "done"
+    with pytest.raises(ExecutorError, match="approval workflow"):
+        world.executor.undo(run.tenant_id, run.id, actor=ADMIN)
+    assert len(world.transport.calls) == 1
 
 
 def test_executor_accepts_only_policy_grants(db_session: Session, world: World) -> None:
@@ -327,6 +391,7 @@ def test_server_output_is_redacted_and_capped(db_session: Session, world: World)
 # --- undo ------------------------------------------------------------------------------------
 def test_undo_reverts_a_done_action(db_session: Session, world: World) -> None:
     run = world.executor.run(world.server.tenant_id, _approve(db_session, world).id, actor=ADMIN)
+    _mark(db_session, run, ProposalStatus.DONE)
     undo = world.executor.undo(run.tenant_id, run.id, actor=ADMIN)
     assert undo.action == "unblock_ip" and undo.status == RunStatus.DONE
     assert undo.undo_of == run.id and run.status == RunStatus.UNDONE
@@ -339,6 +404,7 @@ def test_undo_reverts_a_done_action(db_session: Session, world: World) -> None:
 
 def test_undo_works_on_closed_incidents(db_session: Session, world: World) -> None:
     run = world.executor.run(world.server.tenant_id, _approve(db_session, world).id, actor=ADMIN)
+    _mark(db_session, run, ProposalStatus.DONE)
     world.incident.status = IncidentStatus.RESOLVED
     assert world.executor.undo(run.tenant_id, run.id, actor=ADMIN).status == RunStatus.DONE
 
@@ -502,7 +568,7 @@ def test_openssh_transport_refuses_unsafe_targets() -> None:
 
 
 # --- CLI -------------------------------------------------------------------------------------
-def test_cli_flow_key_ssh_approve_list_undo(
+def test_cli_executor_key_and_server_ssh(
     db_session: Session,
     tenants: TwoTenants,
     world: World,
@@ -511,7 +577,6 @@ def test_cli_flow_key_ssh_approve_list_undo(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from app import cli
-    from app.respond.pipeline import propose
 
     monkeypatch.setattr(cli, "get_secretbox", lambda _s: box)
     slug = tenants.a.slug
@@ -526,20 +591,3 @@ def test_cli_flow_key_ssh_approve_list_undo(
     assert "198.51.100.10:2200" in ssh_out and key_fingerprint(HOST_KEY) in ssh_out
     with pytest.raises(cli.CliError):
         run("server", "ssh", "--tenant", slug, "--name", world.server.name, "--host=-oX=y")
-
-    engine = PolicyEngine(db_session, tenants.a.id)
-    world.incident.proposals = propose(engine, world.incident, "account_takeover")
-    shown = run("incidents", "show", "--tenant", slug, "--id", str(world.incident.id))
-    assert "  1. block_ip ip=203.0.113.66" in shown
-    out = run("actions", "approve", "--tenant", slug, "--incident", str(world.incident.id),
-              "--number", "1")  # fmt: skip
-    assert "\tdone\tblock_ip ip=203.0.113.66" in out
-    assert world.transport.calls[-1][1] == f"block_ip {ATTACKER}"
-    run_id = out.split("\t")[0]
-    assert run_id in run("actions", "list", "--tenant", slug)
-    assert run("actions", "list", "--tenant", tenants.b.slug) == "no actions"
-    undo = run("actions", "undo", "--tenant", slug, "--id", run_id)
-    assert "unblock_ip" in undo and f"undo of {run_id}" in undo
-    with pytest.raises(cli.CliError):
-        run("actions", "approve", "--tenant", slug, "--incident", str(world.incident.id),
-            "--number", "99")  # fmt: skip

@@ -11,8 +11,8 @@ from typing import Any
 
 from app.audit import Actor
 from app.models import Incident
-from app.respond.plan import PlaybookPlanner
-from app.respond.policy import PolicyEngine
+from app.respond.plan import PlaybookPlanner, ProposedAction
+from app.respond.policy import Decision, PolicyEngine
 from app.respond.proposals import RULE_PLAYBOOK, Proposal
 
 PROPOSAL_ACTOR = Actor.system("response")
@@ -30,15 +30,25 @@ def voters(playbook: str, rows: list[tuple[str, dict[str, Any], Any, int]]) -> t
     return tuple(sorted(picked or every))
 
 
-def propose(
+def plan_actions(
     engine: PolicyEngine, incident: Incident, playbook: str | None, *, actor: Actor = PROPOSAL_ACTOR
-) -> list[dict[str, Any]]:
+) -> list[tuple[ProposedAction, Decision]]:
     if playbook is None:
         return []
     rows = engine.alert_rows(incident)
     proposal = Proposal(playbook, "", voters(playbook, rows))
-    out = []
-    for pa in PlaybookPlanner().plan(proposal, engine.targets(incident)):
-        decision = engine.evaluate(incident, pa, phase="propose", actor=actor)
-        out.append({**pa.public(), "decision": decision.public()})
-    return out
+    return [
+        (pa, engine.evaluate(incident, pa, phase="propose", actor=actor))
+        for pa in PlaybookPlanner().plan(proposal, engine.targets(incident))
+    ]
+
+
+def as_dicts(planned: list[tuple[ProposedAction, Decision]]) -> list[dict[str, Any]]:
+    """The plan as stored on the incident (shown with the incident)."""
+    return [{**pa.public(), "decision": d.public()} for pa, d in planned]
+
+
+def propose(
+    engine: PolicyEngine, incident: Incident, playbook: str | None, *, actor: Actor = PROPOSAL_ACTOR
+) -> list[dict[str, Any]]:
+    return as_dicts(plan_actions(engine, incident, playbook, actor=actor))

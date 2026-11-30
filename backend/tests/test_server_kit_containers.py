@@ -299,40 +299,60 @@ def test_uninstall_refuses_while_state_is_pending(box: Box) -> None:
 
 # --- the real executor against the container ---------------------------------------------------
 def test_executor_end_to_end(box: Box, db_session: Any, tenants: Any) -> None:
+    """Proposal -> admin approval -> executor -> real sshd + bastion-action -> undo."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
     from app.audit import Actor
     from app.core.secretbox import SecretBox
-    from app.models import RunStatus
-    from app.respond.executor import Executor, approve
-    from app.respond.plan import ProposedAction
+    from app.core.tenancy import TENANT_OPTION
+    from app.core.users import add_user
+    from app.models import ActionRun, ProposalStatus, RunStatus
+    from app.respond import approvals
+    from app.respond.executor import Executor
+    from app.respond.pipeline import plan_actions
+    from app.respond.policy import PolicyEngine
     from app.respond.ssh import configure_server_ssh, ensure_executor_key
     from tests.test_policy import _enable, _incident
     from tests.test_storage import _active_server
 
-    admin = Actor.user("admin@example.test")
+    t = tenants.a.id
+    admin = Actor.system("test")
     secretbox = SecretBox(b"c" * 32)
-    server = _active_server(db_session, tenants.a.id)
+    server = _active_server(db_session, t)
     configure_server_ssh(db_session, server, actor=admin, host=box.ip, host_key=box.host_key)
     incident = _incident(db_session, server, ("R02", {"src_ip": ATTACKER, "user": "alice"}))
-    _enable(db_session, tenants.a.id, soc_networks=[f"{box.gateway}/32"])
-    key = ensure_executor_key(db_session, secretbox, tenants.a.id, actor=admin)
+    _enable(db_session, t, soc_networks=[f"{box.gateway}/32"])
+    key = ensure_executor_key(db_session, secretbox, t, actor=admin)
     box.install(key.public_key)
     executor = Executor(db_session, secretbox, OpenSshTransport(connect_timeout=5),
                         commit=db_session.flush)  # fmt: skip
+    alice = add_user(db_session, t, "alice@a.example", role="admin", actor=admin)
+    planned = plan_actions(PolicyEngine(db_session, t), incident, "account_takeover")
+    proposals = {p.action: p for p in approvals.sync_proposals(
+        db_session, t, incident, planned, datetime.now(UTC), actor=admin)}  # fmt: skip
 
-    run = approve(db_session, tenants.a.id, incident,
-                  ProposedAction("block_ip", {"ip": ATTACKER}, server.id), actor=admin)  # fmt: skip
-    run = executor.run(tenants.a.id, run.id, actor=admin)
-    assert run.status == RunStatus.DONE, run.error
+    def run_of(run_id: Any) -> ActionRun:
+        return db_session.scalars(select(ActionRun).where(ActionRun.id == run_id),
+                                  execution_options={TENANT_OPTION: t}).one()  # type: ignore[no-any-return]  # fmt: skip
+
+    block = proposals["block_ip"]
+    approvals.approve(db_session, t, block.id, user_id=alice.id)
+    block = approvals.execute(db_session, t, block.id, user_id=alice.id, executor=executor)
+    run = run_of(block.run_id)
+    assert block.status == ProposalStatus.DONE and run.status == RunStatus.DONE, run.error
     assert run.snapshot == {"blocked": False} and nft_has(box, ATTACKER)
-    undo = executor.undo(tenants.a.id, run.id, actor=admin)
-    assert undo.status == RunStatus.DONE and run.status == RunStatus.UNDONE
+    block = approvals.undo(db_session, t, block.id, user_id=alice.id, executor=executor)
+    assert block.status == ProposalStatus.UNDONE and run.status == RunStatus.UNDONE
     assert not nft_has(box, ATTACKER)
 
     # A changed host key stops everything before a command is sent.
     _, other = new_key()
     configure_server_ssh(db_session, server, actor=admin, host_key=other)
-    lock_user = ProposedAction("lock_user", {"user": "alice"}, server.id)
-    lock = approve(db_session, tenants.a.id, incident, lock_user, actor=admin)
-    lock = executor.run(tenants.a.id, lock.id, actor=admin)
-    assert lock.status == RunStatus.FAILED and "ssh failed" in (lock.error or "")
+    lock = proposals["lock_user"]
+    approvals.approve(db_session, t, lock.id, user_id=alice.id)
+    lock = approvals.execute(db_session, t, lock.id, user_id=alice.id, executor=executor)
+    assert lock.status == ProposalStatus.FAILED
+    assert "ssh failed" in (run_of(lock.run_id).error or "")
     assert _shadow(box)[7] != "1"
