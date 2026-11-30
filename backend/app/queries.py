@@ -11,6 +11,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.core.tenancy import TENANT_OPTION
+from app.detect.base import Severity
 from app.models import Alert, AuditEntry, Incident, IncidentStatus, Server
 
 MAX_LIMIT = 200
@@ -36,13 +37,33 @@ def page(session: Session, stmt: Select[Any], tenant_id: uuid.UUID, *, limit: in
     return Page(items, int(total or 0), limit, offset)
 
 
+def _incident_order(sort: str) -> tuple[Any, ...]:
+    # Postgres orders the enum by declaration: low < medium < high < critical.
+    tail = (Incident.last_seen.desc(), Incident.id)
+    match sort:
+        case "first_seen":
+            return (Incident.first_seen.desc(), Incident.id)
+        case "severity":
+            return (Incident.severity.desc(), *tail)
+        case "alerts":
+            return (Incident.alert_count.desc(), *tail)
+        case _:
+            return tail
+
+
 def incidents(session: Session, tenant_id: uuid.UUID, *,
-              statuses: Sequence[IncidentStatus] | None = None, limit: int = 50,
+              statuses: Sequence[IncidentStatus] | None = None,
+              severities: Sequence[Severity] | None = None, user: str | None = None,
+              sort: str = "last_seen", limit: int = 50,
               offset: int = 0) -> Page[Incident]:  # fmt: skip
     stmt = select(Incident).where(Incident.tenant_id == tenant_id)
     if statuses:
         stmt = stmt.where(Incident.status.in_(list(statuses)))
-    stmt = stmt.order_by(Incident.last_seen.desc(), Incident.id)
+    if severities:
+        stmt = stmt.where(Incident.severity.in_(list(severities)))
+    if user:
+        stmt = stmt.where(Incident.entities["users"].contains([user]))
+    stmt = stmt.order_by(*_incident_order(sort))
     return page(session, stmt, tenant_id, limit=limit, offset=offset)
 
 

@@ -577,3 +577,37 @@ def test_invalid_incident_transition_is_a_conflict(env: Env) -> None:
     assert env.client.post(url, json={"status": "resolved"}, headers=csrf).status_code == 200
     r = env.client.post(url, json={"status": "new"}, headers=csrf)
     assert r.status_code == 409 and r.json()["error"]["code"] == "conflict"
+
+
+def test_incident_filters_sorting_and_evidence(env: Env) -> None:
+    _as(env, env.admin)
+    sev = env.incident.severity.value
+    other = "low" if sev != "low" else "high"
+
+    def total(**params: Any) -> int:
+        r = env.client.get("/incidents", params=params)
+        assert r.status_code == 200, r.text
+        return int(r.json()["total"])
+
+    assert total(user="deploy") == 1 and total(user="nobody") == 0
+    assert total(severity=sev) == 1 and total(severity=other) == 0
+    assert total(severity=[sev, other], status="new") == 1
+    for sort in ("last_seen", "first_seen", "severity", "alerts"):
+        assert total(sort=sort) == 1
+    assert env.client.get("/incidents", params={"sort": "id; drop"}).status_code == 422
+    ev = env.client.get(f"/incidents/{env.incident.id}/evidence").json()
+    assert ev["incident"]["id"] == str(env.incident.id) and ev["alerts"]
+    assert "untrusted" in ev["notice"].lower()
+
+
+def test_proposals_carry_risk_labels(env: Env) -> None:
+    _as(env, env.viewer)
+    by_action = {p["action"]: p for p in env.client.get("/proposals").json()}
+    assert by_action["block_ip"]["risk"] == "low" and by_action["block_ip"]["undoable"]
+    kill = by_action["kill_sessions"]
+    assert kill["needs_confirmation"] and kill["title"] and not kill["undoable"]
+
+
+def test_evidence_is_tenant_scoped(env: Env) -> None:
+    _as(env, env.other)
+    assert env.client.get(f"/incidents/{env.incident.id}/evidence").status_code == 404
