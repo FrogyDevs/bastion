@@ -66,7 +66,7 @@ reason shown.
 | `response_disabled` | response is off for the tenant (the default) |
 | `incident_closed` | executing on a resolved or false-positive incident (undo actions are still allowed) |
 | `confirmation_required` | executing an irreversible or high-risk action without explicit confirmation |
-| `rate_limited` | more than the hourly limit of executed actions per tenant (10), per server (5) or isolations (1) |
+| `rate_limited` | more than the hourly limit of executed actions per tenant (10), per server (5) or isolations (1). Undo actions are exempt and do not count: restoring access is never blocked by a limit meant to stop runaway containment |
 
 Rate limits count non-dry-run, allowed execute-phase decisions in the audit
 log over the last hour.

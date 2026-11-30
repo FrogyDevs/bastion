@@ -18,7 +18,8 @@ reason shown:
   response_disabled                        tenant switch, off by default
   incident_closed                          (execute) resolved or false-positive incidents
   confirmation_required                    (execute) irreversible or high-risk actions
-  rate_limited                             (execute) per tenant, per server, isolations
+  rate_limited                             (execute) per tenant, per server, isolations;
+                                           undo actions are exempt and not counted
 
 Every decision, allowed or denied, is written to the audit log.
 Decisions are deterministic: the same inputs and the same audit history give
@@ -56,6 +57,9 @@ ALWAYS_PROTECTED: tuple[Network, ...] = tuple(
 )  # fmt: skip
 USER_TARGETS = {"user", "ssh_key"}
 BLOCKING = {"block_ip"}
+# Undo actions restore access: never rate-limited and not counted (they still pass every
+# other check and need an admin).
+UNDO_ACTIONS = tuple(sorted(a.id for a in ACTIONS.values() if a.undo_of is not None))
 ACTIVE_SERVER = {ServerStatus.ACTIVE, ServerStatus.SILENT}
 
 TEXT = {
@@ -197,6 +201,7 @@ class PolicyEngine:
             p["phase"].astext == "execute",
             p["allowed"].as_boolean().is_(True),
             p["dry_run"].as_boolean().is_(False),
+            p["action"].astext.notin_(UNDO_ACTIONS),
         ]
         if server is not None:
             conds.append(p["server"].astext == server)
@@ -252,7 +257,7 @@ class PolicyEngine:
                 failed.append(Check("incident_closed", incident.status.value))
             if spec.needs_confirmation and not confirmed:
                 failed.append(Check("confirmation_required"))
-            if not failed and not self.settings.dry_run:
+            if not failed and not self.settings.dry_run and spec.undo_of is None:
                 limits = self.settings.rate_limits
                 sid = str(proposed.server_id)
                 if self._executed_last_hour() >= limits.per_hour:

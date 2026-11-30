@@ -334,6 +334,33 @@ def test_rate_limit_per_server_and_dry_run(db_session: Session, tenants: TwoTena
     assert d.failed[0].code == "rate_limited" and "per server" in d.reason
 
 
+def test_undo_is_never_rate_limited_and_uses_no_budget(
+    db_session: Session, tenants: TwoTenants
+) -> None:
+    """Restoring access must not be blocked by a limit meant to stop runaway containment."""
+    web = _active_server(db_session, tenants.a.id)
+    ips = [f"203.0.113.{i}" for i in range(30, 34)]
+    inc = _incident(db_session, web, *[("R01", {"src_ip": ip}) for ip in ips])
+    _enable(db_session, web.tenant_id, rate_limits={"per_hour": 2, "per_server_per_hour": 2})
+    engine = PolicyEngine(db_session, web.tenant_id)
+    for ip in ips[:2]:
+        assert engine.authorize(inc, _pa("block_ip", web, ip=ip), actor=ADMIN)[0].allowed
+    blocked = engine.authorize(inc, _pa("block_ip", web, ip=ips[2]), actor=ADMIN)[0]
+    assert blocked.failed[0].code == "rate_limited"
+    for _ in range(3):  # budget used up, undos still pass
+        d, grant = engine.authorize(inc, _pa("unblock_ip", web, ip=ips[0]), actor=ADMIN)
+        assert d.allowed and grant is not None
+    # ... and they used no budget: only the two blocks count, not the three undos.
+    assert engine._executed_last_hour() == 2
+    assert engine._executed_last_hour(server=str(web.id)) == 2
+    # Every other check still applies to undos.
+    set_response_settings(db_session, web.tenant_id, {"enabled": False}, actor=ADMIN)
+    d = PolicyEngine(db_session, web.tenant_id).authorize(
+        inc, _pa("unblock_ip", web, ip=ips[0]), actor=ADMIN
+    )[0]
+    assert not d.allowed and d.failed[0].code == "response_disabled"
+
+
 def test_every_decision_is_audited_and_deterministic(
     db_session: Session, takeover: tuple[Server, Incident]
 ) -> None:
