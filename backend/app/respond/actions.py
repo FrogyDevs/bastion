@@ -29,6 +29,12 @@ CRON_FILE_RE = re.compile(
     r"^(/etc/cron\.d/[A-Za-z0-9_-]{1,100}|/var/spool/cron/crontabs/[a-z_][a-z0-9_-]{0,31}\$?)$"
 )
 HELPERS = "/usr/local/lib/bastion"
+# Same lists as server-kit/bastion-action: never stopped, whatever the logs say.
+PROTECTED_UNITS = frozenset({
+    "ssh.service", "sshd.service", "rsyslog.service", "dbus.service", "nftables.service",
+    "cron.service", "networking.service",
+})  # fmt: skip
+PROTECTED_UNIT_PREFIXES = ("systemd-", "bastion-", "dbus-", "user@", "getty@", "serial-getty@")
 
 
 class Risk(StrEnum):
@@ -95,6 +101,8 @@ class UnitParams(_Params):
     def _unit(cls, v: str) -> str:
         if not UNIT_RE.fullmatch(v) or v.startswith(("-", ".")):
             raise ValueError("not a .service or .timer unit name")
+        if v in PROTECTED_UNITS or v.startswith(PROTECTED_UNIT_PREFIXES):
+            raise ValueError("this unit is needed to run or reach the server")
         return v
 
 
@@ -123,44 +131,63 @@ class ActionSpec:
 
 
 _NFT = "/usr/sbin/nft"
+_SUDO = f"/usr/bin/sudo -n {HELPERS}/bastion-action --root"
+_CTL = "/usr/bin/systemctl"
+# privilege[0] is the one sudo rule used; the rest is what bastion-action then runs as root.
 ACTIONS: dict[str, ActionSpec] = {
     a.id: a
     for a in (
         ActionSpec("block_ip", "Block an address", IpParams, "ip", Risk.LOW,
-                   (f"{_NFT} add element inet bastion blocked_v4|blocked_v6 {{ <ip> }}",),
+                   (f"{_SUDO} block_ip <ip>",
+                    f"{_NFT} add element inet bastion blocked_v4|blocked_v6 {{ <ip> }}"),
                    undo="unblock_ip"),
         ActionSpec("unblock_ip", "Unblock an address", IpParams, "ip", Risk.LOW,
-                   (f"{_NFT} delete element inet bastion blocked_v4|blocked_v6 {{ <ip> }}",),
+                   (f"{_SUDO} unblock_ip <ip>",
+                    f"{_NFT} delete element inet bastion blocked_v4|blocked_v6 {{ <ip> }}"),
                    undo_of="block_ip"),
         ActionSpec("lock_user", "Lock an account", UserParams, "user", Risk.MEDIUM,
-                   ("/usr/sbin/usermod --lock --expiredate 1 <user>",), undo="unlock_user"),
+                   (f"{_SUDO} lock_user <user>",
+                    "/usr/sbin/usermod --lock --expiredate 1 <user>"), undo="unlock_user"),
         ActionSpec("unlock_user", "Unlock an account", UserParams, "user", Risk.MEDIUM,
-                   ("/usr/sbin/usermod --unlock --expiredate '' <user>",), undo_of="lock_user"),
+                   (f"{_SUDO} unlock_user <user>",
+                    "/usr/sbin/usermod --unlock <user> (only if it was unlocked before)",
+                    "/usr/sbin/usermod --expiredate <earlier value> <user>"),
+                   undo_of="lock_user"),
         ActionSpec("kill_sessions", "End all sessions of an account", UserParams, "user",
-                   Risk.MEDIUM, ("/usr/bin/loginctl terminate-user <user>",), irreversible=True),
+                   Risk.MEDIUM, (f"{_SUDO} kill_sessions <user>",
+                                 "/usr/bin/loginctl terminate-user <user>"), irreversible=True),
         ActionSpec("remove_ssh_key", "Remove an SSH key", SshKeyParams, "ssh_key", Risk.MEDIUM,
-                   (f"{HELPERS}/bastion-keys remove <user> <fingerprint>",),
+                   (f"{_SUDO} remove_ssh_key <user> <fingerprint>",
+                    "(rewrites ~<user>/.ssh/authorized_keys without the key's lines)"),
                    undo="restore_ssh_key"),
         ActionSpec("restore_ssh_key", "Restore an SSH key", SshKeyParams, "ssh_key", Risk.MEDIUM,
-                   (f"{HELPERS}/bastion-keys restore <user> <fingerprint>",),
+                   (f"{_SUDO} restore_ssh_key <user> <fingerprint>",
+                    "(appends the saved lines to ~<user>/.ssh/authorized_keys)"),
                    undo_of="remove_ssh_key"),
         ActionSpec("disable_cron", "Quarantine a cron file", CronParams, "cron_file",
-                   Risk.MEDIUM, (f"{HELPERS}/bastion-quarantine cron <file>",),
+                   Risk.MEDIUM, (f"{_SUDO} disable_cron <file>",
+                                 "(moves <file> to /var/lib/bastion/quarantine)"),
                    undo="restore_cron"),
         ActionSpec("restore_cron", "Restore a cron file", CronParams, "cron_file", Risk.MEDIUM,
-                   (f"{HELPERS}/bastion-quarantine restore-cron <file>",),
+                   (f"{_SUDO} restore_cron <file>",
+                    "(moves <file> back with its owner and mode)"),
                    undo_of="disable_cron"),
         ActionSpec("disable_unit", "Stop and mask a service", UnitParams, "unit", Risk.MEDIUM,
-                   ("/usr/bin/systemctl disable --now <unit>", "/usr/bin/systemctl mask <unit>"),
+                   (f"{_SUDO} disable_unit <unit>", f"{_CTL} disable --now <unit>",
+                    f"{_CTL} mask <unit> (unit files in /etc are quarantined first)"),
                    undo="restore_unit"),
         ActionSpec("restore_unit", "Unmask and restore a service", UnitParams, "unit",
-                   Risk.MEDIUM, ("/usr/bin/systemctl unmask <unit>",
-                                 "/usr/bin/systemctl enable --now <unit> (if it was enabled)"),
+                   Risk.MEDIUM, (f"{_SUDO} restore_unit <unit>", f"{_CTL} unmask <unit>",
+                                 f"{_CTL} enable|start <unit> (only if it was before)"),
                    undo_of="disable_unit"),
         ActionSpec("isolate_server", "Isolate the server from the network", NoParams, "server",
-                   Risk.HIGH, (f"{HELPERS}/bastion-isolate on",), undo="release_server"),
+                   Risk.HIGH, (f"{_SUDO} isolate_server",
+                               f"{_NFT} -f - (adds iso_in/iso_out chains to inet bastion)"),
+                   undo="release_server"),
         ActionSpec("release_server", "End network isolation", NoParams, "server", Risk.HIGH,
-                   (f"{HELPERS}/bastion-isolate off",), undo_of="isolate_server"),
+                   (f"{_SUDO} release_server",
+                    f"{_NFT} delete chain inet bastion iso_in|iso_out"),
+                   undo_of="isolate_server"),
     )
 }  # fmt: skip
 

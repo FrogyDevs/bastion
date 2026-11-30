@@ -2,7 +2,7 @@
 
 Bastion proposes, a human approves, Bastion executes. This document covers
 what may be proposed and how the policy engine decides. Running actions on
-servers is WP-19 and approval is WP-20.
+servers is in [executor.md](executor.md) (WP-19); approval is WP-20.
 
 ```
 triage ─▶ playbook ─▶ PlaybookPlanner ─▶ proposed actions ─▶ PolicyEngine (propose) ─▶ stored on incident

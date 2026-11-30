@@ -36,6 +36,7 @@ from app.core.secretbox import SecretBox
 from app.core.tenancy import TENANT_OPTION, TenantRepository
 from app.ingest.ca import CertificateAuthority, ensure_ca, load_and_check_csr
 from app.models import EnrollmentToken, Server, ServerStatus
+from app.respond.ssh import SshConfigError, key_fingerprint, parse_host_key
 
 INSTALL_SCRIPT = "enroll.sh"
 _SERVER_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
@@ -268,6 +269,7 @@ def enroll(
     csr_pem: bytes,
     reported_hostname: str | None,
     reported_os: str | None,
+    ssh_host_key: str | None = None,
 ) -> EnrollmentResult:
     if not settings.receiver_host:
         raise ConfigError("RECEIVER_HOST must be set to enroll servers")
@@ -291,6 +293,15 @@ def enroll(
     server.enrolled_at = datetime.now(UTC)
     server.reported_hostname = clean_reported(reported_hostname)
     server.reported_os = clean_reported(reported_os)
+    # The SSH host key arrives with the single-use token, so it is pinned (WP-19).
+    # A malformed one is ignored (logged in the audit entry), never a reason to fail.
+    host_key_note: str | None = None
+    if ssh_host_key:
+        try:
+            server.ssh_host_key = parse_host_key(ssh_host_key[:4000])
+            host_key_note = key_fingerprint(server.ssh_host_key)
+        except SshConfigError as exc:
+            host_key_note = f"rejected: {exc}"
     session.flush()
     record(
         session,
@@ -305,6 +316,7 @@ def enroll(
             "replaced_serial": previous_serial,
             "reported_hostname": server.reported_hostname,
             "reported_os": server.reported_os,
+            "ssh_host_key": host_key_note,
         },
     )
     return EnrollmentResult(

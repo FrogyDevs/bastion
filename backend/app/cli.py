@@ -51,8 +51,17 @@ from app.ingest.normalize import recent_events
 from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
 from app.ingest.retention import SETTING_KEY as RETENTION_KEY
 from app.ingest.storage import server_health, unknown_by_program
-from app.models import IncidentStatus, Tenant
+from app.models import ActionRun, IncidentStatus, Tenant
+from app.respond.executor import Executor, ExecutorError, approve, list_runs
+from app.respond.plan import ProposedAction
 from app.respond.settings import response_settings, set_response_settings
+from app.respond.ssh import (
+    OpenSshTransport,
+    SshConfigError,
+    Transport,
+    configure_server_ssh,
+    ensure_executor_key,
+)
 
 CLI_ACTOR = Actor.system("cli")
 
@@ -80,7 +89,9 @@ def _printable(value: str, limit: int = 80) -> str:
     return "".join(c if c.isprintable() else "?" for c in value[:limit])
 
 
-def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
+def run(
+    argv: Sequence[str], settings: Settings, session: Session, transport: Transport | None = None
+) -> str:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="area", required=True)
 
@@ -162,6 +173,35 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
     trs.add_argument("--per-server-per-hour", type=int, default=None)
     trs.add_argument("--isolate-per-hour", type=int, default=None)
 
+    tk = t.add_parser("executor-key", help="the SSH public key to install for response actions")
+    tk.add_argument("--tenant", required=True)
+    tk.add_argument("--rotate", action="store_true", help="replace the key (reinstall on servers)")
+
+    ss = s.add_parser("ssh", help="show or set where response actions connect (host key pinned)")
+    ss.add_argument("--tenant", required=True)
+    ss.add_argument("--name", required=True)
+    ss.add_argument("--host", default=None)
+    ss.add_argument("--port", type=int, default=None)
+    ss.add_argument("--host-key", default=None, help="contents of ssh_host_ed25519_key.pub")
+
+    ac = sub.add_parser("actions").add_subparsers(dest="cmd", required=True)
+    acl = ac.add_parser("list", help="approved and executed response actions")
+    acl.add_argument("--tenant", required=True)
+    acl.add_argument("--incident", default=None)
+    aca = ac.add_parser("approve", help="approve one proposed action of an incident and run it")
+    aca.add_argument("--tenant", required=True)
+    aca.add_argument("--incident", required=True)
+    aca.add_argument("--number", type=int, required=True, help="as listed by 'incidents show'")
+    aca.add_argument("--confirm", action="store_true", help="needed for irreversible/high risk")
+    aca.add_argument("--no-run", action="store_true", help="only record the approval")
+    acr = ac.add_parser("run", help="run (or retry) an approved action")
+    acr.add_argument("--tenant", required=True)
+    acr.add_argument("--id", required=True)
+    acu = ac.add_parser("undo", help="run the undo action of a done action")
+    acu.add_argument("--tenant", required=True)
+    acu.add_argument("--id", required=True)
+    acu.add_argument("--confirm", action="store_true")
+
     sc = s.add_parser("context", help="show or set role, criticality, maintenance, admin nets")
     sc.add_argument("--tenant", required=True)
     sc.add_argument("--name", required=True)
@@ -234,6 +274,31 @@ def run(argv: Sequence[str], settings: Settings, session: Session) -> str:
 
     if args.area == "tenant" and args.cmd == "response":
         return _response_command(session, tenant, args)
+
+    if args.area == "tenant" and args.cmd == "executor-key":
+        ekey = ensure_executor_key(session, get_secretbox(settings), tenant.id, actor=CLI_ACTOR,
+                                   rotate=args.rotate)  # fmt: skip
+        return "\n".join([
+            f"{tenant.slug}: executor key {ekey.fingerprint} (created {ekey.created_at})",
+            ekey.public_key,
+            "install on a server (as root, from server-kit/):",
+            f"  sh install-response.sh --public-key \"{ekey.public_key}\" --allow <bastion ip>/32",
+        ])  # fmt: skip
+
+    if args.area == "server" and args.cmd == "ssh":
+        server = ServerRepository(session, tenant.id).get_by_name(args.name)
+        if server is None:
+            raise CliError(f"no server named {args.name!r} in tenant {tenant.slug!r}")
+        try:
+            ssh_cfg = configure_server_ssh(session, server, actor=CLI_ACTOR, host=args.host,
+                                           port=args.port, host_key=args.host_key)  # fmt: skip
+        except SshConfigError as exc:
+            raise CliError(str(exc)) from None
+        return (f"{server.name}: ssh {ssh_cfg['host'] or '(no address)'}:{ssh_cfg['port']}, "
+                f"host key {ssh_cfg['host_key'] or '(not pinned: no actions)'}")  # fmt: skip
+
+    if args.area == "actions":
+        return _actions_command(session, settings, tenant, args, transport)
 
     if args.area == "server" and args.cmd == "context":
         server_id = _server_id(session, tenant, args.name)
@@ -469,14 +534,56 @@ def _proposal_lines(proposals: list[dict[str, Any]] | None) -> list[str]:
     """Proposed actions with their policy decision (nothing runs from here)."""
     if not proposals:
         return []
-    out = ["proposed actions (not run; need approval):"]
-    for p in proposals:
+    out = ["proposed actions (not run; approve with 'actions approve --number N'):"]
+    for n, p in enumerate(proposals, start=1):
         params = " ".join(
             f"{k}={_printable(str(v), 80)}" for k, v in (p.get("params") or {}).items()
         )
         decision = (p.get("decision") or {}).get("reason", "?")
-        out.append(f"  {p.get('action')} {params} on {p.get('server_id')}: {decision}")
+        out.append(f"  {n}. {p.get('action')} {params} on {p.get('server_id')}: {decision}")
     return out
+
+
+def _run_line(run: ActionRun) -> str:
+    params = " ".join(f"{k}={_printable(str(v), 80)}" for k, v in run.params.items())
+    extra = f" ({_printable(run.error, 200)})" if run.error else ""
+    undo = f" undo of {run.undo_of}" if run.undo_of else ""
+    return (f"{run.id}\t{run.status.value}\t{run.action} {params}\tserver {run.server_id}\t"
+            f"attempts {run.attempts}{undo}{extra}")  # fmt: skip
+
+
+def _actions_command(session: Session, settings: Settings, tenant: Tenant,
+                     args: argparse.Namespace, transport: Transport | None) -> str:  # fmt: skip
+    if args.cmd == "list":
+        incident_id = uuid.UUID(args.incident) if args.incident else None
+        return "\n".join(_run_line(r) for r in list_runs(session, tenant.id, incident_id)) or (
+            "no actions"
+        )
+    executor = Executor(session, get_secretbox(settings), transport or OpenSshTransport())
+    try:
+        if args.cmd == "approve":
+            incident, _ = incident_with_alerts(session, tenant.id, uuid.UUID(args.incident))
+            proposals = incident.proposals or []
+            if not 1 <= args.number <= len(proposals):
+                raise CliError(f"incident has {len(proposals)} proposed action(s)")
+            p = proposals[args.number - 1]
+            proposed = ProposedAction(str(p["action"]), dict(p.get("params") or {}),
+                                      uuid.UUID(str(p["server_id"])), source="user")  # fmt: skip
+            run = approve(session, tenant.id, incident, proposed, actor=CLI_ACTOR,
+                          confirmed=args.confirm)  # fmt: skip
+            if not args.no_run:
+                run = executor.run(tenant.id, run.id, actor=CLI_ACTOR)
+        elif args.cmd == "run":
+            run = executor.run(tenant.id, uuid.UUID(args.id), actor=CLI_ACTOR)
+        else:
+            run = executor.undo(tenant.id, uuid.UUID(args.id), actor=CLI_ACTOR,
+                                confirmed=args.confirm)  # fmt: skip
+    except ExecutorError as exc:
+        raise CliError(str(exc)) from None
+    lines = [_run_line(run)]
+    if run.result:
+        lines.append(f"  server said: {_printable(str(run.result.get('message', '')), 200)}")
+    return "\n".join(lines)
 
 
 def _ip_lines(enrichment: dict[str, Any]) -> list[str]:

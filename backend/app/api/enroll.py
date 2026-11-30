@@ -61,6 +61,7 @@ async def enroll_server(
     authorization: Annotated[str | None, Header()] = None,
     x_bastion_hostname: Annotated[str | None, Header(max_length=255)] = None,
     x_bastion_os: Annotated[str | None, Header(max_length=255)] = None,
+    x_bastion_ssh_host_key: Annotated[str | None, Header(max_length=4000)] = None,
 ) -> Response:
     token = _bearer(authorization)
     csr_pem = await _read_limited(request, MAX_CSR_BYTES)
@@ -74,6 +75,7 @@ async def enroll_server(
             csr_pem=csr_pem,
             reported_hostname=x_bastion_hostname,
             reported_os=x_bastion_os,
+            ssh_host_key=x_bastion_ssh_host_key,
         )
     except EnrollmentError:
         raise HTTPException(status_code=401, detail=_BAD_TOKEN) from None

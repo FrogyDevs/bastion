@@ -1,0 +1,918 @@
+#!/usr/bin/python3 -I
+"""bastion-action: the only program Bastion's SSH key may run on this server.
+
+Installed by install-response.sh as /usr/local/lib/bastion/bastion-action and
+set as the forced command of the `bastion` account's key, so whatever the
+client asks for arrives in SSH_ORIGINAL_COMMAND and nothing else can run.
+
+    <action> [--dry-run] [arg ...]       e.g. "block_ip 203.0.113.7"
+    ping                                 version check, needs no privileges
+
+The command line is split on single spaces (there is no shell and no quoting),
+every argument is checked against a strict pattern, and the number of
+arguments must match the action exactly. Valid requests re-run this file as
+root through sudo (`--root ...`); the sudoers rule only allows the same
+patterns again. In root mode everything is validated a third time.
+
+Every call prints exactly one line of JSON:
+    {"v": 1, "action": ..., "status": "done|noop|dry_run|partial|failed|rejected",
+     "changed": bool, "before": {...}, "after": {...}, "message": "..."}
+Exit codes: 0 done/noop/dry_run, 1 failed, 2 rejected, 3 partial.
+
+State for undo (account state, removed key lines, quarantined files, blocked
+addresses) is kept in /var/lib/bastion (root, 0700), never sent back as input.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import datetime
+import fcntl
+import hashlib
+import ipaddress
+import json
+import os
+import pwd
+import re
+import stat
+import subprocess
+import sys
+from collections.abc import Callable
+from typing import Any
+
+VERSION = 1
+SELF = "/usr/local/lib/bastion/bastion-action"
+SUDO = "/usr/bin/sudo"
+CONF_FILE = "/etc/bastion/response.json"  # root-owned, 0644: {"allow": ["<cidr>", ...]}
+STATE = "/var/lib/bastion"
+ACCOUNT = "bastion"
+MAX_COMMAND = 512
+CMD_TIMEOUT = 60
+ENV = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C", "LANG": "C"}
+
+# Same patterns as app/respond/actions.py on the Bastion side.
+USERNAME_RE = re.compile(r"[a-z_][a-z0-9_-]{0,31}\$?")
+FINGERPRINT_RE = re.compile(r"SHA256:[A-Za-z0-9+/]{43}")
+UNIT_RE = re.compile(r"[A-Za-z0-9@_.:-]{1,200}\.(service|timer)")
+CRON_FILE_RE = re.compile(
+    r"/etc/cron\.d/[A-Za-z0-9_-]{1,100}|/var/spool/cron/crontabs/[a-z_][a-z0-9_-]{0,31}\$?"
+)
+TOKEN_RE = re.compile(r"[A-Za-z0-9_.:@/+$=-]{1,200}")
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+PROTECTED_USERS = frozenset({"root", ACCOUNT})
+PROTECTED_UNITS = frozenset({
+    "ssh.service", "sshd.service", "rsyslog.service", "dbus.service", "nftables.service",
+    "cron.service", "networking.service",
+})
+PROTECTED_UNIT_PREFIXES = ("systemd-", "bastion-", "dbus-", "user@", "getty@", "serial-getty@")
+
+KEY_TYPES = (
+    "ssh-ed25519", "ssh-rsa", "ssh-dss", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
+    "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com",
+)
+KEY_RE = re.compile(r"(?:^|\s)(" + "|".join(re.escape(t) for t in KEY_TYPES) + r")\s+([A-Za-z0-9+/]+={0,3})(?:\s|$)")
+
+
+class Rejected(Exception):
+    """The request itself is not acceptable (exit 2)."""
+
+
+class Failed(Exception):
+    """The request was valid but could not be carried out (exit 1)."""
+
+
+# --- validation -----------------------------------------------------------------------------
+
+
+def v_ip(value: str) -> str:
+    try:
+        addr = ipaddress.ip_address(value)
+    except ValueError:
+        raise Rejected("not an IP address") from None
+    if (addr.is_loopback or addr.is_link_local or addr.is_multicast or addr.is_unspecified
+            or addr.is_reserved):
+        raise Rejected("this address can't be blocked")
+    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped is not None:
+        raise Rejected("use the plain IPv4 address")
+    # The allow list is checked in root mode, which can always read the config.
+    for net in allowed_networks() if os.geteuid() == 0 else ():
+        if addr.version == net.version and addr in net:
+            raise Rejected("this address is in the allowed SOC/admin networks")
+    return str(addr)
+
+
+def v_user(value: str) -> str:
+    if not USERNAME_RE.fullmatch(value):
+        raise Rejected("not a valid user name")
+    if value in PROTECTED_USERS:
+        raise Rejected("this account is protected")
+    return value
+
+
+def v_fingerprint(value: str) -> str:
+    if not FINGERPRINT_RE.fullmatch(value):
+        raise Rejected("not an OpenSSH SHA256 fingerprint")
+    return value
+
+
+def v_cron(value: str) -> str:
+    if not CRON_FILE_RE.fullmatch(value):
+        raise Rejected("only files in /etc/cron.d/ or a user crontab")
+    return value
+
+
+def v_unit(value: str) -> str:
+    if not UNIT_RE.fullmatch(value) or value.startswith(("-", ".")):
+        raise Rejected("not a .service or .timer unit name")
+    if value in PROTECTED_UNITS or value.startswith(PROTECTED_UNIT_PREFIXES):
+        raise Rejected("this unit is protected")
+    return value
+
+
+Validator = Callable[[str], str]
+ACTIONS: dict[str, tuple[Validator, ...]] = {
+    "block_ip": (v_ip,),
+    "unblock_ip": (v_ip,),
+    "lock_user": (v_user,),
+    "unlock_user": (v_user,),
+    "kill_sessions": (v_user,),
+    "remove_ssh_key": (v_user, v_fingerprint),
+    "restore_ssh_key": (v_user, v_fingerprint),
+    "disable_cron": (v_cron,),
+    "restore_cron": (v_cron,),
+    "disable_unit": (v_unit,),
+    "restore_unit": (v_unit,),
+    "isolate_server": (),
+    "release_server": (),
+}
+
+
+def parse(tokens: list[str]) -> tuple[str, bool, list[str]]:
+    """(action, dry_run, validated args) or Rejected."""
+    if not tokens:
+        raise Rejected("no action given")
+    for tok in tokens:
+        if not TOKEN_RE.fullmatch(tok):
+            raise Rejected("invalid characters in the request")
+    action, rest = tokens[0], tokens[1:]
+    if action not in ACTIONS:
+        raise Rejected("unknown action")
+    dry_run = bool(rest) and rest[0] == "--dry-run"
+    if dry_run:
+        rest = rest[1:]
+    validators = ACTIONS[action]
+    if len(rest) != len(validators):
+        raise Rejected(f"{action} takes {len(validators)} argument(s)")
+    if any(a.startswith("-") for a in rest):
+        raise Rejected("arguments may not start with '-'")
+    return action, dry_run, [v(a) for v, a in zip(validators, rest, strict=True)]
+
+
+def split_command(command: str | None) -> list[str]:
+    if command is None:
+        raise Rejected("interactive logins are not allowed")
+    if len(command) > MAX_COMMAND:
+        raise Rejected("request too long")
+    if not command.isascii() or not command.isprintable():
+        raise Rejected("invalid characters in the request")
+    if command != command.strip() or "  " in command:
+        raise Rejected("invalid spacing in the request")
+    return command.split(" ") if command else []
+
+
+# --- configuration and state ----------------------------------------------------------------
+
+
+def config() -> dict[str, Any]:
+    try:
+        with open(CONF_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError):
+        raise Failed("response configuration is unreadable") from None
+    return data if isinstance(data, dict) else {}
+
+
+def allowed_networks() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    nets = []
+    for item in config().get("allow", []):
+        try:
+            nets.append(ipaddress.ip_network(str(item), strict=False))
+        except ValueError:
+            continue
+    return nets
+
+
+def state_path(*parts: str) -> str:
+    return os.path.join(STATE, *parts)
+
+
+def ensure_dir(path: str, mode: int = 0o700) -> None:
+    os.makedirs(path, mode=mode, exist_ok=True)
+
+
+def read_json(path: str) -> Any:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return None
+
+
+def write_json(path: str, data: Any) -> None:
+    ensure_dir(os.path.dirname(path))
+    tmp = path + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, sort_keys=True)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def remove(path: str) -> None:
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+
+
+def name_key(value: str) -> str:
+    """A file name for a value that may contain '/', '+' or '$'."""
+    return hashlib.sha256(value.encode()).hexdigest()[:32]
+
+
+def run(argv: list[str], *, check: bool = True, stdin: str | None = None) -> subprocess.CompletedProcess[str]:
+    try:
+        proc = subprocess.run(  # noqa: S603 - fixed argv, validated values, no shell
+            argv, input=stdin, capture_output=True, text=True, env=ENV,
+            timeout=CMD_TIMEOUT, check=False,
+        )
+    except FileNotFoundError:
+        raise Failed(f"{os.path.basename(argv[0])} is not installed") from None
+    except subprocess.TimeoutExpired:
+        raise Failed(f"{os.path.basename(argv[0])} timed out") from None
+    if check and proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip().splitlines()
+        raise Failed(f"{os.path.basename(argv[0])} failed: {detail[-1][:200] if detail else proc.returncode}")
+    return proc
+
+
+class Result:
+    def __init__(self, action: str, dry_run: bool) -> None:
+        self.action = action
+        self.dry_run = dry_run
+        self.before: dict[str, Any] = {}
+        self.after: dict[str, Any] = {}
+        self.status = "done"
+        self.changed = False
+        self.message = ""
+
+    def noop(self, message: str) -> Result:
+        self.status, self.message = "noop", message
+        return self
+
+    def would(self, message: str) -> Result:
+        self.status, self.message = "dry_run", f"would {message}"
+        return self
+
+    def done(self, message: str) -> Result:
+        self.status, self.changed, self.message = "done", True, message
+        return self
+
+
+# --- firewall (own nftables table, never touches other rules) --------------------------------
+
+NFT = "/usr/sbin/nft"
+TABLE = "inet bastion"
+BASE_TABLE = """table inet bastion {
+  set blocked_v4 { type ipv4_addr; }
+  set blocked_v6 { type ipv6_addr; }
+  chain input { type filter hook input priority -10; policy accept;
+    ip saddr @blocked_v4 drop
+    ip6 saddr @blocked_v6 drop
+  }
+  chain output { type filter hook output priority -10; policy accept;
+    ip daddr @blocked_v4 drop
+    ip6 daddr @blocked_v6 drop
+  }
+}
+"""
+ISOLATION = """table inet bastion {
+  set allow_v4 { type ipv4_addr; flags interval; }
+  set allow_v6 { type ipv6_addr; flags interval; }
+  chain iso_in { type filter hook input priority -5; policy drop;
+    iif "lo" accept
+    ip saddr @allow_v4 accept
+    ip6 saddr @allow_v6 accept
+    udp sport 67 udp dport 68 accept
+    udp sport 547 udp dport 546 accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+  }
+  chain iso_out { type filter hook output priority -5; policy drop;
+    oif "lo" accept
+    ip daddr @allow_v4 accept
+    ip6 daddr @allow_v6 accept
+    udp sport 68 udp dport 67 accept
+    udp sport 546 udp dport 547 accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept
+  }
+}
+"""
+BLOCKED_FILE = state_path("fw", "blocked.json")
+ISOLATED_FILE = state_path("fw", "isolated.json")
+
+
+def ensure_table() -> None:
+    if run([NFT, "list", "table", "inet", "bastion"], check=False).returncode != 0:
+        run([NFT, "-f", "-"], stdin=BASE_TABLE)
+
+
+def set_name(ip: str) -> str:
+    return "blocked_v6" if ":" in ip else "blocked_v4"
+
+
+def is_blocked(ip: str) -> bool:
+    proc = run([NFT, "get", "element", "inet", "bastion", set_name(ip), "{", ip, "}"], check=False)
+    return proc.returncode == 0
+
+
+def blocked_list() -> list[str]:
+    data = read_json(BLOCKED_FILE)
+    return [str(x) for x in data] if isinstance(data, list) else []
+
+
+def a_block_ip(r: Result, ip: str) -> Result:
+    ensure_table()
+    r.before = {"blocked": is_blocked(ip)}
+    if r.before["blocked"]:
+        if ip not in blocked_list():
+            write_json(BLOCKED_FILE, sorted({*blocked_list(), ip}))
+        return r.noop(f"{ip} is already blocked")
+    if r.dry_run:
+        return r.would(f"block {ip}")
+    run([NFT, "add", "element", "inet", "bastion", set_name(ip), "{", ip, "}"])
+    write_json(BLOCKED_FILE, sorted({*blocked_list(), ip}))
+    r.after = {"blocked": is_blocked(ip)}
+    if not r.after["blocked"]:
+        raise Failed(f"{ip} is not in the block list after adding it")
+    return r.done(f"blocked {ip}")
+
+
+def a_unblock_ip(r: Result, ip: str) -> Result:
+    ensure_table()
+    r.before = {"blocked": is_blocked(ip)}
+    if not r.before["blocked"]:
+        write_json(BLOCKED_FILE, [x for x in blocked_list() if x != ip])
+        return r.noop(f"{ip} is not blocked")
+    if r.dry_run:
+        return r.would(f"unblock {ip}")
+    run([NFT, "delete", "element", "inet", "bastion", set_name(ip), "{", ip, "}"])
+    write_json(BLOCKED_FILE, [x for x in blocked_list() if x != ip])
+    r.after = {"blocked": is_blocked(ip)}
+    if r.after["blocked"]:
+        raise Failed(f"{ip} is still blocked")
+    return r.done(f"unblocked {ip}")
+
+
+def is_isolated() -> bool:
+    return run([NFT, "list", "chain", "inet", "bastion", "iso_in"], check=False).returncode == 0
+
+
+def isolate_on(nets: list[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> None:
+    ensure_table()
+    script = ISOLATION
+    v4 = ", ".join(str(n) for n in nets if n.version == 4)
+    v6 = ", ".join(str(n) for n in nets if n.version == 6)
+    if v4:
+        script += f"add element inet bastion allow_v4 {{ {v4} }}\n"
+    if v6:
+        script += f"add element inet bastion allow_v6 {{ {v6} }}\n"
+    run([NFT, "-f", "-"], stdin=script)
+
+
+def isolate_off() -> None:
+    for kind, name in (("chain", "iso_in"), ("chain", "iso_out"), ("set", "allow_v4"), ("set", "allow_v6")):
+        run([NFT, "delete", kind, "inet", "bastion", name], check=False)
+
+
+def a_isolate_server(r: Result) -> Result:
+    nets = allowed_networks()
+    if not nets:
+        raise Rejected("no allowed SOC/admin networks are configured; isolating would cut Bastion off")
+    ensure_table()
+    r.before = {"isolated": is_isolated()}
+    if r.before["isolated"]:
+        write_json(ISOLATED_FILE, {"on": True})
+        return r.noop("the server is already isolated")
+    if r.dry_run:
+        return r.would("isolate the server, allowing only " + ", ".join(str(n) for n in nets))
+    write_json(ISOLATED_FILE, {"on": True})
+    isolate_on(nets)
+    r.after = {"isolated": is_isolated(), "allowed": [str(n) for n in nets]}
+    if not r.after["isolated"]:
+        raise Failed("isolation rules are not active after loading them")
+    return r.done("isolated the server")
+
+
+def a_release_server(r: Result) -> Result:
+    ensure_table()
+    r.before = {"isolated": is_isolated()}
+    if not r.before["isolated"]:
+        remove(ISOLATED_FILE)
+        return r.noop("the server is not isolated")
+    if r.dry_run:
+        return r.would("end network isolation")
+    isolate_off()
+    remove(ISOLATED_FILE)
+    r.after = {"isolated": is_isolated()}
+    if r.after["isolated"]:
+        raise Failed("isolation rules are still active")
+    return r.done("ended network isolation")
+
+
+def boot() -> int:
+    """Restore the table, blocked addresses and isolation after a reboot (systemd unit)."""
+    ensure_table()
+    for ip in blocked_list():
+        try:
+            ip = v_ip(ip)
+        except Rejected:
+            continue
+        run([NFT, "add", "element", "inet", "bastion", set_name(ip), "{", ip, "}"], check=False)
+    data = read_json(ISOLATED_FILE)
+    if isinstance(data, dict) and data.get("on") and allowed_networks() and not is_isolated():
+        isolate_on(allowed_networks())
+    return 0
+
+
+# --- accounts ---------------------------------------------------------------------------------
+
+USERMOD = "/usr/sbin/usermod"
+LOGINCTL = "/usr/bin/loginctl"
+
+
+def account(user: str) -> pwd.struct_passwd:
+    try:
+        entry = pwd.getpwnam(user)
+    except KeyError:
+        raise Failed(f"user {user} does not exist") from None
+    if entry.pw_uid == 0:
+        raise Rejected("this account is protected")
+    return entry
+
+
+def shadow_state(user: str) -> dict[str, Any]:
+    """Lock state and expiry from /etc/shadow. The password hash is never returned."""
+    with open("/etc/shadow", encoding="utf-8") as fh:
+        for line in fh:
+            fields = line.rstrip("\n").split(":")
+            if len(fields) >= 8 and fields[0] == user:
+                expire = fields[7]
+                return {"locked": fields[1].startswith("!"), "expire_days": expire or None}
+    raise Failed(f"user {user} has no shadow entry")
+
+
+def days_to_date(days: str | None) -> str:
+    if not days:
+        return ""
+    if not days.isdigit():
+        raise Failed("unexpected expiry value in /etc/shadow")
+    date = datetime.date(1970, 1, 1) + datetime.timedelta(days=int(days))
+    return date.isoformat()
+
+
+def a_lock_user(r: Result, user: str) -> Result:
+    account(user)
+    r.before = shadow_state(user)
+    if r.before["locked"] and r.before["expire_days"] == "1":
+        return r.noop(f"{user} is already locked")
+    if r.dry_run:
+        return r.would(f"lock {user} and expire the account")
+    path = state_path("accounts", user + ".json")
+    if read_json(path) is None:  # a retry must not overwrite the original state
+        write_json(path, {"locked_before": r.before["locked"], "expire_days_before": r.before["expire_days"]})
+    run([USERMOD, "--lock", "--expiredate", "1", user])
+    r.after = shadow_state(user)
+    if not (r.after["locked"] and r.after["expire_days"] == "1"):
+        raise Failed(f"{user} is not locked after usermod")
+    return r.done(f"locked {user}")
+
+
+def a_unlock_user(r: Result, user: str) -> Result:
+    account(user)
+    r.before = shadow_state(user)
+    path = state_path("accounts", user + ".json")
+    saved = read_json(path)
+    locked_before = bool(saved.get("locked_before")) if isinstance(saved, dict) else False
+    expire_before = days_to_date(saved.get("expire_days_before")) if isinstance(saved, dict) else ""
+    want_locked = locked_before
+    want_expire = saved.get("expire_days_before") if isinstance(saved, dict) else None
+    if r.before["locked"] == want_locked and r.before["expire_days"] == want_expire:
+        remove(path)
+        return r.noop(f"{user} is already in its earlier state")
+    if r.dry_run:
+        return r.would(f"unlock {user}" if not want_locked else f"restore the expiry of {user}")
+    if r.before["locked"] and not want_locked:
+        run([USERMOD, "--unlock", user])
+    run([USERMOD, "--expiredate", expire_before, user])
+    r.after = shadow_state(user)
+    if r.after["locked"] != want_locked or r.after["expire_days"] != want_expire:
+        r.status = "partial"
+        r.changed = True
+        r.message = f"{user} is not fully back in its earlier state"
+        return r
+    remove(path)
+    return r.done(f"restored {user} to its state before locking")
+
+
+def sessions(user: str) -> list[str]:
+    proc = run([LOGINCTL, "show-user", user, "-p", "Sessions", "--value"], check=False)
+    if proc.returncode != 0:
+        return []
+    return [s for s in proc.stdout.split() if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", s)]
+
+
+def a_kill_sessions(r: Result, user: str) -> Result:
+    account(user)
+    if not os.path.isdir("/run/systemd/system"):
+        raise Failed("systemd-logind is not running on this server")
+    r.before = {"sessions": sessions(user)}
+    if not r.before["sessions"]:
+        return r.noop(f"{user} has no login sessions")
+    if r.dry_run:
+        return r.would(f"end {len(r.before['sessions'])} session(s) of {user}")
+    run([LOGINCTL, "terminate-user", user])
+    r.after = {"sessions": sessions(user)}
+    return r.done(f"ended the sessions of {user}")
+
+
+# --- SSH keys ---------------------------------------------------------------------------------
+
+
+def fingerprint(line: str) -> str | None:
+    for m in KEY_RE.finditer(line):
+        try:
+            blob = base64.b64decode(m.group(2), validate=True)
+        except (binascii.Error, ValueError):
+            continue
+        if len(blob) < 4:
+            continue
+        n = int.from_bytes(blob[:4], "big")
+        if blob[4:4 + n].decode("ascii", "replace") != m.group(1):
+            continue
+        return "SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("=")
+    return None
+
+
+def ssh_dir(user: str) -> tuple[int, pwd.struct_passwd]:
+    """An fd for ~user/.ssh, refusing symlinks and foreign owners."""
+    entry = account(user)
+    home = os.path.realpath(entry.pw_dir)
+    try:
+        fd = os.open(os.path.join(home, ".ssh"), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        raise Failed(f"{user} has no ~/.ssh directory") from None
+    except OSError:
+        raise Failed(f"~{user}/.ssh is not a plain directory") from None
+    st = os.fstat(fd)
+    if st.st_uid not in (0, entry.pw_uid):
+        os.close(fd)
+        raise Failed(f"~{user}/.ssh has an unexpected owner")
+    return fd, entry
+
+
+def read_keys(dir_fd: int) -> tuple[list[str], os.stat_result | None]:
+    try:
+        fd = os.open("authorized_keys", os.O_RDONLY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    except FileNotFoundError:
+        return [], None
+    except OSError:
+        raise Failed("authorized_keys is not a plain file") from None
+    st = os.fstat(fd)
+    if not stat.S_ISREG(st.st_mode) or st.st_size > 1_000_000:
+        os.close(fd)
+        raise Failed("authorized_keys is not a plain file")
+    with os.fdopen(fd, encoding="utf-8", errors="surrogateescape") as fh:
+        return fh.read().splitlines(keepends=True), st
+
+
+def write_keys(dir_fd: int, lines: list[str], st: os.stat_result | None, owner: pwd.struct_passwd) -> None:
+    tmp = ".authorized_keys.bastion-tmp"
+    try:
+        os.unlink(tmp, dir_fd=dir_fd)
+    except FileNotFoundError:
+        pass
+    mode = stat.S_IMODE(st.st_mode) if st else 0o600
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode, dir_fd=dir_fd)
+    with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape") as fh:
+        fh.writelines(lines)
+        fh.flush()
+        os.fchown(fh.fileno(), st.st_uid if st else owner.pw_uid, st.st_gid if st else owner.pw_gid)
+        os.fchmod(fh.fileno(), mode)
+        os.fsync(fh.fileno())
+    os.rename(tmp, "authorized_keys", src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+
+
+def key_backup(user: str, fp: str) -> str:
+    return state_path("keys", user, name_key(fp) + ".json")
+
+
+def a_remove_ssh_key(r: Result, user: str, fp: str) -> Result:
+    dir_fd, entry = ssh_dir(user)
+    try:
+        lines, st = read_keys(dir_fd)
+        matching = [ln for ln in lines if fingerprint(ln) == fp]
+        r.before = {"present": bool(matching), "lines": [ln.rstrip("\n") for ln in matching][:10]}
+        if not matching:
+            return r.noop("the key is not in authorized_keys")
+        if r.dry_run:
+            return r.would(f"remove {len(matching)} key line(s) from ~{user}/.ssh/authorized_keys")
+        backup = key_backup(user, fp)
+        saved = read_json(backup)
+        kept = saved.get("lines", []) if isinstance(saved, dict) else []
+        write_json(backup, {"fingerprint": fp, "lines": kept + [ln for ln in matching if ln not in kept]})
+        write_keys(dir_fd, [ln for ln in lines if fingerprint(ln) != fp], st, entry)
+        r.after = {"present": any(fingerprint(ln) == fp for ln in read_keys(dir_fd)[0])}
+    finally:
+        os.close(dir_fd)
+    if r.after["present"]:
+        raise Failed("the key is still in authorized_keys")
+    return r.done(f"removed the key from ~{user}/.ssh/authorized_keys")
+
+
+def a_restore_ssh_key(r: Result, user: str, fp: str) -> Result:
+    backup = key_backup(user, fp)
+    saved = read_json(backup)
+    dir_fd, entry = ssh_dir(user)
+    try:
+        lines, st = read_keys(dir_fd)
+        present = any(fingerprint(ln) == fp for ln in lines)
+        r.before = {"present": present}
+        if not isinstance(saved, dict) or not saved.get("lines"):
+            if present:
+                return r.noop("the key is already in authorized_keys")
+            raise Failed("no saved copy of this key on the server")
+        if present:
+            remove(backup)
+            return r.noop("the key is already in authorized_keys")
+        if r.dry_run:
+            return r.would(f"put the key back into ~{user}/.ssh/authorized_keys")
+        restored = [ln if ln.endswith("\n") else ln + "\n" for ln in saved["lines"]]
+        if lines and not lines[-1].endswith("\n"):
+            lines[-1] += "\n"
+        write_keys(dir_fd, lines + restored, st, entry)
+        r.after = {"present": any(fingerprint(ln) == fp for ln in read_keys(dir_fd)[0])}
+    finally:
+        os.close(dir_fd)
+    if not r.after["present"]:
+        raise Failed("the key is not back in authorized_keys")
+    remove(backup)
+    return r.done(f"restored the key in ~{user}/.ssh/authorized_keys")
+
+
+# --- cron files -------------------------------------------------------------------------------
+
+SNAPSHOT_BYTES = 4096
+
+
+def quarantine_path(kind: str, value: str) -> str:
+    return state_path("quarantine", kind, name_key(value) + ".json")
+
+
+def file_snapshot(path: str) -> dict[str, Any]:
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return {"exists": False}
+    if not stat.S_ISREG(st.st_mode):
+        raise Failed(f"{path} is not a plain file")
+    with open(path, "rb") as fh:
+        data = fh.read(1_000_000)
+    return {
+        "exists": True,
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "size": st.st_size,
+        "mode": oct(stat.S_IMODE(st.st_mode)),
+        "content": data[:SNAPSHOT_BYTES].decode("utf-8", "replace"),
+    }
+
+
+def move_to_quarantine(path: str, qpath: str) -> None:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as fh:
+        st = os.fstat(fh.fileno())
+        if not stat.S_ISREG(st.st_mode):
+            raise Failed(f"{path} is not a plain file")
+        data = fh.read()
+    write_json(qpath, {
+        "path": path, "mode": stat.S_IMODE(st.st_mode), "uid": st.st_uid, "gid": st.st_gid,
+        "data": base64.b64encode(data).decode(),
+    })
+    os.unlink(path)
+
+
+def restore_from_quarantine(path: str, saved: dict[str, Any]) -> None:
+    data = base64.b64decode(saved["data"])
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(data)
+        os.fchown(fh.fileno(), int(saved["uid"]), int(saved["gid"]))
+        os.fchmod(fh.fileno(), int(saved["mode"]))
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def a_disable_cron(r: Result, path: str) -> Result:
+    r.before = file_snapshot(path)
+    qpath = quarantine_path("cron", path)
+    if not r.before["exists"]:
+        if read_json(qpath) is not None:
+            return r.noop(f"{path} is already quarantined")
+        return r.noop(f"{path} does not exist")
+    if r.dry_run:
+        return r.would(f"move {path} into quarantine")
+    if read_json(qpath) is not None:
+        raise Failed(f"an earlier copy of {path} is already in quarantine; restore it first")
+    move_to_quarantine(path, qpath)
+    r.after = {"exists": os.path.lexists(path)}
+    if r.after["exists"]:
+        raise Failed(f"{path} still exists")
+    return r.done(f"moved {path} into quarantine")
+
+
+def a_restore_cron(r: Result, path: str) -> Result:
+    qpath = quarantine_path("cron", path)
+    saved = read_json(qpath)
+    r.before = {"exists": os.path.lexists(path), "quarantined": isinstance(saved, dict)}
+    if not isinstance(saved, dict):
+        if r.before["exists"]:
+            return r.noop(f"{path} is in place")
+        raise Failed(f"no quarantined copy of {path} on this server")
+    if saved.get("path") != path:
+        raise Failed("quarantine record does not match the file")
+    if r.before["exists"]:
+        raise Failed(f"{path} exists again; not overwriting it")
+    if r.dry_run:
+        return r.would(f"restore {path} from quarantine")
+    restore_from_quarantine(path, saved)
+    remove(qpath)
+    r.after = {"exists": os.path.lexists(path)}
+    return r.done(f"restored {path}")
+
+
+# --- systemd units ----------------------------------------------------------------------------
+
+SYSTEMCTL = "/usr/bin/systemctl"
+
+
+def unit_state(unit: str) -> dict[str, Any]:
+    enabled = run([SYSTEMCTL, "is-enabled", unit], check=False).stdout.strip() or "not-found"
+    active = run([SYSTEMCTL, "is-active", unit], check=False).stdout.strip() or "unknown"
+    path = run([SYSTEMCTL, "show", "-p", "FragmentPath", "--value", unit], check=False).stdout.strip()
+    return {"enabled": enabled[:40], "active": active[:40], "path": path[:300] or None}
+
+
+def a_disable_unit(r: Result, unit: str) -> Result:
+    if not os.path.isdir("/run/systemd/system"):
+        raise Failed("systemd is not running on this server")
+    r.before = unit_state(unit)
+    if r.before["enabled"] == "masked" and r.before["active"] != "active":
+        return r.noop(f"{unit} is already stopped and masked")
+    if r.before["enabled"] == "not-found" and not r.before["path"]:
+        return r.noop(f"{unit} does not exist")
+    if r.dry_run:
+        return r.would(f"stop, disable and mask {unit}")
+    spath = state_path("units", name_key(unit) + ".json")
+    saved = read_json(spath)
+    if not isinstance(saved, dict):
+        saved = {"unit": unit, "was_enabled": r.before["enabled"] == "enabled",
+                 "was_active": r.before["active"] == "active", "quarantined": None}
+        write_json(spath, saved)
+    run([SYSTEMCTL, "disable", "--now", unit], check=False)
+    path = r.before["path"]
+    local = f"/etc/systemd/system/{unit}"
+    if path == local and os.path.isfile(local) and not os.path.islink(local):
+        # `systemctl mask` refuses while a unit file sits in /etc; quarantine it first.
+        qpath = quarantine_path("unit", unit)
+        move_to_quarantine(local, qpath)
+        saved["quarantined"] = local
+        write_json(spath, saved)
+        run([SYSTEMCTL, "daemon-reload"], check=False)
+    mask = run([SYSTEMCTL, "mask", unit], check=False)
+    r.after = unit_state(unit)
+    r.changed = True
+    if r.after["active"] == "active":
+        raise Failed(f"{unit} is still running")
+    if mask.returncode != 0 or r.after["enabled"] != "masked":
+        r.status, r.message = "partial", f"{unit} is stopped and disabled but could not be masked"
+        return r
+    return r.done(f"stopped and masked {unit}")
+
+
+def a_restore_unit(r: Result, unit: str) -> Result:
+    if not os.path.isdir("/run/systemd/system"):
+        raise Failed("systemd is not running on this server")
+    spath = state_path("units", name_key(unit) + ".json")
+    saved = read_json(spath)
+    r.before = unit_state(unit)
+    if not isinstance(saved, dict) or saved.get("unit") != unit:
+        if r.before["enabled"] != "masked":
+            return r.noop(f"{unit} is not masked")
+        saved = {"unit": unit, "was_enabled": False, "was_active": False, "quarantined": None}
+    if r.dry_run:
+        return r.would(f"unmask {unit}" + (" and start it again" if saved.get("was_active") else ""))
+    run([SYSTEMCTL, "unmask", unit])
+    if saved.get("quarantined") == f"/etc/systemd/system/{unit}":
+        qpath = quarantine_path("unit", unit)
+        qsaved = read_json(qpath)
+        if isinstance(qsaved, dict) and qsaved.get("path") == saved["quarantined"]:
+            if os.path.lexists(saved["quarantined"]):
+                raise Failed(f"{saved['quarantined']} exists again; not overwriting it")
+            restore_from_quarantine(saved["quarantined"], qsaved)
+            remove(qpath)
+        run([SYSTEMCTL, "daemon-reload"])
+    if saved.get("was_enabled"):
+        run([SYSTEMCTL, "enable", unit])
+    if saved.get("was_active"):
+        run([SYSTEMCTL, "start", unit])
+    r.after = unit_state(unit)
+    remove(spath)
+    return r.done(f"restored {unit}")
+
+
+HANDLERS: dict[str, Callable[..., Result]] = {
+    "block_ip": a_block_ip, "unblock_ip": a_unblock_ip,
+    "lock_user": a_lock_user, "unlock_user": a_unlock_user, "kill_sessions": a_kill_sessions,
+    "remove_ssh_key": a_remove_ssh_key, "restore_ssh_key": a_restore_ssh_key,
+    "disable_cron": a_disable_cron, "restore_cron": a_restore_cron,
+    "disable_unit": a_disable_unit, "restore_unit": a_restore_unit,
+    "isolate_server": a_isolate_server, "release_server": a_release_server,
+}
+EXIT = {"done": 0, "noop": 0, "dry_run": 0, "failed": 1, "rejected": 2, "partial": 3}
+
+
+# --- entry points -----------------------------------------------------------------------------
+
+
+def emit(action: str | None, status: str, message: str, **extra: Any) -> int:
+    out = {"v": VERSION, "action": action, "status": status, "message": message[:300], **extra}
+    sys.stdout.write(json.dumps(out, sort_keys=True, ensure_ascii=True) + "\n")
+    sys.stdout.flush()
+    return EXIT[status]
+
+
+def root_main(tokens: list[str]) -> int:
+    if os.geteuid() != 0:
+        return emit(None, "rejected", "root mode needs root")
+    action: str | None = None
+    try:
+        action = tokens[0] if tokens and tokens[0] in ACTIONS else None
+        action, dry_run, args = parse(tokens)
+        ensure_dir(STATE)
+        with open(state_path(".lock"), "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            r = HANDLERS[action](Result(action, dry_run), *args)
+    except Rejected as exc:
+        return emit(action, "rejected", str(exc))
+    except Failed as exc:
+        return emit(action, "failed", str(exc))
+    except Exception as exc:  # never leave the caller guessing
+        return emit(action, "failed", f"unexpected error: {type(exc).__name__}")
+    return emit(action, r.status, r.message, changed=r.changed, dry_run=dry_run,
+                before=r.before, after=r.after)
+
+
+def forced_main() -> int:
+    action: str | None = None
+    try:
+        tokens = split_command(os.environ.get("SSH_ORIGINAL_COMMAND"))
+        if tokens == ["ping"]:
+            return emit("ping", "done", "pong", actions=sorted(ACTIONS))
+        action = tokens[0] if tokens and tokens[0] in ACTIONS else None
+        action, dry_run, args = parse(tokens)
+    except Rejected as exc:
+        return emit(action, "rejected", str(exc))
+    except Failed as exc:
+        return emit(action, "failed", str(exc))
+    argv = [SUDO, "-n", SELF, "--root", action, *(["--dry-run"] if dry_run else []), *args]
+    sys.stdout.flush()
+    os.execv(SUDO, argv)  # noqa: S606 - fixed program, validated arguments
+    return 1  # pragma: no cover
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) == 1:
+        return forced_main()
+    if argv[1] == "--root":
+        return root_main(argv[2:])
+    if argv[1:] == ["--boot"] and os.geteuid() == 0:
+        return boot()
+    return emit(None, "rejected", "unknown invocation")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -46,6 +46,36 @@ jobs:
           name: eval-report
           path: backend/eval-report.json
 
+  server-kit:
+    # bastion-action + install-response.sh in disposable Debian 12 / Ubuntu 24.04
+    # containers (systemd, sudo, nftables, sshd), driven by the real executor.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:test-only@127.0.0.1:55432/postgres
+      REQUIRE_DB_TESTS: "1"
+      BASTION_CONTAINER_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run pytest tests/test_server_kit_containers.py
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

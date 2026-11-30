@@ -80,6 +80,13 @@ passwords) are replaced with `[REDACTED]`. Still, don't pass secrets in.
 | `tenant.created` | a tenant is created |
 | `tenant.updated` | tenant name/status changes |
 | `policy.decision` | the policy engine allowed or denied a proposed action (WP-18; phase, action, params, server, reason codes, dry-run) |
+| `response.action_approved` | a person approved one action (WP-19; incident, server, action, params, confirmed, undo of) |
+| `response.action_started` | the executor is about to contact the server (exact command line, host, attempt, dry-run, the policy decision's audit seq) |
+| `response.action_executed` | the server answered done, noop, dry_run or partial |
+| `response.action_failed` | policy denied it at execution, setup failed (no host key, no executor key) or the server/ssh failed (stage, error) |
+| `response.action_undone` | a done action was reverted by its undo action |
+| `response.executor_key_created` | a tenant's executor SSH key was created or rotated (fingerprints only) |
+| `server.ssh_changed` | a server's SSH address, port or pinned host key changed (old and new, host key as fingerprint) |
 | `settings.changed` | a tenant setting changes (key, old, new), e.g. `retention_days` |
 | `user.created` / `user.updated` / `user.deleted` | admin account changes |
 | `retention.run` | a retention run for the tenant: days, cutoff, deleted event and raw event counts (WP-08) |
