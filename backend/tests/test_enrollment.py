@@ -251,3 +251,29 @@ def test_install_command_pins_script_and_ca(
 def test_server_name_validated(db_session: Session, tenants: TwoTenants, name: str) -> None:
     with pytest.raises(ValueError):
         add_server(db_session, tenants.a.id, name=name, actor=ADMIN)
+
+
+def test_enrollment_pins_the_reported_ssh_host_key(
+    db_session: Session, tenants: TwoTenants, cfg: Settings, box: SecretBox
+) -> None:
+    host_key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICzhk8IwH0J16oEmRp+6nhVfxxyta2DnZJvwX+2/6Zpo"
+    server = _server(db_session, tenants)
+    offer = create_enrollment(db_session, cfg, box, tenants.a.id, server.id, actor=ADMIN)
+    result = enroll(db_session, cfg, box, token=offer.token, csr_pem=make_csr()[0],
+                    reported_hostname="web1", reported_os="Debian 12",
+                    ssh_host_key=host_key + " root@web1")  # fmt: skip
+    assert result.server.ssh_host_key == host_key
+    # A malformed key never fails enrollment and never replaces a pinned key.
+    other = _server(db_session, tenants, "web2")
+    offer = create_enrollment(db_session, cfg, box, tenants.a.id, other.id, actor=ADMIN)
+    result = enroll(db_session, cfg, box, token=offer.token, csr_pem=make_csr()[0],
+                    reported_hostname="web2", reported_os="Debian 12",
+                    ssh_host_key="ssh-ed25519 $(id)")  # fmt: skip
+    assert result.server.ssh_host_key is None
+    entry = db_session.scalars(
+        select(AuditEntry)
+        .where(AuditEntry.target == f"server:{other.id}")
+        .order_by(AuditEntry.seq.desc()),
+        execution_options={TENANT_OPTION: tenants.a.id},
+    ).first()
+    assert entry is not None and entry.payload["ssh_host_key"].startswith("rejected")

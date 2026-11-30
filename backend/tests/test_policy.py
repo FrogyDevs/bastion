@@ -44,7 +44,9 @@ FP = "SHA256:" + "A" * 43
 # --- catalog ---------------------------------------------------------------------------------
 def test_catalog_entries_are_complete() -> None:
     for spec in ACTIONS.values():
-        assert spec.privilege and all(c.startswith("/") for c in spec.privilege), spec.id
+        sudo = f"/usr/bin/sudo -n /usr/local/lib/bastion/bastion-action --root {spec.id}"
+        assert spec.privilege and spec.privilege[0].startswith(sudo), spec.id
+        assert all(c.startswith(("/", "(")) for c in spec.privilege), spec.id
         assert spec.undo or spec.irreversible or spec.undo_of, f"{spec.id} has no way back"
         if spec.undo:
             back = ACTIONS[spec.undo]
