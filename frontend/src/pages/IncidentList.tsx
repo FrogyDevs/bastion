@@ -62,11 +62,18 @@ export function IncidentList() {
   return (
     <section aria-labelledby="incidents-title">
       <div className="page-head">
-        <h1 id="incidents-title">Incidents</h1>
-        {data && <span className="muted">{data.total} total</span>}
+        <div>
+          <h1 id="incidents-title">Incidents</h1>
+          <p className="page-sub">Correlated detections across your monitored servers.</p>
+        </div>
+        {data && (
+          <span className="count" aria-label={`${String(data.total)} total`}>
+            {data.total} <span>total</span>
+          </span>
+        )}
       </div>
 
-      <div className="filters" role="search">
+      <div className="toolbar" role="search">
         <fieldset>
           <legend>Status</legend>
           {STATUSES.map((s) => (
@@ -104,7 +111,7 @@ export function IncidentList() {
               onChange={(e) => { setUser(e.target.value) }}
             />
           </label>
-          <button type="submit" className="btn small">Filter</button>
+          <button type="submit" className="btn">Filter</button>
         </form>
         <label className="field inline">
           <span>Sort by</span>
@@ -124,32 +131,45 @@ export function IncidentList() {
       {incidents.isPending && <Loading what="incidents" />}
       {incidents.isError && <ErrorBox error={incidents.error} retry={() => void incidents.refetch()} />}
       {data && data.items.length === 0 && (
-        <Empty>No incidents match these filters. That is good news, or try widening them.</Empty>
+        <Empty>No incidents match these filters.</Empty>
       )}
       {data && data.items.length > 0 && (
         <>
-          <ul className="incident-list" aria-busy={incidents.isFetching}>
-            {data.items.map((i) => (
-              <li key={i.id}>
-                <Link to={`/incidents/${i.id}`} className={`incident-row sev-edge-${i.severity}`}>
-                  <div className="row-main">
-                    <Badge kind="sev" value={i.severity} />
-                    <span className="row-title">{i.title}</span>
-                  </div>
-                  <div className="row-meta">
-                    <Badge kind="status" value={i.status} />
-                    <span>{i.alert_count} alert{i.alert_count === 1 ? '' : 's'}</span>
-                    <span title="Latest activity">{formatTime(i.last_seen)}</span>
-                  </div>
-                  <div className="row-entities">
-                    <Chips values={i.entities.users} empty="" />
-                    <Chips values={i.entities.src_ips} empty="" />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="table-wrap panel">
+            <table className="data-table incidents" aria-busy={incidents.isFetching}>
+              <caption className="sr-only">Incidents</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="col-sev">Severity</th>
+                  <th scope="col">Incident</th>
+                  <th scope="col" className="col-status">Status</th>
+                  <th scope="col" className="col-num">Alerts</th>
+                  <th scope="col" className="col-time">Last activity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((i) => (
+                  <tr key={i.id}>
+                    <td className="col-sev"><Badge kind="sev" value={i.severity} /></td>
+                    <td>
+                      <Link to={`/incidents/${i.id}`} className="row-link">{i.title}</Link>
+                      <div className="row-entities">
+                        <Chips values={i.entities.users} empty="" />
+                        <Chips values={i.entities.src_ips} empty="" />
+                      </div>
+                    </td>
+                    <td className="col-status"><Badge kind="status" value={i.status} /></td>
+                    <td className="col-num">{i.alert_count}</td>
+                    <td className="col-time">{formatTime(i.last_seen)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <nav className="pager" aria-label="Pages">
+            <span className="muted">
+              {filters.offset + 1}–{Math.min(filters.offset + PAGE_SIZE, data.total)} of {data.total}
+            </span>
             <button
               type="button"
               className="btn small"
@@ -158,9 +178,6 @@ export function IncidentList() {
             >
               Previous
             </button>
-            <span className="muted">
-              {filters.offset + 1}–{Math.min(filters.offset + PAGE_SIZE, data.total)} of {data.total}
-            </span>
             <button
               type="button"
               className="btn small"

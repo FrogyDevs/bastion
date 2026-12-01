@@ -4,7 +4,7 @@ import { useEvidence, useIncident, useTenant } from '../api/hooks'
 import type { Alert, Enrichment, Evidence, Proposal } from '../api/types'
 import { useSession } from '../auth/session'
 import { ProposalCard } from '../components/ProposalCard'
-import { Badge, Chips, Empty, ErrorBox, Loading } from '../components/ui'
+import { Badge, Chips, Empty, ErrorBox, Loading, Panel } from '../components/ui'
 import { formatTime, label } from '../format'
 
 const PROPOSAL_ORDER = ['proposed', 'pending_second', 'approved', 'failed', 'executing', 'done']
@@ -61,7 +61,7 @@ function EnrichmentView({ data }: { data: Enrichment }) {
     <div className="enrichment">
       {data.flags && data.flags.length > 0 && (
         <div>
-          <h3>Flags</h3>
+          <h3 className="sub-title">Flags</h3>
           <Chips values={data.flags.map(label)} />
         </div>
       )}
@@ -131,7 +131,7 @@ export function IncidentDetail() {
   if (detail.isError) {
     return (
       <>
-        <Link to="/" className="back">← All incidents</Link>
+        <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Incidents</Link></nav>
         <ErrorBox error={detail.error} retry={() => void detail.refetch()} />
       </>
     )
@@ -145,29 +145,33 @@ export function IncidentDetail() {
 
   return (
     <article className="detail" aria-labelledby="incident-title">
-      <Link to="/" className="back">← All incidents</Link>
-      <header className="page-head">
-        <div>
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link to="/">Incidents</Link>
+        <span aria-hidden="true">/</span>
+        <span className="crumb-current">{i.id.slice(0, 8)}</span>
+      </nav>
+      <header className="detail-head">
+        <div className="detail-title">
           <h1 id="incident-title">{i.title}</h1>
           <div className="badges">
             <Badge kind="sev" value={i.severity} />
-            {i.severity !== i.base_severity && (
-              <span className="muted small">escalated from {i.base_severity}</span>
-            )}
             <Badge kind="status" value={i.status} />
+            {i.severity !== i.base_severity && (
+              <span className="muted small">Escalated from {i.base_severity}</span>
+            )}
           </div>
         </div>
         <dl className="facts">
           <div><dt>First seen</dt><dd>{formatTime(i.first_seen)}</dd></div>
           <div><dt>Last seen</dt><dd>{formatTime(i.last_seen)}</dd></div>
           <div><dt>Alerts</dt><dd>{i.alert_count}</dd></div>
+          <div><dt>Servers</dt><dd>{i.entities.servers?.length ?? 0}</dd></div>
         </dl>
       </header>
 
       <div className="detail-grid">
         <div className="col">
-          <section className="card" aria-labelledby="summary-title">
-            <h2 id="summary-title">Summary</h2>
+          <Panel id="summary-title" title="Summary">
             {i.triage ? (
               <>
                 <p className="summary">{i.triage.summary}</p>
@@ -178,11 +182,11 @@ export function IncidentDetail() {
                 )}
                 {i.triage.next_steps && i.triage.next_steps.length > 0 && (
                   <>
-                    <h3>Next steps</h3>
+                    <h3 className="sub-title">Next steps</h3>
                     <ol>{i.triage.next_steps.map((s) => <li key={s}>{s}</li>)}</ol>
                   </>
                 )}
-                <p className="muted small">Triage: {i.triage.triager}</p>
+                <p className="muted small">Triaged by: {i.triage.triager}</p>
               </>
             ) : (
               <Empty>Not triaged yet.</Empty>
@@ -193,13 +197,12 @@ export function IncidentDetail() {
               <div><dt>Servers</dt><dd><Chips values={i.entities.servers} /></dd></div>
               <div><dt>Stages</dt><dd><Chips values={i.stages.map(label)} /></dd></div>
             </dl>
-          </section>
+          </Panel>
 
-          <section className="card" aria-labelledby="timeline-title">
-            <h2 id="timeline-title">Timeline and evidence</h2>
+          <Panel id="timeline-title" title="Timeline and evidence">
             {evidence.isError && <ErrorBox error={evidence.error} retry={() => void evidence.refetch()} />}
             {evidence.isPending && <Loading what="evidence" />}
-            <p className="muted small">
+            <p className="notice small">
               Log content below is shown as received from the server and may be forged.
             </p>
             {evidence.data?.truncated && (
@@ -220,17 +223,15 @@ export function IncidentDetail() {
                 ))}
               </ol>
             )}
-          </section>
+          </Panel>
 
-          <section className="card" aria-labelledby="enrichment-title">
-            <h2 id="enrichment-title">Enrichment</h2>
+          <Panel id="enrichment-title" title="Enrichment">
             {evidence.data && <EnrichmentView data={evidence.data.enrichment} />}
-          </section>
+          </Panel>
         </div>
 
-        <aside className="col" aria-labelledby="actions-title">
-          <section className="card">
-            <h2 id="actions-title">Suggested actions</h2>
+        <aside className="col side" aria-label="Response">
+          <Panel id="actions-title" title="Suggested actions">
             {dryRun && (
               <p className="banner dry" role="note">
                 Dry run is on for this organisation: approved actions are checked but do not change
@@ -258,7 +259,7 @@ export function IncidentDetail() {
                 ))}
               </div>
             )}
-          </section>
+          </Panel>
         </aside>
       </div>
     </article>

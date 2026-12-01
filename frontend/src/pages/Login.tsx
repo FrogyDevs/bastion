@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 
 import { ApiError } from '../api/client'
 import { useSession } from '../auth/session'
+import { Logo } from '../components/ui'
 
 export function Login() {
   const { login } = useSession()
@@ -29,11 +30,15 @@ export function Login() {
 
   return (
     <main className="login">
-      <form className="card" onSubmit={(e) => { void submit(e) }} aria-labelledby="login-title">
-        <h1 id="login-title">
-          <span className="logo" aria-hidden="true">◆</span> Bastion
-        </h1>
-        <p className="muted">Sign in with your password and authenticator code.</p>
+      <form className="login-panel" onSubmit={(e) => { void submit(e) }} aria-labelledby="login-title">
+        <div className="login-brand">
+          <Logo size={34} />
+          <div>
+            <h1 id="login-title">Bastion</h1>
+            <p className="muted">Security operations console</p>
+          </div>
+        </div>
+        <p className="login-lead">Sign in with your password and authenticator code.</p>
         <label className="field">
           <span>Organisation</span>
           <input
@@ -89,6 +94,7 @@ export function Login() {
         <button type="submit" className="btn primary block" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <p className="login-foot">Sign-ins are recorded in the audit log.</p>
       </form>
     </main>
   )
