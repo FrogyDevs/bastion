@@ -6,6 +6,24 @@ and `/auth/login` needs a logged-in user. Behind the UI it is served under
 `/api/openapi.json`; the interactive docs (`/api/docs`) exist only outside
 `APP_ENV=production`.
 
+## Who can connect
+
+Only the UI's nginx talks to the API. The api container publishes no port, and
+`API_ALLOWED_PEERS` (set by compose to the UI's fixed address `UI_ADDRESS`
+plus loopback for the health check) makes the API refuse every other TCP peer
+with `403 {"error": {"code": "forbidden", "message": "not allowed"}}`. That
+covers the worker, the receiver and anything else on the compose network,
+including monitored servers in a lab. The check reads the socket address
+before `X-Forwarded-For` is applied, so a direct caller cannot pretend to be
+the proxy. Enrollment therefore goes through the UI too:
+`PUBLIC_URL=https://<host>/api`.
+
+This decides *which program* reaches the API; it does not replace login. A
+browser on any network that can reach the UI also reaches `/api/` through it,
+and from there the session cookie, CSRF token, roles and rate limits apply.
+Limiting *who* can open the UI is a firewall or reverse-proxy rule (WP-26).
+Empty `API_ALLOWED_PEERS` (the default outside compose) means no restriction.
+
 ## Login
 
 ```
