@@ -102,6 +102,9 @@ class Settings(BaseSettings):
     api_rate_per_minute: int = Field(default=300, ge=10, le=10000)  # per client address
     # Proxies whose X-Forwarded-For is believed (the UI's nginx), comma-separated CIDRs.
     trusted_proxies: str = Field(default="127.0.0.1", pattern=r"^[0-9a-fA-F.:/, ]*$")
+    # Who may connect to the API at all (the raw TCP peer, before X-Forwarded-For):
+    # the UI's nginx and loopback in the compose stack. Empty = no restriction.
+    api_allowed_peers: str = Field(default="", pattern=r"^[0-9a-fA-F.:/, ]*$")
 
     # Reserved for the optional AI add-on (milestone M7). Read but unused in v1.
     ai_enabled: bool = False

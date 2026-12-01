@@ -8,7 +8,7 @@
 #
 #   scripts/test-enrollment-e2e.sh            (DOCKER="sudo docker" if needed)
 #
-# Needs: stack up with PUBLIC_URL=http://api:8000 and RECEIVER_HOST set.
+# Needs: stack up with PUBLIC_URL=http://ui:8080/api (the api only accepts the UI) and RECEIVER_HOST set.
 set -euo pipefail
 
 DOCKER=${DOCKER:-docker}

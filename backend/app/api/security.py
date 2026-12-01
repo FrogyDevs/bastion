@@ -7,6 +7,8 @@ session's CSRF token (see deps.py) and the session cookie is SameSite=Strict.
 
 from __future__ import annotations
 
+import ipaddress
+import logging
 import threading
 import time
 
@@ -16,6 +18,57 @@ from app.api.errors import error_response
 
 DOCS_PATHS = ("/docs", "/openapi.json", "/redoc")
 UNLIMITED = ("/health", "/ready")
+log = logging.getLogger(__name__)
+
+Network = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+
+def parse_networks(spec: str) -> list[Network]:
+    """'10.0.0.0/8, 127.0.0.1' -> networks; a bare address is a single host."""
+    out: list[Network] = []
+    for part in (p.strip() for p in spec.split(",")):
+        if not part:
+            continue
+        try:
+            out.append(ipaddress.ip_network(part, strict=False))
+        except ValueError:
+            raise ValueError(f"{part!r} is not a network") from None
+    return out
+
+
+class PeerAllowlistMiddleware:
+    """Refuse every connection whose TCP peer is not in the allowlist.
+
+    It must be the outermost middleware: it reads the socket's peer address
+    before ProxyHeadersMiddleware replaces it with X-Forwarded-For, so a direct
+    caller cannot claim to be the proxy. In the compose stack the only allowed
+    peers are the UI's nginx (fixed address) and loopback (health checks).
+    """
+
+    def __init__(self, app: ASGIApp, *, networks: list[Network]) -> None:
+        self.app = app
+        self.networks = networks
+
+    def _allowed(self, host: str) -> bool:
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+        return any(ip in n for n in self.networks if n.version == ip.version)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket") or not self.networks:
+            await self.app(scope, receive, send)
+            return
+        client = scope.get("client")
+        host = client[0] if client else ""
+        if not self._allowed(host):
+            # Address only: the request itself is untrusted and not logged.
+            log.warning("api.peer_refused", extra={"peer": host[:64]})
+            response = error_response(403, "not allowed")
+            await response(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
 
 
 class SecurityHeadersMiddleware:

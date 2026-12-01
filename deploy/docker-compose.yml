@@ -17,6 +17,9 @@ x-app-env: &app-env
   RECEIVER_PORT: ${RECEIVER_PORT:-6514}
   # Login (WP-21): only the UI's nginx (fixed address) may set X-Forwarded-For.
   TRUSTED_PROXIES: ${UI_ADDRESS:-172.30.10.11}/32
+  # Only the UI's nginx may connect to the API; loopback is for the container's
+  # own health check. Everything else on the network gets 403 (docs/api.md).
+  API_ALLOWED_PEERS: ${UI_ADDRESS:-172.30.10.11}/32,127.0.0.1/32,::1/128
   AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
   AUTH_REQUIRE_TOTP: ${AUTH_REQUIRE_TOTP:-true}
 
@@ -78,8 +81,7 @@ services:
         # Fixed, so the from= pin and SOC network on monitored servers survive rebuilds.
         # Response actions over SSH leave from this address (see docs/executor.md).
         ipv4_address: ${API_ADDRESS:-172.30.10.10}
-    ports:
-      - "127.0.0.1:${API_PORT:-8000}:8000"
+    # No published port: the API is reached only through the UI (/api/).
 
   worker:
     <<: *backend

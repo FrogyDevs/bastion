@@ -8,7 +8,7 @@ docker compose -f deploy/docker-compose.yml up -d --build
 docker compose -f deploy/docker-compose.yml ps    # all services should be healthy
 ```
 
-- API: http://127.0.0.1:8000/health and http://127.0.0.1:8000/ready
+- API: through the UI only, http://127.0.0.1:8080/api/health and /api/ready (direct connections get 403)
 - UI: http://127.0.0.1:8080
 
 Ports bind to localhost only. HTTPS via a reverse proxy comes in WP-26.

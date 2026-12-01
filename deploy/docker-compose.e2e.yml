@@ -14,7 +14,8 @@ services:
   api:
     environment:
       RECEIVER_HOST: receiver.bastion.test
-      PUBLIC_URL: http://api:8000
+      # Through the UI's proxy: the api refuses direct connections.
+      PUBLIC_URL: http://ui:8080/api
   worker:
     environment:
       WORKER_DETECT_INTERVAL_S: "5"
