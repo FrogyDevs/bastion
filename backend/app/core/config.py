@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     # Optional
     log_level: LogLevel = "INFO"
     api_root_path: str = Field(default="", pattern=r"^(/[A-Za-z0-9._-]+)*$")
+    # Swagger UI and the OpenAPI schema. Off by default: they map the whole API
+    # for anyone who reaches it. Turn on only on a development machine.
+    api_docs: bool = False
     # Secrets at rest (CA key, later SSH executor keys): AES-256-GCM master key file.
     master_key_file: str = "/run/secrets/master_key"
 

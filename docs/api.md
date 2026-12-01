@@ -2,11 +2,26 @@
 
 The REST API the UI uses. Everything except `/health`, `/ready`, `/enroll*`
 and `/auth/login` needs a logged-in user. Behind the UI it is served under
-`/api` (nginx proxies `/api/` to the api container). The OpenAPI schema is at
-`/api/openapi.json`; the interactive docs (`/api/docs`) exist only outside
-`APP_ENV=production`.
+`/api` (nginx proxies `/api/` to the api container). Swagger UI and the
+OpenAPI schema are off unless `API_DOCS=true`, and never served in
+production; the endpoint list below is the reference.
 
 ## Who can connect
+
+Three layers, from the outside in:
+
+1. **Network.** Nothing of Bastion listens on a public address. In the lab the
+   UI is bound to the server's loopback (`127.0.0.1:80`) and reached only
+   through an SSH tunnel: `ssh -L 8080:127.0.0.1:80 ubuntu@<server>`, then
+   `http://localhost:8080`. Production puts TLS and access control in front
+   (WP-26).
+2. **Proxy routes.** nginx passes on only the routes the UI calls
+   (`auth/login|logout|me`, `tenant`, `incidents`, `alerts`, `proposals`,
+   `settings/response`, `audit`) and enrollment (`enroll`,
+   `enroll/install.sh`). Everything else under `/api/` (health, docs,
+   schema, unknown paths) is 404, and so is a UI route typed into the address
+   bar (`Sec-Fetch-Mode: navigate`). Request bodies are capped at 64 KiB.
+3. **API peer allowlist**, below.
 
 Only the UI's nginx talks to the API. The api container publishes no port, and
 `API_ALLOWED_PEERS` (set by compose to the UI's fixed address `UI_ADDRESS`
@@ -18,10 +33,8 @@ before `X-Forwarded-For` is applied, so a direct caller cannot pretend to be
 the proxy. Enrollment therefore goes through the UI too:
 `PUBLIC_URL=https://<host>/api`.
 
-This decides *which program* reaches the API; it does not replace login. A
-browser on any network that can reach the UI also reaches `/api/` through it,
-and from there the session cookie, CSRF token, roles and rate limits apply.
-Limiting *who* can open the UI is a firewall or reverse-proxy rule (WP-26).
+The peer check decides *which program* reaches the API; who reaches the UI is
+decided by layer 1, and after that login, CSRF, roles and rate limits apply.
 Empty `API_ALLOWED_PEERS` (the default outside compose) means no restriction.
 
 ## Login
