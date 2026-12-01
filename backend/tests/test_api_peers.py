@@ -62,3 +62,14 @@ def test_bad_networks_are_rejected() -> None:
     with pytest.raises(ValueError, match="not a network"):
         parse_networks("172.30.10.11/33")
     assert parse_networks(" 10.0.0.0/8, ,127.0.0.1 ") and PeerAllowlistMiddleware
+
+
+def test_docs_and_schema_are_off_by_default(settings: Settings) -> None:
+    c = _client(_cfg(settings, ""), "127.0.0.1")
+    for path in ("/docs", "/openapi.json", "/redoc"):
+        assert c.get(path).status_code == 404, path
+
+
+def test_docs_never_in_production(settings: Settings) -> None:
+    cfg = _cfg(settings, "").model_copy(update={"api_docs": True, "app_env": "production"})
+    assert _client(cfg, "127.0.0.1").get("/openapi.json").status_code == 404

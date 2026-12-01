@@ -27,12 +27,13 @@ from app.core.logging import RequestIdMiddleware, configure_logging
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
-    dev = settings.app_env != "production"
+    # Docs and schema only when explicitly enabled, and never in production.
+    docs = settings.api_docs and settings.app_env != "production"
 
     # root_path: set when served behind a prefix (the UI proxies /api/ -> api).
-    # The OpenAPI schema is always served; the interactive docs only outside production.
     app = FastAPI(title="Bastion API", version=__version__, root_path=settings.api_root_path,
-                  docs_url="/docs" if dev else None, redoc_url=None)  # fmt: skip
+                  docs_url="/docs" if docs else None, redoc_url=None,
+                  openapi_url="/openapi.json" if docs else None)  # fmt: skip
     app.dependency_overrides[get_settings] = lambda: settings
     errors.install(app)
     # Added last = runs first: peer allowlist (raw socket address), then client

@@ -1,6 +1,8 @@
-# Dev/demo override: publish the UI (and /api/ through it) on all interfaces, port 80.
-# Plain HTTP, so the session cookie can't be marked Secure here: use this only for
-# short checks on a trusted network; production puts TLS in front (WP-26).
+# Lab override: the UI (and /api/ through it) on the server's loopback, port 80.
+# Nothing is published to the internet: reach it through an SSH tunnel,
+#   ssh -L 8080:127.0.0.1:80 ubuntu@<server>   then browse http://localhost:8080
+# The tunnel encrypts the traffic, so the cookie need not be marked Secure here.
+# Production puts TLS and access control in front instead (WP-26).
 #   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.expose.yml up -d
 services:
   api:
@@ -10,4 +12,4 @@ services:
 
   ui:
     ports: !override
-      - "0.0.0.0:80:8080"
+      - "127.0.0.1:80:8080"

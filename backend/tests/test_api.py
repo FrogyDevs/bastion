@@ -85,7 +85,7 @@ def env(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[Env]:
     cfg = enrollment_settings(tmp_path, db_url).model_copy(
-        update={"auth_cookie_secure": False, "api_rate_per_minute": 10_000}
+        update={"auth_cookie_secure": False, "api_rate_per_minute": 10_000, "api_docs": True}
     )
     clock = [datetime.now(UTC)]
     monkeypatch.setattr(deps, "now", lambda: clock[0])
