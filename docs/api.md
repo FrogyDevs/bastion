@@ -56,6 +56,7 @@ POST /api/auth/logout  → ends the session server-side
 | Per address | `AUTH_IP_MAX_FAILURES` (30) failed logins from one address in 15 minutes → 429 for that address. |
 | Sessions | Random 256-bit token in the cookie; only its SHA-256 is stored (`user_sessions`). Ends after `AUTH_SESSION_IDLE_MINUTES` (30) without use, after `AUTH_SESSION_ABSOLUTE_HOURS` (12), on logout, when the password or TOTP changes, or when the user or tenant is deactivated. Role changes apply on the next request. |
 | CSRF | Every POST/PUT/DELETE needs `X-CSRF-Token` (from login or `/auth/me`), plus the SameSite=Strict cookie. The token is derived from the session token, so all tabs share it. |
+| Origin | A browser write (POST/PUT/PATCH/DELETE) with `Sec-Fetch-Site: cross-site`, `Origin: null` or an `Origin` whose host is not the request's own host gets 403 `cross_origin`, login included. Requests without these headers (scripts, the CLI) are left to CSRF and login. Added after the 2026-12-06 stress test. |
 | CORS | None: the UI is same-origin, cross-origin requests get no CORS headers. |
 | Headers | `Content-Security-Policy: default-src 'none'`, `X-Frame-Options: DENY`, `nosniff`, `no-referrer`, `Cache-Control: no-store`, HSTS when cookies are Secure. |
 | Rate limit | `API_RATE_PER_MINUTE` (300) requests per client address (429 with `Retry-After`). Client addresses come from `X-Forwarded-For` only when sent by `TRUSTED_PROXIES` (the UI container's fixed address). |
