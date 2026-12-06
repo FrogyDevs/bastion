@@ -8,9 +8,11 @@ from __future__ import annotations
 
 from typing import Any
 
+import psycopg.errors
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.users import UserError
@@ -72,6 +74,15 @@ def install(app: FastAPI) -> None:
     @app.exception_handler(ApprovalError)
     async def _conflict(_: Request, exc: Exception) -> JSONResponse:
         return error_response(409, str(exc)[:300])
+
+    @app.exception_handler(DataError)
+    async def _data(_: Request, exc: DataError) -> JSONResponse:
+        # Backstop: input the database cannot store (e.g. NUL, bad encoding) is the
+        # client's fault, not a server error. Anything else stays a 500.
+        if isinstance(exc.orig, (psycopg.errors.UntranslatableCharacter,
+                                 psycopg.errors.CharacterNotInRepertoire)):  # fmt: skip
+            return error_response(400, "the request contains characters that cannot be stored")
+        raise exc
 
     @app.exception_handler(UserError)
     @app.exception_handler(ValueError)
