@@ -11,8 +11,17 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from typing import Protocol
 
 MAX_LEN_DIGITS = 7
+
+
+class ByteStream(Protocol):
+    """What the frame readers need: asyncio.StreamReader or relp.PrefixedStream."""
+
+    async def read(self, n: int = -1) -> bytes: ...
+    async def readexactly(self, n: int) -> bytes: ...
+    async def readuntil(self, separator: bytes = b"\n") -> bytes: ...
 
 
 class FrameError(Exception):
@@ -31,7 +40,7 @@ class Frame:
 
 
 async def read_frame(
-    reader: asyncio.StreamReader,
+    reader: ByteStream,
     *,
     max_message: int,
     hard_max: int,
@@ -51,9 +60,7 @@ async def read_frame(
     )
 
 
-async def _read_rest(
-    reader: asyncio.StreamReader, first: bytes, *, max_message: int, hard_max: int
-) -> Frame:
+async def _read_rest(reader: ByteStream, first: bytes, *, max_message: int, hard_max: int) -> Frame:
     if first.isdigit():
         if first == b"0":
             raise FrameError("malformed_frame", "message length starts with 0")
@@ -69,7 +76,7 @@ async def _read_rest(
         if length > hard_max:
             raise FrameError("oversize", f"frame of {length} bytes exceeds the hard limit")
         data = await reader.readexactly(length)
-        return _cap(data, max_message)
+        return cap_message(data, max_message)
 
     if first == b"<":
         try:
@@ -79,7 +86,7 @@ async def _read_rest(
         data = first + line
         if len(data) > hard_max:
             raise FrameError("oversize", "LF-framed line exceeds the hard limit")
-        return _cap(data.rstrip(b"\r\n"), max_message)
+        return cap_message(data.rstrip(b"\r\n"), max_message)
 
     if first in (b"\n", b"\r", b"\x00"):
         # Stray separators between frames (some senders add them): skip quietly.
@@ -87,7 +94,7 @@ async def _read_rest(
     raise FrameError("malformed_frame", "frame starts with neither a length nor '<'")
 
 
-def _cap(data: bytes, max_message: int) -> Frame:
+def cap_message(data: bytes, max_message: int) -> Frame:
     size = len(data)
     if size > max_message:
         return Frame(data=data[:max_message], truncated=True, original_size=size)

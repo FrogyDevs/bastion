@@ -51,11 +51,11 @@ visible in the server's process list while the script runs.
 
 | Path / item | Purpose | Removed by `--uninstall` |
 |---|---|---|
-| packages `rsyslog`, `rsyslog-gnutls`, `curl`, `openssl`, `ca-certificates` (only if missing) | TLS log forwarding | no (shared system packages) |
+| packages `rsyslog`, `rsyslog-relp`, `curl`, `openssl`, `ca-certificates` (only if missing) | Acknowledged (RELP) log forwarding over TLS | no (shared system packages) |
 | `/etc/bastion/client.key` (0600, or 0640 group `syslog` on Ubuntu) | This server's private key | yes |
 | `/etc/bastion/client.pem`, `/etc/bastion/ca.pem` | Its certificate and the Bastion CA | yes |
 | `/etc/bastion/enrollment.conf` | Server id and receiver address (for support) | yes |
-| `/etc/rsyslog.d/60-bastion.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `syslog` (rsyslog start/stop, for detecting stopped logging), `local6` (apt/dpkg history via imfile) and `user.notice` over TLS 1.2+ with mutual auth and a 1 GB disk queue | yes |
+| `/etc/rsyslog.d/60-bastion.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `syslog` (rsyslog start/stop, for detecting stopped logging), `local6` (apt/dpkg history via imfile) and `user.notice` over RELP on TLS 1.2+ with mutual auth and a 1 GB disk queue; Bastion acknowledges each line once stored and rsyslog re-sends anything unacknowledged | yes |
 | `bastion-heartbeat.service` + `.timer`, `/etc/bastion/heartbeat.sh` | `logger` line every 5 minutes, so Bastion can tell a quiet server from a silenced one. It also reports how many lines journald dropped before rsyslog could forward them in the last 15 minutes (`syslog_missed=N`, R10). Runs as root only to read journald's own messages (`journalctl -u systemd-journald`); it changes nothing | yes |
 | with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-bastion.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users; truncate/unlink/rename under `/var/log` by logged-in users (R10) | rules yes, packages no |
 

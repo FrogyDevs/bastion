@@ -13,7 +13,7 @@ import logging
 import uuid
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol
 
@@ -34,6 +34,8 @@ class ReceivedMessage:
     truncated: bool
     original_size: int
     parsed: SyslogMessage
+    # Set once the message is stored; RELP acknowledges it only then (receiver.py).
+    stored: asyncio.Future[None] | None = field(default=None, compare=False, repr=False)
 
 
 class MessageSink(Protocol):

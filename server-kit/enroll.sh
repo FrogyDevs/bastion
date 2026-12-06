@@ -5,13 +5,13 @@
 #   sh enroll.sh --url https://soc.example.ch/api --token <one-time token> --ca-sha256 <fingerprint>
 #
 # What it does (nothing else):
-#   1. Installs rsyslog + rsyslog-gnutls (and curl/openssl) if missing.
+#   1. Installs rsyslog + rsyslog-relp (and curl/openssl) if missing.
 #   2. Generates a private key in /etc/bastion (it never leaves this server).
 #   3. Sends a certificate request with the token; receives this server's
 #      certificate, the Bastion CA certificate and the receiver address.
 #   4. Checks the CA certificate against the fingerprint from the command.
 #   5. Writes /etc/rsyslog.d/60-bastion.conf (forward auth, cron, daemon, kern, syslog,
-#      apt history over TLS) and a 5-minute heartbeat timer, then restarts rsyslog.
+#      apt history over RELP+TLS) and a 5-minute heartbeat timer, then restarts rsyslog.
 # Optional: --with-auditd installs auditd with the Bastion watch rules.
 # Undo:     sh enroll.sh --uninstall
 set -eu
@@ -69,7 +69,7 @@ esac
 
 # --- packages ---------------------------------------------------------------------
 need=""
-for pkg in rsyslog rsyslog-gnutls curl openssl ca-certificates; do
+for pkg in rsyslog rsyslog-relp curl openssl ca-certificates; do
   dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed" || need="$need $pkg"
 done
 if [ "$WITH_AUDITD" -eq 1 ]; then
@@ -156,22 +156,31 @@ if grep -Rqs 'load="imfile"' /etc/rsyslog.conf /etc/rsyslog.d/ 2>/dev/null \
   && ! grep -qs 'load="imfile"' "$RSYSLOG_CONF"; then
   IMFILE_LOAD='# imfile is already loaded elsewhere'
 fi
+OMRELP_LOAD='module(load="omrelp")'
+if grep -Rqs 'load="omrelp"' /etc/rsyslog.conf /etc/rsyslog.d/ 2>/dev/null \
+  && ! grep -qs 'load="omrelp"' "$RSYSLOG_CONF"; then
+  OMRELP_LOAD='# omrelp is already loaded elsewhere'
+fi
 
+# RELP, not plain TCP: Bastion acknowledges each line once it is stored, and
+# rsyslog keeps every unacknowledged line in its disk-assisted queue and sends
+# it again. Plain TCP syslog silently loses what is in flight when a connection
+# breaks (24% of a burst across a receiver restart in the 2026-12-06 stress test).
 umask 022
 cat > "$RSYSLOG_CONF" <<EOF
 # Managed by Bastion (server $SERVER_ID). Remove with: sh enroll.sh --uninstall
 $IMFILE_LOAD
+$OMRELP_LOAD
 input(type="imfile" File="/var/log/apt/history.log" Tag="apt-history" Facility="local6" Severity="info")
 input(type="imfile" File="/var/log/dpkg.log" Tag="dpkg" Facility="local6" Severity="info")
 
 if prifilt("auth,authpriv.*;cron.*;daemon.*;kern.*;syslog.*;local6.*;user.notice") then {
-  action(type="omfwd" target="$RECEIVER_HOST" port="$RECEIVER_PORT" protocol="tcp"
-         StreamDriver="gtls" StreamDriverMode="1"
-         StreamDriverAuthMode="x509/name" StreamDriverPermittedPeers="$RECEIVER_HOST"
-         StreamDriver.CAFile="$CONF_DIR/ca.pem"
-         StreamDriver.CertFile="$CONF_DIR/client.pem"
-         StreamDriver.KeyFile="$CONF_DIR/client.key"
-         TCP_Framing="octet-counted" template="RSYSLOG_SyslogProtocol23Format"
+  action(type="omrelp" target="$RECEIVER_HOST" port="$RECEIVER_PORT"
+         tls="on" tls.authMode="name" tls.permittedPeer=["$RECEIVER_HOST"]
+         tls.caCert="$CONF_DIR/ca.pem"
+         tls.myCert="$CONF_DIR/client.pem"
+         tls.myPrivKey="$CONF_DIR/client.key"
+         template="RSYSLOG_SyslogProtocol23Format"
          queue.type="LinkedList" queue.filename="bastion_fwd" queue.maxDiskSpace="1g"
          queue.saveOnShutdown="on" action.resumeRetryCount="-1")
 }
