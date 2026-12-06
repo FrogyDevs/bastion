@@ -130,6 +130,24 @@ class TestR10:
                             "auditctl -l", "systemctl status rsyslog")]  # fmt: skip
         assert run_rule(self.rule, events) == []
 
+    def test_lost_lines_one_alert_per_server_and_hour(self) -> None:
+        # Stress test 2026-12-06: a 30k-line burst made journald drop 3318 lines and
+        # nothing told Bastion. Overlapping heartbeat windows report the same loss.
+        lost = [event("log_lines_lost", source="heartbeat", at=timedelta(minutes=m),
+                      details={"missed": n, "window_min": 15})
+                for m, n in ((1, 3318), (6, 3318), (11, 3319))]  # fmt: skip
+        other = event("log_lines_lost", source="heartbeat", server_id=OTHER_SERVER,
+                      details={"missed": 5})  # fmt: skip
+        alerts = run_rule(self.rule, [*lost, other])
+        assert len(alerts) == 2
+        [a] = [x for x in alerts if x.server_id != OTHER_SERVER]
+        assert a.entities["missed"] == 3319 and len(a.evidence) == 3
+        assert a.title == "Server dropped 3319 log lines before forwarding them"
+
+    def test_benign_lost_lines_tuned_out(self) -> None:
+        e = event("log_lines_lost", source="heartbeat", details={"missed": 9})
+        assert run_rule(self.rule, [e], config={"report_lost_lines": False}) == []
+
     def test_benign_silence_tuned_out(self) -> None:
         e = event("server_silent", source="bastion", details={"quiet_s": 1200})
         assert run_rule(self.rule, [e], config={"report_silence": False}) == []

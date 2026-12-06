@@ -8,6 +8,8 @@ Folds in the R00 demo rule (WP-09). Signals:
 - commands that wipe audit rules, logs or shell history (auditd exec, sudo);
 - Bastion's own silence check (`server_silent`): no logs past the threshold.
   This one does not depend on the server telling us anything.
+- the heartbeat reports log lines journald dropped before rsyslog forwarded
+  them (`log_lines_lost`): a burst of noise can hide an attack in the gap.
 """
 
 from __future__ import annotations
@@ -54,6 +56,7 @@ class Config(RuleConfig):
         default=("/usr/sbin/logrotate", "/usr/bin/dpkg"), description="patterns"
     )
     report_silence: bool = True
+    report_lost_lines: bool = True
 
 
 def wipe_reason(command: str | None) -> str | None:
@@ -77,7 +80,8 @@ class DefenseEvasion(Rule):
     default_severity = Severity.MEDIUM
     config_model = Config
     event_types = frozenset({"logging_stopped", "unit_stopped", "unit_failed", "file_access",
-                             "process_exec", "sudo_command", "server_silent"})  # fmt: skip
+                             "process_exec", "sudo_command", "server_silent",
+                             "log_lines_lost"})  # fmt: skip
     lookback = timedelta(hours=2)
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
@@ -129,4 +133,23 @@ class DefenseEvasion(Rule):
                 if reason and not matches_any(e.actor_process, cfg.ignore_exes):
                     add(e, "wipe_command", f"{reason}: {display(e.command, 80)}", Severity.HIGH,
                         command=e.command, by_user=e.actor_user)  # fmt: skip
+        # Heartbeats report drops over a 15-minute window, so several reports cover the
+        # same loss: one alert per server and hour, with the largest count seen.
+        lost: dict[tuple[str, str], list[EventView]] = {}
+        for e in events:
+            if e.type == "log_lines_lost" and cfg.report_lost_lines:
+                lost.setdefault((str(e.server_id), e.time.strftime("%Y%m%d%H")), []).append(e)
+        for (server, hour), group in lost.items():
+            peak = max(int(e.details.get("missed") or 0) for e in group)
+            drafts.append(
+                AlertDraft(
+                    dedup_key=f"lines_lost:{server}:{hour}",
+                    title=f"Server dropped {peak} log lines before forwarding them",
+                    first_seen=min(e.time for e in group),
+                    last_seen=max(e.time for e in group),
+                    entities={"kind": "lines_lost", "servers": [server], "missed": peak},
+                    evidence=[e.id for e in group],
+                    server_id=group[0].server_id,
+                )
+            )
         return drafts
