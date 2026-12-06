@@ -63,6 +63,46 @@ def test_sshd_failed_and_invalid() -> None:
     assert (r.action, r.fields["user"]) == ("invalid_user", "oracle")
 
 
+@pytest.mark.parametrize(
+    ("text", "user", "src"),
+    [
+        # Found by the stress test: spaces or markup in a username made the line
+        # unparseable, so brute force with such names was invisible to R01/R02.
+        ("Failed password for invalid user a b from 198.51.100.22 port 4 ssh2", "a b",
+         "198.51.100.22"),
+        ("Failed password for invalid user <img src=x onerror=alert(1)> from 198.51.100.21 "
+         "port 5 ssh2", "<img src=x onerror=alert(1)>", "198.51.100.21"),
+        # A username that fakes an address must not change the source address.
+        ("Failed password for invalid user x from 10.0.0.1 port 22 from 198.51.100.9 port 4 ssh2",
+         "x from 10.0.0.1 port 22", "198.51.100.9"),
+        ("Failed password for invalid user y from 10.0.0.1 port 22 ssh2: A B from 198.51.100.9 "
+         "port 4 ssh2", "y from 10.0.0.1 port 22 ssh2: A B", "198.51.100.9"),
+        ("Failed publickey for git from 198.51.100.7 port 9 ssh2: ED25519 SHA256:abc", "git",
+         "198.51.100.7"),
+        ("Invalid user a b c from 198.51.100.8 port 7", "a b c", "198.51.100.8"),
+        ("maximum authentication attempts exceeded for invalid user p q from 198.51.100.6 port 3 "
+         "ssh2 [preauth]", "p q", "198.51.100.6"),
+        ("Failed password for " + "A" * 500 + " from 198.51.100.5 port 2 ssh2", "A" * 64,
+         "198.51.100.5"),
+    ],
+)  # fmt: skip
+def test_sshd_hostile_usernames_keep_the_real_source(text: str, user: str, src: str) -> None:
+    r = msg("sshd", text)
+    assert r.parser == "sshd" and r.fields["user"] == user and r.fields["src_ip"] == src
+
+
+def test_heartbeat_reports_lines_journald_dropped() -> None:
+    r = msg("bastion-heartbeat", "alive")
+    assert (r.parser, r.action) == ("heartbeat", "heartbeat") and "syslog_missed" not in r.fields
+    r = msg("bastion-heartbeat", "alive syslog_missed=0 window_min=15")
+    assert r.action == "heartbeat" and r.fields["syslog_missed"] == 0
+    r = msg("bastion-heartbeat", "alive syslog_missed=3318 window_min=15")
+    assert r.action == "lines_lost" and r.fields["syslog_missed"] == 3318
+    assert r.fields["window_min"] == 15
+    r = msg("bastion-heartbeat", "alive syslog_missed=99999999999")  # too long: ignored
+    assert r.action == "heartbeat"
+
+
 def test_sshd_accepted_publickey_fingerprint() -> None:
     r = msg(
         "sshd",

@@ -3,7 +3,7 @@
 - **Code:** `backend/app/detect/rules/r10_defense_evasion.py`
 - **MITRE ATT&CK:** T1562.001 Impair Defenses: Disable or Modify Tools, T1070.002 Clear Linux or Mac System Logs, T1070.003 Clear Command History
 - **Severity:** medium; high for log tampering and wipe commands
-- **Events:** `logging_stopped`, `unit_stopped`, `unit_failed`, `file_access` (auditd key `bastion_log_tamper`), `process_exec`, `sudo_command`, `server_silent`
+- **Events:** `logging_stopped`, `unit_stopped`, `unit_failed`, `file_access` (auditd key `bastion_log_tamper`), `process_exec`, `sudo_command`, `server_silent`, `log_lines_lost`
 
 Replaces the R00 demo rule from WP-09. Signals:
 
@@ -14,6 +14,7 @@ Replaces the R00 demo rule from WP-09. Signals:
 | a logged-in user truncates, deletes or renames a file under `/var/log` | auditd syscall rule | no |
 | commands that wipe logs or history: `auditctl -D` / `-e 0`, `shred`/`truncate`/`rm` on system logs, `journalctl --vacuum-*`, deleting `.bash_history`, `systemctl stop rsyslog` | auditd exec, sudo | sudo only |
 | **server silent** past its threshold | Bastion's own clock | yes |
+| **log lines lost** on the server: journald dropped lines before rsyslog forwarded them (`syslog_missed=N` in the heartbeat) | heartbeat | yes |
 
 The silence signal comes from Bastion itself: the worker's silence check writes
 a `server_silent` event (source `bastion`, never from log content) when a server
@@ -39,3 +40,13 @@ so its rotations are not recorded.
   per reboot), network outages make servers silent, and admins clearing logs on
   purpose. Tune with `ignore_users`, `ignore_exes`, `logging_units`,
   `report_silence` and the per-server silence threshold.
+- Lost lines (added after the 2026-12-06 stress test): a burst of a few
+  thousand lines per second overflows journald's socket to rsyslog, and
+  journald's own "missed N messages" notice is often lost with them. The
+  heartbeat counts those notices over 15 minutes; R10 raises one alert per
+  server and hour with the largest count. Anyone on the server can send a
+  heartbeat line, so the count only raises alerts and never suppresses one.
+  Tune with `report_lost_lines`.
+- Not covered yet: lines rsyslog accepted but lost on the TLS connection under
+  backpressure (plain TCP syslog has no delivery acknowledgement). In the
+  stress test 1,919 of 26,511 lines were lost this way during a 30k-line burst.

@@ -571,6 +571,22 @@ def test_cli_password_from_stdin_and_totp_enrollment(
     assert {"user.password_set", "user.totp_changed"} <= events
 
 
+def test_nul_characters_are_refused_not_a_server_error(env: Env) -> None:
+    # Stress test 2026-12-06: ?user=%00 reached the JSONB filter and gave a 500.
+    csrf = _as(env, env.admin)
+    for url in ("/incidents?user=%00", "/incidents?ip=1%00", "/incidents?x%00=1",
+                f"/incidents/{env.incident.id}?q=%00"):  # fmt: skip
+        r = env.client.get(url)
+        assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_request", url
+    r = env.client.post(f"/incidents/{env.incident.id}/status",
+                        json={"status": "triaged", "note": "a\u0000b"}, headers=csrf)  # fmt: skip
+    assert r.status_code == 422 and "\u0000" not in r.text
+    r = env.client.post("/auth/login", json={"tenant": "a", "email": "x@a.example",
+                                             "password": "p\u0000w"})  # fmt: skip
+    assert r.status_code == 422 and "p\\u0000w" not in r.text
+    assert env.client.get("/incidents?user=deploy").status_code == 200
+
+
 def test_invalid_incident_transition_is_a_conflict(env: Env) -> None:
     csrf = _as(env, env.admin)
     url = f"/incidents/{env.incident.id}/status"

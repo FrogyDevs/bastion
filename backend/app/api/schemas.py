@@ -7,8 +7,9 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.api.guards import contains_nul
 from app.detect.feedback import Verdict
 from app.models import (
     ActionProposal,
@@ -25,7 +26,16 @@ from app.respond.actions import ACTIONS
 
 
 class Strict(BaseModel):
+    """Base of every request body: unknown fields and NUL characters are refused."""
+
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_nul(cls, data: Any) -> Any:
+        if contains_nul(data):
+            raise ValueError("NUL characters are not allowed")
+        return data
 
 
 class PageOut[T](BaseModel):

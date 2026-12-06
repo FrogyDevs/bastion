@@ -56,7 +56,7 @@ visible in the server's process list while the script runs.
 | `/etc/bastion/client.pem`, `/etc/bastion/ca.pem` | Its certificate and the Bastion CA | yes |
 | `/etc/bastion/enrollment.conf` | Server id and receiver address (for support) | yes |
 | `/etc/rsyslog.d/60-bastion.conf` | Forward `auth`, `authpriv`, `cron`, `daemon`, `kern`, `syslog` (rsyslog start/stop, for detecting stopped logging), `local6` (apt/dpkg history via imfile) and `user.notice` over TLS 1.2+ with mutual auth and a 1 GB disk queue | yes |
-| `bastion-heartbeat.service` + `.timer` | `logger` line every 5 minutes, so Bastion can tell a quiet server from a silenced one | yes |
+| `bastion-heartbeat.service` + `.timer`, `/etc/bastion/heartbeat.sh` | `logger` line every 5 minutes, so Bastion can tell a quiet server from a silenced one. It also reports how many lines journald dropped before rsyslog could forward them in the last 15 minutes (`syslog_missed=N`, R10). Runs as root only to read journald's own messages (`journalctl -u systemd-journald`); it changes nothing | yes |
 | with `--with-auditd`: packages `auditd`, `audispd-plugins`; `/etc/audit/rules.d/60-bastion.rules`; audisp syslog plugin set active | Watches on `/etc/passwd`, `/etc/shadow`, `/etc/group`, sudoers, `/root/.ssh`, `sshd_config`, systemd units, cron; `execve` by logged-in users; truncate/unlink/rename under `/var/log` by logged-in users (R10) | rules yes, packages no |
 
 The script also sends the server's SSH host public key (`/etc/ssh/ssh_host_ed25519_key.pub`)

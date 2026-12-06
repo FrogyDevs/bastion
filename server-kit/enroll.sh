@@ -180,13 +180,26 @@ EOF
 rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null 2>&1 || die "rsyslog rejected the generated config ($RSYSLOG_CONF)"
 
 # --- heartbeat (lets Bastion tell a quiet server from a silenced one) -----------------
-cat > "$TIMER_DIR/bastion-heartbeat.service" <<'EOF'
+# It also reports log lines journald could not hand to rsyslog (its socket overflows
+# under a burst, and journald's own "missed N messages" notice is often lost too).
+# The window is 15 min, three heartbeats, so one lost heartbeat loses no count.
+# Read-only: it only reads journald's own messages. Runs as root (journal access).
+cat > "$CONF_DIR/heartbeat.sh" <<'EOF'
+#!/bin/sh
+# Managed by Bastion. Says "alive" plus lines journald dropped in the last 15 minutes.
+missed=$(journalctl -q -o cat -u systemd-journald --since "-15min" 2>/dev/null \
+  | sed -n 's/^Forwarding to syslog missed \([0-9]\{1,9\}\) messages\.$/\1/p' \
+  | awk '{ s += $1 } END { print s + 0 }')
+exec /usr/bin/logger -p daemon.info -t bastion-heartbeat "alive syslog_missed=${missed:-0} window_min=15"
+EOF
+chmod 0755 "$CONF_DIR/heartbeat.sh"
+cat > "$TIMER_DIR/bastion-heartbeat.service" <<EOF
 [Unit]
 Description=Bastion log forwarding heartbeat
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/logger -p daemon.info -t bastion-heartbeat alive
+ExecStart=$CONF_DIR/heartbeat.sh
 EOF
 cat > "$TIMER_DIR/bastion-heartbeat.timer" <<'EOF'
 [Unit]

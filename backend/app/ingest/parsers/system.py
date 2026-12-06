@@ -258,8 +258,22 @@ def parse_dpkg(text: str) -> ParseResult | None:
     return None
 
 
+_SYSLOG_MISSED = re.compile(r"\bsyslog_missed=(\d{1,9})\b")
+_WINDOW_MIN = re.compile(r"\bwindow_min=(\d{1,4})\b")
+
+
 def parse_heartbeat(text: str) -> ParseResult | None:
-    return parsed("heartbeat", "heartbeat", text=cap(text, 64))
+    """`alive [syslog_missed=N window_min=M]`: older kits send just `alive`.
+
+    Anyone on the server can send a line with this tag, so the counts are only
+    ever used to raise an alert, never to suppress one.
+    """
+    missed = _SYSLOG_MISSED.search(text)
+    window = _WINDOW_MIN.search(text)
+    action = "lines_lost" if missed and int(missed.group(1)) > 0 else "heartbeat"
+    return parsed("heartbeat", action, text=cap(text, 64),
+                  syslog_missed=int(missed.group(1)) if missed else None,
+                  window_min=int(window.group(1)) if window else None)  # fmt: skip
 
 
 def parse_rsyslogd(text: str) -> ParseResult | None:

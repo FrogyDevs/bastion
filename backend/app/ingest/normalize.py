@@ -276,6 +276,16 @@ def _rsyslogd(action: str, f: dict[str, Any]) -> list[Draft]:
     return [Draft("rsyslogd", "logging", kinds[action], "success")]
 
 
+def _heartbeat(action: str, f: dict[str, Any]) -> list[Draft]:
+    # Plain "alive" heartbeats are ignored (R10 checks for missing ones); one that
+    # reports lines journald dropped before forwarding is an event.
+    missed = f.get("syslog_missed")
+    if action != "lines_lost" or not isinstance(missed, int) or missed <= 0:
+        return []
+    details = {"missed": missed, "window_min": f.get("window_min")}
+    return [Draft("heartbeat", "logging", "log_lines_lost", "failure", {}, details)]
+
+
 Mapper = Callable[[str, dict[str, Any]], list[Draft]]
 MAPPERS: dict[str, Mapper] = {
     "sshd": _sshd,
@@ -290,6 +300,7 @@ MAPPERS: dict[str, Mapper] = {
     "firewall": _firewall,
     "kernel": _kernel,
     "rsyslogd": _rsyslogd,
+    "heartbeat": _heartbeat,
 }
 
 # (parser, action) pairs deliberately not turned into events: noise for the v1

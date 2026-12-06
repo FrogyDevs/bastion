@@ -68,15 +68,29 @@ def parse_pam(text: str) -> ParseResult | None:
 
 # --- sshd / sshd-session --------------------------------------------------------------
 _ACCEPTED = re.compile(r"Accepted (\S{1,40}) for (\S{1,64}) from (\S{1,64}) port (\d{1,5})")
-_FAILED = re.compile(
-    r"Failed (\S{1,40}) for (invalid user )?(\S{0,64}) ?from (\S{1,64}) port (\d{1,5})"
+# Usernames in these lines are chosen by whoever connects: they may contain spaces
+# or even a fake " from <ip> port <n>". sshd always appends the real address last,
+# so the address is taken from an anchored trailer at the end of the line and the
+# username is everything between the prefix and that trailer.
+_TRAILER = re.compile(
+    r" ?from (\S{1,64}) port (\d{1,5})(?: ssh2)?(?:: \S{1,32} \S{1,128})?(?: \[preauth\])?$"
 )
-_INVALID = re.compile(r"Invalid user (\S{0,64}) ?from (\S{1,64}) port (\d{1,5})")
+_FAILED_HEAD = re.compile(r"Failed (\S{1,40}) for (invalid user )?")
+_MAX_AUTH_HEAD = re.compile(
+    r"(?:error: )?maximum authentication attempts exceeded for (invalid user )?"
+)
+MAX_USER = 64
+
+
+def _user_and_source(rest: str) -> tuple[str, str, int | None] | None:
+    """(user, src_ip, src_port) from `NAME from IP port N[ ssh2][: KEY][ [preauth]]`."""
+    m = _TRAILER.search(rest)
+    if m is None:
+        return None
+    return rest[: m.start()][:MAX_USER], m.group(1), to_int(m.group(2))
+
+
 _LISTENING = re.compile(r"Server listening on (\S{1,64}) port (\d{1,5})")
-_MAX_AUTH = re.compile(
-    r"(?:error: )?maximum authentication attempts exceeded for (invalid user )?(\S{0,64}) "
-    r"from (\S{1,64}) port (\d{1,5})"
-)
 _NO_IDENT = re.compile(
     r"(?:Did not receive identification string|banner exchange: Connection) from (\S{1,64}) port (\d{1,5})"  # noqa: E501
 )
@@ -102,33 +116,15 @@ def parse_sshd(text: str) -> ParseResult | None:
             key_type=key_type,
             key_fingerprint=key_fp,
         )
-    if m := _FAILED.match(text):
-        return parsed(
-            "sshd",
-            "login_failed",
-            method=m.group(1),
-            user=m.group(3),
-            invalid_user=m.group(2) is not None,
-            src_ip=m.group(4),
-            src_port=to_int(m.group(5)),
-        )
-    if m := _INVALID.match(text):
-        return parsed(
-            "sshd",
-            "invalid_user",
-            user=m.group(1),
-            src_ip=m.group(2),
-            src_port=to_int(m.group(3)),
-        )
-    if m := _MAX_AUTH.match(text):
-        return parsed(
-            "sshd",
-            "max_auth_exceeded",
-            user=m.group(2),
-            invalid_user=m.group(1) is not None,
-            src_ip=m.group(3),
-            src_port=to_int(m.group(4)),
-        )
+    if (m := _FAILED_HEAD.match(text)) and (us := _user_and_source(text[m.end() :])):
+        return parsed("sshd", "login_failed", method=m.group(1), user=us[0],
+                      invalid_user=m.group(2) is not None, src_ip=us[1],
+                      src_port=us[2])  # fmt: skip
+    if text.startswith("Invalid user ") and (us := _user_and_source(text[13:])):
+        return parsed("sshd", "invalid_user", user=us[0], src_ip=us[1], src_port=us[2])
+    if (m := _MAX_AUTH_HEAD.match(text)) and (us := _user_and_source(text[m.end() :])):
+        return parsed("sshd", "max_auth_exceeded", user=us[0], invalid_user=m.group(1) is not None,
+                      src_ip=us[1], src_port=us[2])  # fmt: skip
     for prefix, action in (
         ("Connection closed by ", "connection_closed"),
         ("Disconnected from ", "disconnected"),
