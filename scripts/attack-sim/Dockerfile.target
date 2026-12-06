@@ -1,0 +1,13 @@
+# Disposable attack target (never a real server): the kit test image plus what
+# enroll.sh installs, so enrollment is fast, and the tools the scenarios use.
+ARG BASE=debian:12
+FROM ${BASE}
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends systemd systemd-sysv dbus python3 sudo \
+      nftables openssh-server openssh-client cron procps ca-certificates libpam-systemd \
+      rsyslog rsyslog-relp curl openssl bsdutils sshpass ufw >/dev/null \
+ && systemctl mask getty@tty1.service console-getty.service systemd-firstboot.service >/dev/null 2>&1 || true
+# apt lists are kept: scenarios install packages (nmap) like an attacker would.
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
