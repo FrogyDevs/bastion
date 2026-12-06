@@ -1,0 +1,9 @@
+# Attacker box for the simulation: SSH clients, password guessing, TLS client.
+FROM debian:12
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends openssh-client sshpass openssl ca-certificates procps >/dev/null \
+ && rm -rf /var/lib/apt/lists/* \
+ && ssh-keygen -q -t ed25519 -N "" -f /root/k1 -C sim-key-1 \
+ && ssh-keygen -q -t ed25519 -N "" -f /root/k2 -C sim-key-2
+CMD ["sleep", "infinity"]
