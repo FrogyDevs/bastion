@@ -36,7 +36,8 @@ for image in $IMAGES; do
       echo "--- checks on the server"
       test "$(stat -c %a /etc/bastion/client.key)" = 600 -o "$(stat -c %a /etc/bastion/client.key)" = 640
       openssl verify -CAfile /etc/bastion/ca.pem /etc/bastion/client.pem
-      grep -q "StreamDriverAuthMode=\"x509/name\"" /etc/rsyslog.d/60-bastion.conf
+      grep -q "type=\"omrelp\"" /etc/rsyslog.d/60-bastion.conf
+      grep -q "tls.authMode=\"name\"" /etc/rsyslog.d/60-bastion.conf
       rsyslogd -N1 -f /etc/rsyslog.conf 2>&1 | tail -1
       echo "--- token reuse must fail"
       if su admin -c "$CMD" 2>/dev/null; then echo "REUSE ACCEPTED"; exit 1; fi

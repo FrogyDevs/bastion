@@ -9,6 +9,7 @@ contains them.
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import Request
 
@@ -34,3 +35,34 @@ def reject_nul_in_query(request: Request) -> None:
     """Global dependency: no NUL in any query parameter name or value."""
     if any(NUL in k or NUL in v for k, v in request.query_params.multi_items()):
         raise ApiError(422, "the request contains a NUL character")
+
+
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def _hostname(value: str) -> str | None:
+    try:
+        return urlsplit(value if "//" in value else f"//{value}").hostname
+    except ValueError:
+        return None
+
+
+def reject_cross_site_writes(request: Request) -> None:
+    """Global dependency: a browser write must come from the UI's own site.
+
+    Defense in depth next to the CSRF token and the SameSite=Strict cookie, and
+    the only cross-site guard on /auth/login, which has no session yet. Browsers
+    send `Sec-Fetch-Site` and `Origin` on writes; a request with neither is not
+    from a browser and is left to the other checks. Hostnames are compared
+    without the port, because the UI's nginx forwards `$host`, which drops it.
+    """
+    if request.method in SAFE_METHODS:
+        return
+    if request.headers.get("sec-fetch-site", "").lower() == "cross-site":
+        raise ApiError(403, "cross-site request refused", code="cross_origin")
+    origin = request.headers.get("origin")
+    if origin is None:
+        return
+    own = _hostname(request.headers.get("host", ""))
+    if origin == "null" or own is None or _hostname(origin) != own:
+        raise ApiError(403, "cross-site request refused", code="cross_origin")

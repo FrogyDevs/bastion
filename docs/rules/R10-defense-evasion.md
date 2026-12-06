@@ -47,6 +47,8 @@ so its rotations are not recorded.
   server and hour with the largest count. Anyone on the server can send a
   heartbeat line, so the count only raises alerts and never suppresses one.
   Tune with `report_lost_lines`.
-- Not covered yet: lines rsyslog accepted but lost on the TLS connection under
-  backpressure (plain TCP syslog has no delivery acknowledgement). In the
-  stress test 1,919 of 26,511 lines were lost this way during a 30k-line burst.
+- Lines between rsyslog and Bastion are no longer lost on servers
+  enrolled with RELP (since 2026-12-06): each line is acknowledged only once
+  stored and re-sent otherwise (docs/receiver.md). Servers still on plain TCP
+  syslog can lose in-flight lines on a reconnect without any alert; re-run
+  `enroll.sh` on them.

@@ -13,7 +13,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import __version__
 from app.api import auth, enroll, errors, incidents, proposals, tenant
-from app.api.guards import reject_nul_in_query
+from app.api.guards import reject_cross_site_writes, reject_nul_in_query
 from app.api.security import (
     PeerAllowlistMiddleware,
     RateLimitMiddleware,
@@ -33,7 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # root_path: set when served behind a prefix (the UI proxies /api/ -> api).
     app = FastAPI(title="Bastion API", version=__version__, root_path=settings.api_root_path,
-                  dependencies=[Depends(reject_nul_in_query)],
+                  dependencies=[Depends(reject_nul_in_query), Depends(reject_cross_site_writes)],
                   docs_url="/docs" if docs else None, redoc_url=None,
                   openapi_url="/openapi.json" if docs else None)  # fmt: skip
     app.dependency_overrides[get_settings] = lambda: settings

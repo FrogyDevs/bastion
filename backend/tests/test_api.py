@@ -587,6 +587,28 @@ def test_nul_characters_are_refused_not_a_server_error(env: Env) -> None:
     assert env.client.get("/incidents?user=deploy").status_code == 200
 
 
+def test_cross_site_writes_are_refused(env: Env) -> None:
+    # Stress test 2026-12-06: a foreign Origin was only stopped by the CSRF token.
+    csrf = _as(env, env.admin)
+    url = f"/incidents/{env.incident.id}/status"
+    body = {"status": "investigating"}
+    login = {"tenant": "a", "email": "x@a.example", "password": "p"}
+    for bad in ({"Origin": "http://evil.example"}, {"Origin": "null"},
+                {"Origin": "http://testserver.evil.example"},
+                {"Sec-Fetch-Site": "cross-site", "Origin": "http://testserver"}):  # fmt: skip
+        r = env.client.post(url, json=body, headers={**csrf, **bad})
+        assert r.status_code == 403 and r.json()["error"]["code"] == "cross_origin", bad
+        r = env.client.post("/auth/login", json=login, headers=bad)
+        assert r.status_code == 403 and r.json()["error"]["code"] == "cross_origin", bad
+    # Reads are untouched; the UI's own host (any port) and non-browser clients still write.
+    assert (
+        env.client.get("/incidents", headers={"Origin": "http://evil.example"}).status_code == 200
+    )
+    ok = {"Origin": "http://testserver:8080", "Sec-Fetch-Site": "same-origin"}
+    assert env.client.post(url, json=body, headers={**csrf, **ok}).status_code == 200
+    assert env.client.post("/auth/login", json=login).status_code == 401
+
+
 def test_invalid_incident_transition_is_a_conflict(env: Env) -> None:
     csrf = _as(env, env.admin)
     url = f"/incidents/{env.incident.id}/status"

@@ -32,14 +32,16 @@ from datetime import UTC, datetime
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
+from app.ingest import relp
 from app.ingest.ca import CertificateAuthority
-from app.ingest.framing import FrameError, read_frame
+from app.ingest.framing import ByteStream, Frame, FrameError, cap_message, read_frame
 from app.ingest.identity import (
     IdentityRejectedError,
     IdentityResolver,
     ServerIdentity,
     check_identity,
 )
+from app.ingest.relp import read_relp_frame, sniff_relp
 from app.ingest.sink import MessageSink, ReceivedMessage
 from app.ingest.syslog import parse_syslog
 
@@ -76,6 +78,7 @@ class ReceiverConfig:
     connection_rate_bytes_per_s: float = 2 * 1024 * 1024
     connection_burst_bytes: float = 4 * 1024 * 1024
     queue_per_server: int = 1000
+    relp_window: int = 1024  # RELP messages read but not yet acknowledged, per connection
     batch_size: int = 200
     handshake_timeout_s: float = 10.0
     frame_timeout_s: float = 30.0
@@ -113,6 +116,7 @@ class ReceiverMetrics:
         self.accepted: Counter[uuid.UUID] = Counter()
         self.connections_total = 0
         self.connections_open = 0
+        self.relp_connections = 0
 
     def count(self, kind: ErrorKind, n: int = 1) -> None:
         self.errors[kind.value] += n
@@ -121,6 +125,7 @@ class ReceiverMetrics:
         return {
             "connections_open": self.connections_open,
             "connections_total": self.connections_total,
+            "relp_connections": self.relp_connections,
             "accepted_total": sum(self.accepted.values()),
             "accepted_per_server": {str(k): v for k, v in self.accepted.items()},
             "errors": dict(self.errors),
@@ -172,6 +177,9 @@ class Dispatcher:
         while True:
             try:
                 await self._sink.write(batch)
+                for msg in batch:
+                    if msg.stored is not None and not msg.stored.done():
+                        msg.stored.set_result(None)
                 return
             except Exception:
                 # Keep the batch: accepted messages are not dropped on a storage error.
@@ -344,7 +352,7 @@ class SyslogReceiver:
                     "peer": peer_ip,
                 },
             )
-            await self._read_loop(reader, identity, conn_id, der or b"")
+            await self._read_loop(reader, writer, identity, conn_id, der or b"")
         except asyncio.CancelledError:
             pass
         finally:
@@ -369,69 +377,185 @@ class SyslogReceiver:
     async def _read_loop(
         self,
         reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
         identity: ServerIdentity,
         conn_id: str,
         der: bytes,
     ) -> None:
         cfg = self.config
-        server_bucket = self._buckets.get(identity.server_id)
-        if server_bucket is None:
-            server_bucket = TokenBucket(cfg.server_rate_msgs_per_s, cfg.server_burst_msgs)
-            self._buckets[identity.server_id] = server_bucket
-        conn_bucket = TokenBucket(cfg.connection_rate_bytes_per_s, cfg.connection_burst_bytes)
-        next_check = time.monotonic() + cfg.identity_recheck_s
-        sid = str(identity.server_id)
+        conn = _Connection(self, identity, conn_id, der)
+        try:
+            is_relp, stream = await sniff_relp(
+                reader, frame_timeout=cfg.frame_timeout_s, idle_timeout=cfg.idle_timeout_s
+            )
+        except TimeoutError:
+            self._reject(ErrorKind.TIMEOUT, conn_id, "-", server_id=conn.sid)
+            return
+        except (asyncio.IncompleteReadError, ConnectionError, ssl.SSLError):
+            return
+        if is_relp:
+            self.metrics.relp_connections += 1
+            await self._relp_loop(stream, writer, conn)
+        else:
+            await self._syslog_loop(stream, conn)
+
+    def _frame_error(self, conn: _Connection, exc: BaseException) -> None:
+        if isinstance(exc, FrameError):
+            kind = ErrorKind.OVERSIZE if exc.kind == "oversize" else ErrorKind.MALFORMED_FRAME
+            self._reject(kind, conn.conn_id, "-", detail=str(exc), server_id=conn.sid)
+        elif isinstance(exc, TimeoutError):
+            self._reject(ErrorKind.TIMEOUT, conn.conn_id, "-", server_id=conn.sid)
+
+    async def _syslog_loop(self, stream: ByteStream, conn: _Connection) -> None:
+        cfg = self.config
         while True:
             try:
                 frame = await read_frame(
-                    reader,
+                    stream,
                     max_message=cfg.max_message_bytes,
                     hard_max=cfg.hard_max_frame_bytes,
                     frame_timeout=cfg.frame_timeout_s,
                     idle_timeout=cfg.idle_timeout_s,
                 )
-            except FrameError as exc:
-                kind = ErrorKind.OVERSIZE if exc.kind == "oversize" else ErrorKind.MALFORMED_FRAME
-                self._reject(kind, conn_id, "-", detail=str(exc), server_id=sid)
-                return
-            except TimeoutError:
-                self._reject(ErrorKind.TIMEOUT, conn_id, "-", server_id=sid)
+            except (FrameError, TimeoutError) as exc:
+                self._frame_error(conn, exc)
                 return
             except (asyncio.IncompleteReadError, ConnectionError, ssl.SSLError):
                 return
             if frame is None:
-                log.info("server disconnected", extra={"conn": conn_id, "server_id": sid})
+                log.info("server disconnected", extra={"conn": conn.conn_id, "server_id": conn.sid})
                 return
-            if not frame.data:
-                continue
+            if frame.data and not await conn.accept(frame):
+                return
 
-            if time.monotonic() >= next_check:
+    async def _relp_loop(
+        self, stream: ByteStream, writer: asyncio.StreamWriter, conn: _Connection
+    ) -> None:
+        """RELP: answer each `syslog` command only once its message is stored.
+
+        Answers go out in order from a separate task, so up to `relp_window`
+        messages can be in flight while earlier ones are still being written.
+        """
+        cfg = self.config
+        pending: asyncio.Queue[tuple[asyncio.Future[None] | None, bytes]] = asyncio.Queue(
+            maxsize=cfg.relp_window
+        )
+
+        async def answer() -> None:
+            while True:
+                stored, rsp = await pending.get()
+                if stored is not None:
+                    await stored
+                writer.write(rsp)
+                await writer.drain()
+                pending.task_done()
+
+        answers = asyncio.create_task(answer(), name=f"relp-answers-{conn.conn_id}")
+        opened = False
+        try:
+            while True:
                 try:
-                    await check_identity(der, self.resolver)
-                except IdentityRejectedError:
-                    self._reject(ErrorKind.REVOKED_DURING_CONNECTION, conn_id, "-", server_id=sid)
+                    frame = await read_relp_frame(
+                        stream,
+                        hard_max=cfg.hard_max_frame_bytes,
+                        frame_timeout=cfg.frame_timeout_s,
+                        idle_timeout=cfg.idle_timeout_s,
+                    )
+                except (FrameError, TimeoutError) as exc:
+                    self._frame_error(conn, exc)
                     return
-                next_check = time.monotonic() + cfg.identity_recheck_s
+                except (asyncio.IncompleteReadError, ConnectionError, ssl.SSLError):
+                    return
+                if frame is None:
+                    log.info(
+                        "server disconnected", extra={"conn": conn.conn_id, "server_id": conn.sid}
+                    )
+                    return
+                if answers.done():  # the connection broke while answering
+                    return
+                if not opened:
+                    if frame.command != "open":
+                        self._frame_error(conn, FrameError("malformed_frame", "RELP without open"))
+                        return
+                    opened = True
+                    await pending.put((None, relp.open_response(frame.txnr)))
+                elif frame.command == "syslog":
+                    stored: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+                    msg = cap_message(frame.data, cfg.max_message_bytes)
+                    if not await conn.accept(msg, stored=stored):
+                        writer.write(relp.SERVER_CLOSE)
+                        return
+                    await pending.put((stored, relp.response(frame.txnr)))
+                elif frame.command == "close":
+                    await pending.put((None, relp.response(frame.txnr, "")))
+                    with contextlib.suppress(Exception):
+                        await asyncio.wait_for(pending.join(), timeout=cfg.frame_timeout_s)
+                    log.info(
+                        "server disconnected", extra={"conn": conn.conn_id, "server_id": conn.sid}
+                    )
+                    return
+                else:
+                    await pending.put((None, relp.response(frame.txnr, "500 unknown command")))
+        finally:
+            answers.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await answers
 
-            wait = max(server_bucket.wait_time(1), conn_bucket.wait_time(frame.original_size))
-            if wait > 0:
-                self.metrics.count(ErrorKind.RATE_LIMITED)
-                await asyncio.sleep(wait)  # slow down reads; nothing is dropped
 
-            if frame.truncated:
-                self.metrics.count(ErrorKind.TRUNCATED)
-            received_at = datetime.now(UTC)
-            text = frame.data.decode("utf-8", errors="replace")
-            await self.dispatcher.put(
-                ReceivedMessage(
-                    tenant_id=identity.tenant_id,
-                    server_id=identity.server_id,
-                    connection_id=conn_id,
-                    received_at=received_at,
-                    raw=text,
-                    truncated=frame.truncated,
-                    original_size=frame.original_size,
-                    parsed=parse_syslog(text, received_at=received_at),
+class _Connection:
+    """Per-connection state shared by the syslog and RELP loops."""
+
+    def __init__(
+        self, receiver: SyslogReceiver, identity: ServerIdentity, conn_id: str, der: bytes
+    ) -> None:
+        cfg = receiver.config
+        self.receiver = receiver
+        self.identity = identity
+        self.conn_id = conn_id
+        self.der = der
+        self.sid = str(identity.server_id)
+        bucket = receiver._buckets.get(identity.server_id)
+        if bucket is None:
+            bucket = TokenBucket(cfg.server_rate_msgs_per_s, cfg.server_burst_msgs)
+            receiver._buckets[identity.server_id] = bucket
+        self.server_bucket = bucket
+        self.conn_bucket = TokenBucket(cfg.connection_rate_bytes_per_s, cfg.connection_burst_bytes)
+        self.next_check = time.monotonic() + cfg.identity_recheck_s
+
+    async def accept(self, frame: Frame, *, stored: asyncio.Future[None] | None = None) -> bool:
+        """Rate-limit and queue one message. False when the server was revoked meanwhile."""
+        r, cfg = self.receiver, self.receiver.config
+        if time.monotonic() >= self.next_check:
+            try:
+                await check_identity(self.der, r.resolver)
+            except IdentityRejectedError:
+                r._reject(
+                    ErrorKind.REVOKED_DURING_CONNECTION, self.conn_id, "-", server_id=self.sid
                 )
+                return False
+            self.next_check = time.monotonic() + cfg.identity_recheck_s
+
+        wait = max(self.server_bucket.wait_time(1), self.conn_bucket.wait_time(frame.original_size))
+        if wait > 0:
+            r.metrics.count(ErrorKind.RATE_LIMITED)
+            await asyncio.sleep(wait)  # slow down reads; nothing is dropped
+
+        if frame.truncated:
+            r.metrics.count(ErrorKind.TRUNCATED)
+        received_at = datetime.now(UTC)
+        text = frame.data.decode("utf-8", errors="replace")
+        await r.dispatcher.put(
+            ReceivedMessage(
+                tenant_id=self.identity.tenant_id,
+                server_id=self.identity.server_id,
+                connection_id=self.conn_id,
+                received_at=received_at,
+                raw=text,
+                truncated=frame.truncated,
+                original_size=frame.original_size,
+                parsed=parse_syslog(text, received_at=received_at),
+                stored=stored,
             )
-            self.metrics.accepted[identity.server_id] += 1
+        )
+        r.metrics.accepted[self.identity.server_id] += 1
+        return True

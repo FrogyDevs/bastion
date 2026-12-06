@@ -1,7 +1,7 @@
 # Syslog TLS receiver
 
 `receiver` compose service, `python -m app.ingest.serve`, port 6514.
-Code: `backend/app/ingest/` (`receiver.py`, `framing.py`, `syslog.py`, `identity.py`, `sink.py`).
+Code: `backend/app/ingest/` (`receiver.py`, `framing.py`, `relp.py`, `syslog.py`, `identity.py`, `sink.py`).
 
 ## What it accepts
 
@@ -12,7 +12,7 @@ Code: `backend/app/ingest/` (`receiver.py`, `framing.py`, `syslog.py`, `identity
   are turned away. The lookup is cached for `RECEIVER_IDENTITY_CACHE_S` (30 s),
   and open connections are re-checked every `RECEIVER_IDENTITY_RECHECK_S` (60 s),
   so a revocation takes effect within about a minute and a half.
-- Framing: octet counting (RFC 5425/6587, what the enrollment config sends) or
+- Framing: RELP (what the enrollment config sends, see below), octet counting (RFC 5425/6587) or
   LF-terminated lines.
 - Formats: RFC 5424 and RFC 3164. Anything else is kept as `format=unknown` with the raw text.
 
@@ -40,10 +40,23 @@ backpressure makes rsyslog hold messages in its disk-assisted queue on the
 server. A single writer drains the per-server queues round-robin, so one noisy
 server can't delay the others. A failing sink is retried with the same batch.
 
-Limitation: plain syslog over TLS has no application-level acknowledgements.
-Messages already read into the receiver's queues (at most `queue size` per
-server) are flushed on a clean shutdown, but would be lost if the process were
-killed. RELP would close that gap and can be considered later.
+## Acknowledged delivery (RELP)
+
+Enrolled servers forward with RELP (rsyslog `omrelp`) on the same port and
+the same mutual TLS; the receiver recognises a session by its opening
+`<txnr> open` command and treats anything else as syslog framing. Every
+`syslog` command is answered `200 OK` only **after** its message has been
+written to storage, in order, with up to `relp_window` (1024) unanswered per
+connection. rsyslog keeps unanswered messages in its disk-assisted queue and
+sends them again after a reconnect; a message stored but not yet answered
+comes back as an exact duplicate and is dropped by the `raw_events`
+dedup key. So a receiver restart, crash or network break loses nothing.
+
+Plain syslog over TLS is still accepted (older enrollments, the replay tool),
+but it has no acknowledgement: whatever is in the socket buffers when a
+connection breaks is lost without either side noticing. The 2026-12-06 stress
+test lost 4,405 of 18,726 lines (24%) that way across a receiver restart, and
+none with RELP. Re-run `enroll.sh` on older servers to switch them.
 
 ## Error taxonomy
 
