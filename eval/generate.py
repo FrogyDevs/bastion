@@ -27,7 +27,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app.evalset.schema import SCHEMA_VERSION, Scenario
 
-DATASET_VERSION = "1.1.0"  # 1.1.0: product renamed to Bastion (ids, account names)
+DATASET_VERSION = "1.2.0"  # 1.2.0: atk-030 no longer a known gap (R01 day count)
 OUT = Path(__file__).resolve().parent / "scenarios"
 START = datetime(2026, 11, 2, 10, 0, tzinfo=UTC)
 LABELED_AT = date(2026, 11, 29)
@@ -590,8 +590,8 @@ def _(b: Builder) -> Labels:
 
 
 @scenario("atk-030-slow-brute-force", "Slow brute force under the thresholds",
-          "One guess every 15 minutes for five hours: never 20 per window.",
-          ["ssh", "known-gap"])
+          "One guess every 15 minutes for five hours: never 10 per window (R01 day count).",
+          ["ssh"])
 def _(b: Builder) -> Labels:
     for _ in range(20):
         b.ssh_fail("web-1", ATTACKER, "root")

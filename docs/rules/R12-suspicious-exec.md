@@ -2,7 +2,7 @@
 
 - **Code:** `backend/app/detect/rules/r12_suspicious_exec.py`
 - **MITRE ATT&CK:** T1059.004 Command and Scripting Interpreter: Unix Shell, T1105 Ingress Tool Transfer, T1204.002 User Execution: Malicious File
-- **Severity:** critical for reverse shells; high for download-and-execute; medium for temp-dir binaries
+- **Severity:** critical for reverse shells and setuid files in temp dirs; high for download-and-execute and other setuid changes; medium for temp-dir binaries
 - **Events:** `process_exec` (auditd EXECVE), `sudo_command`, `cron_job_run`
 
 Matches the **parsed** command line and executable path against fixed regular
@@ -16,6 +16,7 @@ slow.
 | reverse shell | `/dev/tcp/host/port`, `nc … -e /bin/sh`, `socat … exec:`, `mkfifo … \| nc`, `python -c '…socket…dup2…'` |
 | download and execute | `curl … \| sh`, `wget -qO- … \| sudo bash`, `base64 -d \| bash`, `wget … -O /tmp/x && chmod +x` |
 | temp-dir binary | executable or argv[0] under `/tmp`, `/var/tmp`, `/dev/shm`, `/run/shm`. One alert per program, server and day |
+| setuid or setgid bit | `chmod u+s`, `g+s`, `4755`, `2755` (also inside `sh -c`), run with sudo or seen by auditd. High; critical when the file is in a temp dir |
 
 ## Coverage
 

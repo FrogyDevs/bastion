@@ -76,6 +76,9 @@ class EventView:
     command: str | None = None
     src_country: str | None = None
     details: dict[str, Any] = field(default_factory=dict)
+    # When Bastion received it (our clock). `time` comes from the log line and a
+    # server can backdate it, so report windows use `arrived()` instead (F6).
+    received_at: datetime | None = None
 
 
 @dataclass
@@ -133,6 +136,11 @@ def network_of(ip: str, prefix_v4: int, prefix_v6: int) -> str:
 def matches_any(value: str | None, patterns: Sequence[str]) -> bool:
     """Shell-style match (`svc-*`, `/usr/bin/ansible*`) against tenant allowlists."""
     return bool(value) and any(fnmatch.fnmatchcase(str(value), p) for p in patterns)
+
+
+def arrived(e: EventView) -> datetime:
+    """When the event reached Bastion: a time the server cannot backdate."""
+    return e.received_at if e.received_at is not None else e.time
 
 
 def bucket(time: datetime, window: timedelta) -> int:

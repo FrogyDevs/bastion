@@ -23,6 +23,7 @@ from app.detect.base import (
     RuleConfig,
     RuleContext,
     Severity,
+    arrived,
     display,
     in_networks,
     network_of,
@@ -57,6 +58,8 @@ class NewSource(Rule):
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
         cfg: Config = self.config(ctx)
+        # Walk in arrival order: a backdated line can't slip in before the history (F6).
+        events = sorted(events, key=lambda e: (arrived(e), e.id))
         since = ctx.now - timedelta(hours=cfg.report_within_hours)
         history_start = ctx.now - timedelta(days=cfg.history_days)
         known: dict[str, set[str]] = defaultdict(set)
@@ -66,7 +69,7 @@ class NewSource(Rule):
         findings: dict[tuple[str, str], list[EventView]] = {}
         for e in events:
             user, ip = e.actor_user, e.src_ip
-            if not user or not ip or user in cfg.ignore_users or e.time < history_start:
+            if not user or not ip or user in cfg.ignore_users or arrived(e) < history_start:
                 continue
             try:
                 net = network_of(ip, cfg.prefix_v4, cfg.prefix_v6)
@@ -76,7 +79,7 @@ class NewSource(Rule):
             cc = e.src_country
             if (user, net) in findings:
                 findings[(user, net)].append(e)  # repeat logins from the same new network
-            elif is_new and e.time >= since and not in_networks(ip, cfg.ignore_src):
+            elif is_new and arrived(e) >= since and not in_networks(ip, cfg.ignore_src):
                 findings[(user, net)] = [e]
                 # Only judged when the history has countries (geo data present).
                 if cfg.new_country and cc and countries[user] and cc not in countries[user]:

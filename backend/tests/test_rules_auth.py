@@ -1,5 +1,6 @@
 """WP-10 rules R01-R04: true positives and benign cases per rule."""
 
+import uuid
 from datetime import timedelta
 from typing import Any
 
@@ -8,7 +9,7 @@ from app.detect.rules.r01_ssh_brute_force import SshBruteForce
 from app.detect.rules.r02_success_after_failures import SuccessAfterFailures
 from app.detect.rules.r03_privileged_login import PrivilegedLogin
 from app.detect.rules.r04_new_source import NewSource
-from app.detect.testing import OTHER_SERVER, T0, event, run_rule
+from app.detect.testing import OTHER_SERVER, SERVER, T0, event, run_rule
 
 ATTACKER = "203.0.113.9"
 ADMIN_IP = "198.51.100.20"
@@ -64,6 +65,26 @@ class TestR01:
         assert "password spray" in a.title and a.entities["user_count"] == 6
         assert a.entities["attempts"] == 6  # "Invalid user" + "Failed password" count once
 
+    def test_burst_split_by_a_window_boundary(self) -> None:
+        # A12 (2026-12-07): 9 tries on 3 servers; server 2 straddles 12:00, so each
+        # half of the fixed window sees only 2 servers.
+        third = uuid.UUID("00000000-0000-4000-8000-000000000003")
+        events = [
+            failed(user, at=(n * 3 + k) * 3 * S - 14 * S, server_id=srv)
+            for n, srv in enumerate((SERVER, OTHER_SERVER, third))
+            for k, user in enumerate(("alice", "bob", "carol"))
+        ]
+        [a] = run_rule(self.rule, events)
+        assert len(a.entities["servers"]) == 3 and a.dedup_key.split(":")[1] == "10m+"
+
+    def test_long_attack_is_reported_once_per_window(self) -> None:
+        # The second grid only adds what the first missed.
+        events = [failed(at=i * 20 * S) for i in range(90)]  # 3/min for 30 min
+        drafts = run_rule(self.rule, events)
+        assert {d.dedup_key.split(":")[1] for d in drafts} == {"10m"}
+        ids = [i for d in drafts for i in d.evidence]
+        assert len(ids) == len(set(ids)) == 90
+
     def test_one_address_across_servers(self) -> None:
         events = [failed(at=i * S) for i in range(2)]
         events += [failed(at=i * S, server_id=OTHER_SERVER) for i in range(2)]
@@ -81,8 +102,57 @@ class TestR01:
         assert run_rule(self.rule, [failed("alice", ADMIN_IP, at=i * M) for i in range(3)]) == []
 
     def test_benign_spread_over_time(self) -> None:
-        # 19 failures per 10-minute window stays under the threshold of 20.
-        events = [failed(at=i * 30 * S) for i in range(19)]
+        # 9 failures in a 10-minute window and 9 in an hour stay under both thresholds.
+        events = [failed(at=i * 60 * S) for i in range(9)]
+        assert run_rule(self.rule, events) == []
+
+    def test_burst_under_the_old_threshold(self) -> None:
+        # A10 of the 2026-12-06 attack simulation: 15 tries went unseen with a threshold of 20.
+        [a] = run_rule(self.rule, [failed("alice", at=i * 10 * S) for i in range(15)])
+        assert a.entities["attempts"] == 15 and a.entities["src_ip"] == ATTACKER
+
+    def test_slow_guessing_over_an_hour(self) -> None:
+        # 5 tries every 10 minutes for an hour: no window reaches 10, the hour reaches 30.
+        events = [failed("alice", at=i * 2 * M) for i in range(30)]
+        [a] = run_rule(self.rule, events)
+        assert a.title.startswith("Slow SSH guessing") and a.entities["attempts"] == 30
+        assert a.dedup_key.startswith(f"{ATTACKER}:1h:")
+
+    def test_slow_guessing_is_not_reported_twice_with_a_burst(self) -> None:
+        drafts = run_rule(self.rule, [failed("alice", at=i * 20 * S) for i in range(40)])
+        assert not any(d.title.startswith("Slow") for d in drafts)
+
+    def test_distributed_guessing_on_one_account(self) -> None:
+        # A11/K5: 5 addresses x 5 tries on alice, each address under the threshold.
+        events = [
+            failed("alice", f"203.0.113.{k}", at=(k * 5 + i) * 10 * S)
+            for k in range(1, 6)
+            for i in range(5)
+        ]
+        [a] = run_rule(self.rule, events)
+        assert a.title.startswith("Distributed SSH guessing on alice")
+        assert a.entities["attempts"] == 25 and a.entities["source_count"] == 5
+        assert a.entities["src_ips"] == [f"203.0.113.{k}" for k in range(1, 6)]
+        assert "src_ip" not in a.entities
+
+    def test_distributed_skips_root_and_unknown_accounts(self) -> None:
+        # Botnet background noise: single tries on root, or on accounts that don't exist.
+        events = [failed("root", f"203.0.113.{i}", at=i * S) for i in range(1, 40)]
+        events += [
+            failed("oracle", f"198.51.100.{i}", at=i * S, details={"invalid_user": True})
+            for i in range(1, 40)
+        ]
+        assert run_rule(self.rule, events) == []
+
+    def test_distributed_counts_each_server_on_its_own(self) -> None:
+        # Local accounts are per server: alice on two servers are two accounts.
+        events = [
+            failed("alice", f"203.0.113.{n * 10 + k}", at=(k * 3 + i) * 10 * S, server_id=srv)
+            for n, srv in enumerate((SERVER, OTHER_SERVER))
+            for k in range(3)
+            for i in range(3)
+        ]
+        # 18 tries from 6 addresses together, but 9 from 3 per server: under the threshold.
         assert run_rule(self.rule, events) == []
 
     def test_benign_ignored_monitoring_address(self) -> None:

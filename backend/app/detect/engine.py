@@ -99,6 +99,7 @@ def to_view(e: Event) -> EventView:
         command=e.command,
         src_country=e.src_country,
         details=dict(e.details),
+        received_at=e.received_at,
     )
 
 

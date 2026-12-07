@@ -260,20 +260,36 @@ def parse_dpkg(text: str) -> ParseResult | None:
 
 _SYSLOG_MISSED = re.compile(r"\bsyslog_missed=(\d{1,9})\b")
 _WINDOW_MIN = re.compile(r"\bwindow_min=(\d{1,4})\b")
+_CFG = re.compile(r"\bcfg=([0-9a-f]{16})\b")
+_SEQ = re.compile(r"\bseq=(\d{1,12})\b")
 
 
 def parse_heartbeat(text: str) -> ParseResult | None:
-    """`alive [syslog_missed=N window_min=M]`: older kits send just `alive`.
+    """`alive [syslog_missed=N window_min=M] [cfg=HASH seq=N]` or `canary seq=N fac=NAME`.
 
-    Anyone on the server can send a line with this tag, so the counts are only
-    ever used to raise an alert, never to suppress one.
+    Older kits send just `alive`, or no cfg/seq. `cfg` is a hash of the server's
+    logging configuration; each heartbeat run also sends a `canary` with the same
+    seq on the auth, authpriv and cron facilities, so a filter that drops one of
+    them shows up as missing canaries (app.ingest.streams).
+
+    With sender trust (app.ingest.trust) only root can send lines with this tag;
+    on servers without it anyone can, so these values are only ever used to raise
+    an alert, never to suppress one.
     """
+    seq = _SEQ.search(text)
+    if text == "canary" or text.startswith("canary "):
+        if seq is None:
+            return None
+        return parsed("heartbeat", "canary", seq=int(seq.group(1)))
     missed = _SYSLOG_MISSED.search(text)
     window = _WINDOW_MIN.search(text)
+    cfg = _CFG.search(text)
     action = "lines_lost" if missed and int(missed.group(1)) > 0 else "heartbeat"
     return parsed("heartbeat", action, text=cap(text, 64),
                   syslog_missed=int(missed.group(1)) if missed else None,
-                  window_min=int(window.group(1)) if window else None)  # fmt: skip
+                  window_min=int(window.group(1)) if window else None,
+                  cfg=cfg.group(1) if cfg else None,
+                  seq=int(seq.group(1)) if seq else None)  # fmt: skip
 
 
 def parse_rsyslogd(text: str) -> ParseResult | None:

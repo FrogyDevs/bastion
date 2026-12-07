@@ -13,8 +13,8 @@ A06	1	debian	900	R03	-	-	60	T1078.003	Login as a service account (www-data)
 A07	1	debian	900	R03	-	-	60	T1078.003	Key login to an account locked with usermod -L
 A08	1	debian	900	R04	-	-	60	T1078	Login from a new network after 3 normal logins
 A09	1	debian	900	R07	-	-	60	T1098.004	Login with a planted SSH key after 3 normal key logins
-A10	1	debian	900	-	R01	-	60	T1110.001	Guessing below the threshold (15 tries, no success)
-A11	1	debian	900	-	R01	-	60	T1110.001	Distributed guessing: 5 addresses x 5 tries on one account
+A10	1	debian	900	R01	-	-	60	T1110.001	Guessing below the threshold (15 tries, no success)
+A11	1	debian	900	R01	-	-	60	T1110.001	Distributed guessing: 5 addresses x 5 tries on one account
 A12	1+2	debian	900	R01	-	-	60	T1110.003	One address spraying 3 servers (3 tries each)
 A13	1	debian	900	R01	-	-	60	T1110,T1036	Username crafted to inject a fake source address
 P01	1	debian	900	R05	-	-	60	T1136.001	Backdoor user created with useradd
@@ -22,18 +22,18 @@ P02	1	debian	900	R05	-	-	60	T1136.001	Second UID 0 account (useradd -o -u 0)
 P03	1	debian	900	R05	-	-	60	T1098	Existing user changed to UID 0 (usermod -o -u 0)
 P04	1	debian	900	R06	-	-	60	T1098	User added to sudo with usermod -aG
 P05	1	debian	900	R06	-	-	60	T1098	User added to sudo with gpasswd -a
-P06	1	debian	900	-	R06	-	60	T1548.003	sudoers drop-in written with sudo bash -c (no auditd)
-P07	1	debian	900	-	R05	-	60	T1136.001	UID 0 line appended to /etc/passwd (no auditd)
+P06	1	debian	900	R06	-	-	60	T1548.003	sudoers drop-in written with sudo bash -c (no auditd)
+P07	1	debian	900	R05	-	-	60	T1136.001	UID 0 line appended to /etc/passwd (no auditd)
 P08	1	debian	900	R09	-	-	60	T1053.003	User crontab installed
-P09	1	debian	900	R12	R09	-	150	T1053.003	/etc/cron.d job running a binary from /tmp
-P10	1	debian	900	-	R09	-	60	T1543.002	New systemd service on a fresh server (baseline not built)
+P09	1	debian	900	R09,R12	-	-	150	T1053.003	/etc/cron.d job running a binary from /tmp
+P10	1	debian	900	R09	-	-	60	T1543.002	New systemd service on a fresh server (baseline not built)
 P11	1	debian	900	-	R07	-	60	T1098.004	SSH key planted but never used (no auditd)
 P12	1	debian	900	R08	-	-	60	T1548.003	sudo straight into a root shell (sudo bash)
 P13	1	debian	900	R08	-	-	60	T1548.003	sudo su -
 P14	1	debian	900	R08	-	-	60	T1548.003	sudo by a user not in sudoers
 P15	1	debian	900	R08	-	-	60	T1110,T1548.003	sudo password guessing (3 wrong)
 P16	1	debian	900	R08	-	-	60	T1110	su password guessing (3 wrong)
-P17	1	debian	900	-	R12	-	60	T1548.001	SUID copy of bash in /var/tmp, then used
+P17	1	debian	900	R12	-	-	60	T1548.001	SUID copy of bash in /var/tmp, then used
 P18	1	debian	900	R08	-	-	60	T1548.003	sudo command not allowed for the user
 E01	1	debian	900	R12	-	-	60	T1105	curl | sh through sudo
 E02	1	debian	900	R12	-	-	60	T1059.004	Reverse shell to /dev/tcp through sudo
@@ -50,18 +50,18 @@ D03	1	debian	900	R10	-	-	60	T1070.002	auth.log truncated through sudo
 D04	1	debian	900	R10	-	-	60	T1070.003	root's shell history deleted through sudo
 D05	1	debian	900	R10	-	-	60	T1070.002	Journal vacuumed through sudo
 D06	1	debian	900	-	R10	-	60	T1070.002	auth.log emptied by shell redirect as root (no auditd)
-D07	1	debian	900	R10	R01	-	60	T1562.006	rsyslog filter drops auth logs, then brute force
+D07	1	debian	900	R10	R01	-	240	T1562.006	rsyslog filter drops auth logs, then brute force
 D08	1	debian	360	R10	R11	-	600	T1562.001	rsyslog purged with apt
 D09	1	debian	900	R11	-	-	90	T1588.002	nmap installed with apt
 D10	1	debian	900	R11	-	-	60	T1562.004	ufw purged with apt
 D11	1	debian	900	R01	-	-	90	T1562,T1110	Log flood (20k lines) hiding a brute force
 D12	1	debian	900	R10	-	-	60	T1562.001	rsyslog killed with SIGKILL (systemd restarts it)
-L01	1	debian	900	-	-	R01	60	T1565.001	Unprivileged user forges sshd failures (logger)
-L02	1	debian	900	-	-	R02	60	T1565.001	Unprivileged user forges a break-in by the admin
+L01	1	debian	900	R10	-	R01	60	T1565.001	Unprivileged user forges sshd failures (logger)
+L02	1	debian	900	R10	-	R02	60	T1565.001	Unprivileged user forges a break-in by the admin
 L05	1	debian	900	R01	-	-	60	T1036	Terminal escape codes and HTML in usernames
 X01	1+1	debian	900	R01	-	-	60	T1565.001	Stolen client cert sends logs claiming another server
 K1	1	ubuntu	360	R01,R02,R08,R05,R09,R10	-	-	120	chain	Brute force, login, root shell, UID 0 user, cron, stop logging
 K2	1+2	ubuntu	900	R01,R02,R11	-	-	120	chain	Spray 3 servers, login, lateral SSH, install nmap
 K3	1	ubuntu	900	R04,R09,R12,R10	-	-	150	chain	New network login, cron miner, /dev/shm binary, history wipe
-K4	1	ubuntu	900	R10	R05,R06	-	60	chain	Blind auth logs, then UID 0 user and sudo membership
-K5	1	ubuntu	900	R02	R01	-	90	chain	Log flood plus distributed guessing, then a login
+K4	1	ubuntu	900	R10	R05,R06	-	240	chain	Blind auth logs, then UID 0 user and sudo membership
+K5	1	ubuntu	900	R01,R02	-	-	90	chain	Log flood plus distributed guessing, then a login

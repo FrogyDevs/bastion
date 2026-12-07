@@ -47,7 +47,9 @@ def main() -> int:
         # Alerts spanning several servers have no server; the attacker address names the scenario.
         sid = server.split("-")[0].upper()
         if server == "-":
-            sid = by_ip.get(str(json.loads(entities).get("src_ip")), "-")
+            ents = json.loads(entities)
+            ips = [ents.get("src_ip"), *(ents.get("src_ips") or [])]
+            sid = next((by_ip[str(ip)] for ip in ips if str(ip) in by_ip), "-")
         if sid in started and ts(last) < started[sid]:
             noise[f"{rule} {title}"] += 1
             continue
@@ -124,6 +126,13 @@ def extra_checks(sid: str, got: list[dict[str, object]], aip: str | None) -> lis
         r11 = {a["server"] for a in got if a["rule"] == "R11"}
         if r11 and not all(str(s).endswith("-b") for s in r11):
             notes.append("CHECK R11 not on the server the attacker moved to")
+    kinds = {a["entities"].get("kind") for a in got if a["rule"] == "R10"}  # type: ignore[union-attr]
+    # F1: forged lines must be reported as forged, not just stay quiet.
+    if sid in {"L01", "L02"} and "forged_log" not in kinds:
+        notes.append("CHECK forged sshd lines not reported as forged (R10 forged_log)")
+    # F2: a filter dropping the auth facilities must show up in the canaries.
+    if sid in {"D07", "K4"} and "stream_blocked" not in kinds:
+        notes.append("CHECK auth filter not seen by the canaries (R10 stream_blocked)")
     return notes
 
 

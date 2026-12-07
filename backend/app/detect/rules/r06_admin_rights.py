@@ -3,6 +3,9 @@
 - `group_member_added` for `sudo`, `admin`, `wheel`, `root` (configurable).
 - A write to /etc/sudoers or /etc/sudoers.d/ (auditd watch `bastion_sudoers`;
   needs `enroll.sh --with-auditd`).
+- A sudo command line that writes the sudoers or group files
+  (`sudo bash -c 'echo ... > /etc/sudoers.d/x'`, `sudo visudo`): without auditd
+  the command is the only trace (F5 of the 2026-12-06 attack simulation).
 """
 
 from __future__ import annotations
@@ -22,8 +25,11 @@ from app.detect.base import (
     display,
     matches_any,
 )
+from app.detect.commands import writes_under
 
 SUDOERS_KEY = "bastion_sudoers"
+SUDOERS_PATHS = ("/etc/sudoers", "/etc/sudoers.d")
+GROUP_PATHS = ("/etc/group", "/etc/gshadow")
 
 
 class Config(RuleConfig):
@@ -42,7 +48,7 @@ class AdminRights(Rule):
     mitre = ("T1098", "T1548.003")  # Account Manipulation, Abuse Elevation: Sudo and Sudo Caching
     default_severity = Severity.HIGH
     config_model = Config
-    event_types = frozenset({"group_member_added", "file_access"})
+    event_types = frozenset({"group_member_added", "file_access", "sudo_command"})
     lookback = timedelta(hours=2)
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
@@ -69,6 +75,22 @@ class AdminRights(Rule):
                     "file": path,
                     "by_user": e.actor_user,
                     "process": e.actor_process,
+                }
+            elif e.type == "sudo_command" and e.outcome == "success":
+                change = writes_under(e.command, SUDOERS_PATHS) or writes_under(
+                    e.command, GROUP_PATHS
+                )
+                if change is None or matches_any(e.actor_user, cfg.ignore_users):
+                    continue
+                what = "group file" if change.path.startswith(GROUP_PATHS) else "sudoers"
+                who = display(e.actor_user or "unknown user", 32)
+                title = f"{what} changed with sudo: {display(change.path, 80)} by {who}"
+                entities = {
+                    "file": change.path,
+                    "by_user": e.actor_user,
+                    "process": change.program,
+                    "command": e.command,
+                    "signal": "sudo",
                 }
             else:
                 continue
