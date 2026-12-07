@@ -2,9 +2,8 @@
  "schema_version": 1,
  "id": "atk-030-slow-brute-force",
  "title": "Slow brute force under the thresholds",
- "description": "One guess every 15 minutes for five hours: never 20 per window.",
+ "description": "One guess every 15 minutes for five hours: never 10 per window (R01 day count).",
  "tags": [
-  "known-gap",
   "ssh"
  ],
  "source": "synthetic",

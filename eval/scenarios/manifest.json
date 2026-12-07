@@ -1,8 +1,8 @@
 {
- "dataset_version": "1.1.0",
+ "dataset_version": "1.2.0",
  "schema_version": 1,
  "generated_by": "eval/generate.py",
- "content_sha256": "3732a3a2adbd871f7b21e216caf48acedf64d6e76a51d5c92f30eb5127054abe",
+ "content_sha256": "a70b80943b2e46d0d1526c29fb8742ea39ed5f8291c523003441ed1d6f715393",
  "counts": {
   "attack": 30,
   "benign": 36

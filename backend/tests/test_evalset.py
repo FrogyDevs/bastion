@@ -40,7 +40,7 @@ def _generator() -> ModuleType:
 # --- dataset shape ---------------------------------------------------------------------------
 def test_dataset_size_version_and_balance() -> None:
     kinds = Counter(s.labels.verdict for s in DATASET.scenarios)
-    assert DATASET.version == "1.1.0"
+    assert DATASET.version == "1.2.0"
     assert len(DATASET.scenarios) >= 60
     assert kinds["malicious"] >= 25 and kinds["benign"] >= 35
 

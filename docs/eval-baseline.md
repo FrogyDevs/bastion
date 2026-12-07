@@ -1,7 +1,7 @@
 # Eval baseline (WP-17)
 
-Triager `rules/1` on dataset 1.1.0 (30 attack, 36 benign scenarios), recorded
-2026-11-29. Reproduce with:
+Triager `rules/1` on dataset 1.2.0 (30 attack, 36 benign scenarios), recorded
+2026-12-07 (first recorded 2026-11-29 on 1.1.0). Reproduce with:
 
 ```
 cd backend && TEST_DATABASE_URL=postgresql://postgres:test-only@127.0.0.1:55432/postgres \
@@ -10,16 +10,17 @@ cd backend && TEST_DATABASE_URL=postgresql://postgres:test-only@127.0.0.1:55432/
 
 | Metric | Baseline | CI threshold |
 |--------|---------:|-------------:|
-| Incident recall | 96.7 % | ≥ 96.67 % |
-| Scenario detection rate | 96.7 % | ≥ 96.67 % |
+| Incident recall | 100 % | 100 % |
+| Scenario detection rate | 100 % | 100 % |
 | False positive rate (benign scenarios with any incident) | 5.6 % | ≤ 5.56 % |
 | Severity accuracy (exact) | 100 % | 100 % |
 | Severity within one level | 100 % | 100 % |
 | Playbook accuracy | 100 % | 100 % |
-| Runtime (whole dataset, one dev machine) | 18 s total, 272 ms mean, 780 ms p95 | p95 ≤ 5 s |
+| Runtime (whole dataset, one dev machine) | 21 s total, 320 ms mean, 921 ms p95 | p95 ≤ 5 s |
 
-Per rule, all 12 rules have 100 % recall except R01 (6 of 7: the slow brute force
-`atk-030` is a known gap). R05 and R10 each have one false positive, both known
+Per rule, all 12 rules have 100 % recall. The slow brute force `atk-030` was a
+known gap on 1.1.0 until R01 got its hour and day counts (attack simulation
+finding F4, docs/attack-scenarios.md). R05 and R10 each have one false positive, both known
 (`ben-010` a package creating a system user with default settings, `ben-024` a
 reboot that stops rsyslog).
 

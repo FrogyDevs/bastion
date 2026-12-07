@@ -13,7 +13,7 @@ triager must beat.
 - `scenario.schema.json`: JSON Schema exported from
   `backend/app/evalset/schema.py`, the source of truth.
 
-Version 1.1.0 has 66 synthetic scenarios: 30 attacks (single techniques up to a
+Version 1.2.0 has 66 synthetic scenarios: 30 attacks (single techniques up to a
 full account takeover chain) and 36 benign or noisy ones (typos, monitoring,
 unattended upgrades, reboots, onboarding, vendor installers, CI deploys). Every
 rule R01–R12 has at least one attack and one benign scenario.
@@ -82,8 +82,8 @@ Labels say what a perfect detector would report, not what today's rules do.
 Where the rules disagree, the scenario is tagged:
 
 - `known-fp`: benign, but a rule fires (e.g. every reboot stops rsyslog → R10);
-- `known-gap`: malicious, but missed (e.g. a slow brute force under R01's
-  windows).
+- `known-gap`: malicious, but missed (none at the moment: the slow brute force
+  atk-030 was one until R01 got its hour and day counts).
 
 `backend/tests/test_evalset.py` replays every scenario through the real
 pipeline (store → normalize → detect → group, each scenario in its own tenant)
