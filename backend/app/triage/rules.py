@@ -76,6 +76,19 @@ def _r10(e: Mapping[str, Any]) -> str:
         return f"the log file {_v(e, 'file')} was changed by {_v(e, 'by_user')}"
     if kind == "wipe_command":
         return "a command that wipes logs, audit rules or shell history was run"
+    if kind == "forged_log":
+        return (
+            f"a process running as uid {_v(e, 'uid')} wrote log lines pretending to be "
+            f"{_v(e, 'programs')}"
+        )
+    if kind == "stream_blocked":
+        return f"log lines on {_v(e, 'facilities')} stopped arriving while others still arrive"
+    if kind == "heartbeat_missing":
+        return "the Bastion heartbeat stopped while the server still sends other logs"
+    if kind == "config_changed":
+        return "the server's logging configuration was changed"
+    if kind == "lines_lost":
+        return f"the server dropped {_v(e, 'missed')} log lines before forwarding them"
     return "system logging (rsyslog) was stopped"
 
 
@@ -94,6 +107,8 @@ def _r12(e: Mapping[str, Any]) -> str:
         return f"a reverse shell command ran as {_v(e, 'user')}: {_v(e, 'command')}"
     if kind == "download_execute":
         return f"a script was downloaded and run directly: {_v(e, 'command')}"
+    if kind == "setuid":
+        return f"a file was made setuid (runs as its owner for any user): {_v(e, 'command')}"
     return f"a program ran from a temporary directory: {_v(e, 'exe')}"
 
 
@@ -101,7 +116,10 @@ TEXT: dict[str, dict[str, Any]] = {
     "en": {
         "rules": {
             "R01": lambda e: (
-                f"{_v(e, 'attempts', 'many')} failed SSH logins came from "
+                f"{_v(e, 'attempts', 'many')} failed SSH logins on {_v(e, 'users')} came from "
+                f"{_v(e, 'source_count')} different addresses"
+                if e.get("src_ips")
+                else f"{_v(e, 'attempts', 'many')} failed SSH logins came from "
                 f"{_v(e, 'src_ip')} for {_v(e, 'user_count', 'several')} account(s)"
             ),
             "R02": lambda e: (
@@ -121,10 +139,12 @@ TEXT: dict[str, dict[str, Any]] = {
             "R05": lambda e: (
                 f"a second root account {_v(e, 'user')} (UID 0) was created or set"
                 if e.get("kind") == "uid0"
+                else f"the account file {_v(e, 'file')} was edited directly by {_v(e, 'by_user')}"
+                if e.get("kind") == "account_file_edit"
                 else f"a new local account {_v(e, 'user')} (UID {_v(e, 'uid', '?')}) was created"
             ),
             "R06": lambda e: (
-                f"the sudoers file {_v(e, 'file')} was changed by {_v(e, 'by_user')}"
+                f"the admin rights file {_v(e, 'file')} was changed by {_v(e, 'by_user')}"
                 if e.get("file")
                 else f"{_v(e, 'user')} was added to the admin group {_v(e, 'group')}"
             ),

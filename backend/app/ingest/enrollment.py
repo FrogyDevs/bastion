@@ -35,6 +35,7 @@ from app.core.config import ConfigError, Settings
 from app.core.secretbox import SecretBox
 from app.core.tenancy import TENANT_OPTION, TenantRepository
 from app.ingest.ca import CertificateAuthority, ensure_ca, load_and_check_csr
+from app.ingest.storage import health_event
 from app.models import EnrollmentToken, Server, ServerStatus
 from app.respond.ssh import SshConfigError, key_fingerprint, parse_host_key
 
@@ -319,6 +320,12 @@ def enroll(
             "ssh_host_key": host_key_note,
         },
     )
+    # A Bastion event R10 reads: enroll.sh restarts rsyslog right after this, and the
+    # "rsyslog stopped" lines that follow are expected (F3). Our clock, not log content.
+    health_event(
+        session, server.id, tenant_id, "server_enrolled", server.enrolled_at,
+        {"cert_serial": issued.serial_hex},
+    )  # fmt: skip
     return EnrollmentResult(
         server=server,
         client_cert_pem=issued.cert_pem,

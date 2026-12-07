@@ -32,8 +32,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.audit import Actor, EventType, record
 from app.core.redaction import redact, redact_string
 from app.core.tenancy import TENANT_OPTION, UNSCOPED_OPTION
+from app.ingest.normalize import IGNORED_ACTIONS
 from app.ingest.parsers import parse_event
 from app.ingest.sink import ReceivedMessage
+from app.ingest.trust import apply_sender_trust, sender_uid
 from app.models import Event, ParseStatus, RawEvent, Server, ServerStatus
 
 SYSTEM_ACTOR = Actor.system("ingest")
@@ -47,9 +49,12 @@ def dedup_key(server_id: uuid.UUID, event_time: datetime | None, message: str) -
 
 def build_row(msg: ReceivedMessage) -> dict[str, Any]:
     p = msg.parsed
-    result = parse_event(p)
+    uid = sender_uid(p.structured_data)
+    result = apply_sender_trust(p.app_name, uid, parse_event(p), IGNORED_ACTIONS)
     message = redact_string(p.message)
     fields: dict[str, Any] = redact(result.fields)
+    if uid is not None and uid != 0:
+        fields["sender_uid"] = uid
     if len(json.dumps(fields)) > MAX_FIELDS_JSON:
         fields = {"_dropped": "fields too large"}
     return {
@@ -279,12 +284,15 @@ def health_event(
     kind: str,
     at: datetime,
     details: dict[str, Any],
+    dedup: str | None = None,
 ) -> None:
     """A Bastion-generated event (`server_silent`, `server_resumed`) that rules can read.
 
     Source `bastion`: these come from our own clock and state, not from log content.
+    `dedup` (default: the time) keeps one event per value, e.g. per hour.
     """
-    key = hashlib.sha256(f"{server_id}|bastion|{kind}|{at.isoformat()}".encode()).hexdigest()
+    once = dedup if dedup is not None else at.isoformat()
+    key = hashlib.sha256(f"{server_id}|bastion|{kind}|{once}".encode()).hexdigest()
     session.execute(
         insert(Event)
         .values(

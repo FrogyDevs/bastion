@@ -40,10 +40,21 @@ done
 [ "$(id -u)" -eq 0 ] || die "run as root"
 have_systemd() { [ -d /run/systemd/system ]; }
 
+# Sender annotation: rsyslog records the kernel-verified uid of each local sender, so
+# Bastion can tell sshd's own lines from a user's `logger -t sshd ...` (forged lines).
+MAIN_CONF=/etc/rsyslog.conf
+ANNOTATE_MARK='# bastion: sender annotation'
+ANNOTATED='module(load="imuxsock" SysSock.Annotate="on" SysSock.ParseTrusted="on")'
+unannotate() {
+  [ -f "$MAIN_CONF" ] || return 0
+  sed -i "s|^$ANNOTATED $ANNOTATE_MARK|module(load=\"imuxsock\")|" "$MAIN_CONF"
+}
+
 if [ "$UNINSTALL" -eq 1 ]; then
   if have_systemd; then systemctl disable --now bastion-heartbeat.timer 2>/dev/null || true; fi
   rm -f "$RSYSLOG_CONF" "$AUDIT_RULES" \
     "$TIMER_DIR/bastion-heartbeat.service" "$TIMER_DIR/bastion-heartbeat.timer"
+  unannotate
   rm -rf "$CONF_DIR"
   if have_systemd; then systemctl daemon-reload; systemctl restart rsyslog || true; fi
   info "removed Bastion forwarding from this server"
@@ -171,6 +182,10 @@ cat > "$RSYSLOG_CONF" <<EOF
 # Managed by Bastion (server $SERVER_ID). Remove with: sh enroll.sh --uninstall
 $IMFILE_LOAD
 $OMRELP_LOAD
+# RFC 5424 with one structured-data element of our own: the sender's uid as the kernel
+# reported it (empty for lines without a local sender, e.g. imfile and the kernel).
+template(name="bastion_fwd" type="string"
+         string="<%PRI%>1 %TIMESTAMP:::date-rfc3339% %HOSTNAME% %APP-NAME% %PROCID% %MSGID% [bastion@32473 uid=\"%\$!uid%\"] %msg%\n")
 input(type="imfile" File="/var/log/apt/history.log" Tag="apt-history" Facility="local6" Severity="info")
 input(type="imfile" File="/var/log/dpkg.log" Tag="dpkg" Facility="local6" Severity="info")
 
@@ -180,26 +195,57 @@ if prifilt("auth,authpriv.*;cron.*;daemon.*;kern.*;syslog.*;local6.*;user.notice
          tls.caCert="$CONF_DIR/ca.pem"
          tls.myCert="$CONF_DIR/client.pem"
          tls.myPrivKey="$CONF_DIR/client.key"
-         template="RSYSLOG_SyslogProtocol23Format"
+         template="bastion_fwd"
          queue.type="LinkedList" queue.filename="bastion_fwd" queue.maxDiskSpace="1g"
          queue.saveOnShutdown="on" action.resumeRetryCount="-1")
 }
 EOF
 
-rsyslogd -N1 -f /etc/rsyslog.conf >/dev/null 2>&1 || die "rsyslog rejected the generated config ($RSYSLOG_CONF)"
+# Sender annotation (see unannotate above): one edit of the imuxsock line in the main
+# config, undone by --uninstall. The template above sends the sender's uid in its own
+# structured-data element; the sender's own structured data is never forwarded.
+[ -f "$CONF_DIR/rsyslog.conf.orig" ] || cp -p "$MAIN_CONF" "$CONF_DIR/rsyslog.conf.orig"
+if grep -q "^$ANNOTATED $ANNOTATE_MARK" "$MAIN_CONF"; then
+  :
+elif grep -q '^module(load="imuxsock")' "$MAIN_CONF"; then
+  sed -i "s|^module(load=\"imuxsock\")|$ANNOTATED $ANNOTATE_MARK|" "$MAIN_CONF"
+else
+  info "WARNING: no plain module(load=\"imuxsock\") line in $MAIN_CONF; sender annotation is off," \
+    "so Bastion cannot flag forged log lines from this server"
+fi
+
+if ! rsyslogd -N1 -f "$MAIN_CONF" >/dev/null 2>&1; then
+  unannotate
+  die "rsyslog rejected the generated config ($RSYSLOG_CONF)"
+fi
 
 # --- heartbeat (lets Bastion tell a quiet server from a silenced one) -----------------
 # It also reports log lines journald could not hand to rsyslog (its socket overflows
 # under a burst, and journald's own "missed N messages" notice is often lost too).
 # The window is 15 min, three heartbeats, so one lost heartbeat loses no count.
-# Read-only: it only reads journald's own messages. Runs as root (journal access).
+# `cfg` is a hash of the logging configuration (Bastion alerts when it changes), and one
+# canary per forwarded facility shows a filter that drops, say, only the auth lines.
+# Read-only: it only reads journald's own messages and the config. Runs as root.
 cat > "$CONF_DIR/heartbeat.sh" <<'EOF'
 #!/bin/sh
-# Managed by Bastion. Says "alive" plus lines journald dropped in the last 15 minutes.
-missed=$(journalctl -q -o cat -u systemd-journald --since "-15min" 2>/dev/null \
+# Managed by Bastion. Every 5 minutes: "alive" with the lines journald dropped in the last
+# 15 minutes and a hash of the logging config, then one canary each on auth, authpriv, cron.
+now=$(date +%s)
+since=$((now - 900))
+enrolled=$(cat /etc/bastion/enrolled_at 2>/dev/null || echo 0)
+case "$enrolled" in ''|*[!0-9]*) enrolled=0 ;; esac
+# Drops caused by the enrollment's own rsyslog restart are expected, not news.
+if [ $((enrolled + 60)) -gt "$since" ]; then since=$((enrolled + 60)); fi
+missed=$(journalctl -q -o cat -u systemd-journald --since "@$since" 2>/dev/null \
   | sed -n 's/^Forwarding to syslog missed \([0-9]\{1,9\}\) messages\.$/\1/p' \
   | awk '{ s += $1 } END { print s + 0 }')
-exec /usr/bin/logger -p daemon.info -t bastion-heartbeat "alive syslog_missed=${missed:-0} window_min=15"
+cfg=$(cat /etc/rsyslog.conf /etc/rsyslog.d/*.conf /etc/systemd/journald.conf \
+  /etc/systemd/journald.conf.d/*.conf 2>/dev/null | sha256sum | cut -c1-16)
+/usr/bin/logger -p daemon.info -t bastion-heartbeat \
+  "alive syslog_missed=${missed:-0} window_min=15 cfg=$cfg seq=$now"
+for fac in auth authpriv cron; do
+  /usr/bin/logger -p "$fac.info" -t bastion-heartbeat "canary seq=$now fac=$fac"
+done
 EOF
 chmod 0755 "$CONF_DIR/heartbeat.sh"
 cat > "$TIMER_DIR/bastion-heartbeat.service" <<EOF
@@ -250,6 +296,7 @@ if have_systemd; then
   systemctl enable --now bastion-heartbeat.timer >/dev/null
   if [ "$WITH_AUDITD" -eq 1 ]; then augenrules --load >/dev/null || true; systemctl restart auditd || true; fi
   systemctl restart rsyslog
+  date +%s > "$CONF_DIR/enrolled_at"  # the heartbeat ignores drops from this restart
   logger -p daemon.info -t bastion-heartbeat "enrolled"
 else
   info "systemd is not running here: restart rsyslog yourself to start forwarding"

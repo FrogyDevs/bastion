@@ -277,13 +277,23 @@ def _rsyslogd(action: str, f: dict[str, Any]) -> list[Draft]:
 
 
 def _heartbeat(action: str, f: dict[str, Any]) -> list[Draft]:
-    # Plain "alive" heartbeats are ignored (R10 checks for missing ones); one that
-    # reports lines journald dropped before forwarding is an event.
+    # Plain "alive" heartbeats and canaries are not events: the worker's stream check
+    # (app.ingest.streams) reads them from raw events. One that reports lines journald
+    # dropped before forwarding is an event.
     missed = f.get("syslog_missed")
     if action != "lines_lost" or not isinstance(missed, int) or missed <= 0:
         return []
     details = {"missed": missed, "window_min": f.get("window_min")}
     return [Draft("heartbeat", "logging", "log_lines_lost", "failure", {}, details)]
+
+
+def _forgery(action: str, f: dict[str, Any]) -> list[Draft]:
+    # A line under a root-only program name from a non-root sender (app.ingest.trust).
+    if action != "root_program_forged":
+        return []
+    cols = {"actor_uid": f.get("uid"), "actor_process": f.get("program")}
+    details = _pick(f, "program", "claimed")
+    return [Draft("ingest", "logging", "log_forged", "failure", cols, details)]
 
 
 Mapper = Callable[[str, dict[str, Any]], list[Draft]]
@@ -301,6 +311,7 @@ MAPPERS: dict[str, Mapper] = {
     "kernel": _kernel,
     "rsyslogd": _rsyslogd,
     "heartbeat": _heartbeat,
+    "forgery": _forgery,
 }
 
 # (parser, action) pairs deliberately not turned into events: noise for the v1
@@ -343,6 +354,7 @@ IGNORED_ACTIONS: frozenset[tuple[str, str]] = frozenset(
         ("kernel", "apparmor_audit"),
         ("kernel", "audit_record"),
         ("heartbeat", "heartbeat"),
+        ("heartbeat", "canary"),
         ("rsyslogd", "daemon_message"),
     }
 )

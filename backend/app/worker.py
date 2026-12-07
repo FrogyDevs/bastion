@@ -32,6 +32,7 @@ from app.enrich.pipeline import enrich_alerts
 from app.ingest.normalize import normalize_pending
 from app.ingest.retention import run_retention
 from app.ingest.storage import mark_silent_servers
+from app.ingest.streams import check_log_streams
 from app.respond.approvals import expire_proposals
 from app.triage.base import get_triager
 from app.triage.pipeline import triage_incidents
@@ -62,6 +63,19 @@ def check_silent_servers(factory: sessionmaker[Session]) -> int:
     if flipped:
         log.warning("servers went silent", extra={"servers": [str(s) for s in flipped]})
     return len(flipped)
+
+
+def check_streams(factory: sessionmaker[Session]) -> int:
+    """One run of the log stream check (canaries, heartbeats, config hash)."""
+    with factory() as session:
+        findings = check_log_streams(session, datetime.now(UTC))
+        session.commit()
+    if findings:
+        log.warning(
+            "log stream problems",
+            extra={"findings": [f"{f.server_id}:{f.kind}" for f in findings][:50]},
+        )
+    return len(findings)
 
 
 MAX_NORMALIZE_ROUNDS = 20  # per tick, so one huge backlog can't starve the other jobs
@@ -145,6 +159,12 @@ async def run(settings: Settings, stop: asyncio.Event) -> None:
             "silence check",
             SILENCE_CHECK_INTERVAL_S,
             lambda: check_silent_servers(factory),
+            start + SILENCE_CHECK_INTERVAL_S,
+        ),
+        Job(
+            "stream check",
+            SILENCE_CHECK_INTERVAL_S,
+            lambda: check_streams(factory),
             start + SILENCE_CHECK_INTERVAL_S,
         ),
         Job(
