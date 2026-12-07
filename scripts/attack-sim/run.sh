@@ -31,6 +31,15 @@ source "$HERE/scenarios.sh"
 cli() { $COMPOSE exec -T api python -m app.cli "$@"; }
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
+# Targets must resolve the receiver's TLS name on the compose network. Recreating the
+# receiver container drops a hand-added alias, and then every scenario fails silently.
+RECEIVER_NAME=$($COMPOSE exec -T receiver printenv RECEIVER_HOST | tr -d '\r')
+if ! $DOCKER run --rm --network "$NET" --entrypoint getent asim-target:debian hosts "$RECEIVER_NAME" >/dev/null; then
+  echo "targets cannot resolve $RECEIVER_NAME on $NET; add it as an alias of the receiver:" >&2
+  echo "  docker network disconnect $NET deploy-receiver-1 && docker network connect --alias receiver --alias $RECEIVER_NAME $NET deploy-receiver-1" >&2
+  exit 1
+fi
+
 # "Other" networks for new-source logins. R04 history is per user across the whole
 # tenant, so each scenario that needs a never-seen network gets its own.
 for i in 0 1; do

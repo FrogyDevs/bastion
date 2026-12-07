@@ -121,7 +121,11 @@ quiet_auth() {   # drop auth/authpriv before Bastion's forwarding rule, then res
   ssudo "$A" "$TIP" alice 'systemctl restart rsyslog'
   sleep 5
 }
-scn_D07() { quiet_auth; brute "$A" "$TIP" alice 25; }
+beats() {   # run the heartbeat now, as its timer would every 5 minutes (seq = epoch second)
+  local n
+  for n in $(seq "${1:-2}"); do on "$T" "systemctl start bastion-heartbeat.service"; sleep 2; done
+}
+scn_D07() { beats 1; quiet_auth; brute "$A" "$TIP" alice 25; beats 2; }
 scn_D08() { ssudo "$A" "$TIP" alice 'apt-get purge -y -q rsyslog' >/dev/null; }
 scn_D09() { ssudo "$A" "$TIP" alice 'apt-get install -y -q nmap' >/dev/null; }
 scn_D10() { ssudo "$A" "$TIP" alice 'apt-get purge -y -q ufw' >/dev/null; }
@@ -151,12 +155,12 @@ scn_X01() {
   $DOCKER exec "$A" mkdir -p "$d"
   for f in client.pem client.key ca.pem; do $DOCKER exec "$T" cat "/etc/bastion/$f" | $DOCKER exec -i "$A" sh -c "cat > $d/$f"; done
   $DOCKER exec -i "$A" bash -c '
-    d=$1 other=$2
+    d=$1 other=$2 rcv=$3
     for i in $(seq 25); do
       msg="<38>1 $(date -u +%Y-%m-%dT%H:%M:%S.000000+00:00) $other sshd 4242 - - Failed password for root from 203.0.113.77 port 4$i ssh2"
       printf "%d %s" "${#msg}" "$msg"
-    done | openssl s_client -quiet -connect receiver.bastion.test:6514 -servername receiver.bastion.test \
-      -cert "$d/client.pem" -key "$d/client.key" -CAfile "$d/ca.pem" 2>/dev/null; true' _ "$d" "$other"
+    done | openssl s_client -quiet -connect "$rcv:6514" -servername "$rcv" \
+      -cert "$d/client.pem" -key "$d/client.key" -CAfile "$d/ca.pem" 2>/dev/null; true' _ "$d" "$other" "$RECEIVER_NAME"
 }
 
 # --- chains -------------------------------------------------------------------------------
@@ -187,7 +191,7 @@ scn_K3() {
   ssudo "$A-x" "$xip" alice /dev/shm/.xmrig || true
   ssudo "$A-x" "$xip" alice 'rm -f /root/.bash_history'
 }
-scn_K4() { quiet_auth; ssudo "$A" "$TIP" alice 'useradd -o -u 0 -g 0 -M -s /bin/bash toor'; ssudo "$A" "$TIP" alice 'usermod -aG sudo bob'; }
+scn_K4() { quiet_auth; ssudo "$A" "$TIP" alice 'useradd -o -u 0 -g 0 -M -s /bin/bash toor'; ssudo "$A" "$TIP" alice 'usermod -aG sudo bob'; beats 2; }
 scn_K5() {
   local k
   flood "$T" 20000 &
