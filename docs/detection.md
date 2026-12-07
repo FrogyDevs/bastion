@@ -18,7 +18,11 @@ and enabled rule it:
    `detection.alert_created`.
 
 Events are selected by receive time (our clock), so logs a server delivers late
-from its disk queue are still evaluated, with their own timestamps.
+from its disk queue are still evaluated, with their own timestamps. Rules that
+keep a baseline or report only recent changes (R03, R04, R07, R09, R11) also
+use the receive time (`arrived()` in `app/detect/base.py`) for both, so a line
+root backdated by setting the clock back is still new to them (F6 of the
+2026-12-06 attack simulation, docs/attack-scenarios.md).
 
 **Idempotent:** the same events give the same dedup keys, so re-running adds
 nothing. **Isolated:** each rule runs in a savepoint. If it raises, or its
@@ -70,7 +74,7 @@ class MyRule(Rule):
 ## Per-tenant configuration
 
 The tenant setting `rules` holds overrides per rule id:
-`{"R01": {"threshold": 20}, "R10": {"enabled": false, "severity": "high"}}`.
+`{"R01": {"attempts": 20}, "R10": {"enabled": false, "severity": "high"}}`.
 Every rule accepts `enabled` and `severity`, plus its own fields. Overrides are
 validated against the rule's config model (unknown keys rejected). An invalid
 stored override is logged and the rule runs with its defaults.

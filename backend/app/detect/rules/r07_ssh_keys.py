@@ -23,6 +23,7 @@ from app.detect.base import (
     RuleConfig,
     RuleContext,
     Severity,
+    arrived,
     display,
     matches_any,
 )
@@ -63,6 +64,8 @@ class SshKeys(Rule):
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
         cfg: Config = self.config(ctx)
+        # Walk in arrival order: a backdated line can't slip in before the history (F6).
+        events = sorted(events, key=lambda e: (arrived(e), e.id))
         since = ctx.now - timedelta(hours=cfg.report_within_hours)
         known: dict[str, set[str]] = defaultdict(set)
         key_logins: dict[str, int] = defaultdict(int)
@@ -73,7 +76,7 @@ class SshKeys(Rule):
                 if e.details.get("audit_key") != KEYS_KEY or "authorized_keys" not in path:
                     continue
                 owner = _owner(path)
-                if e.time < since or matches_any(e.actor_process, cfg.ignore_exes):
+                if arrived(e) < since or matches_any(e.actor_process, cfg.ignore_exes):
                     continue
                 if matches_any(owner, cfg.ignore_users):
                     continue
@@ -105,7 +108,7 @@ class SshKeys(Rule):
             if (
                 fp not in known[user]
                 and key_logins[user] >= cfg.min_history_logins
-                and e.time >= since
+                and arrived(e) >= since
                 and not matches_any(user, cfg.ignore_users)
             ):
                 drafts.append(

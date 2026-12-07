@@ -4,6 +4,10 @@ Matches the *parsed* command line (auditd EXECVE arguments, sudo and cron
 commands) and the executable path against fixed patterns. Log content is never
 executed or evaluated; the patterns are plain regular expressions over capped
 text, written without nested repetition.
+
+Also: a `chmod` that sets the setuid/setgid bit (`chmod 4755 x`, `chmod u+s x`)
+in a sudo or root command line, the classic root backdoor (F5 of the
+2026-12-06 attack simulation).
 """
 
 # ruff: noqa: S108  (temp paths here are match patterns, not files we use)
@@ -26,6 +30,7 @@ from app.detect.base import (
     display,
     matches_any,
 )
+from app.detect.commands import setuid_targets
 
 MAX_TEXT = 4096
 SHELL = r"(sudo\s+)?(/usr)?(/bin/)?(ba|da|z|k)?sh\b"
@@ -49,6 +54,7 @@ DOWNLOAD_EXEC = [
 ]  # fmt: skip
 TEMP_DIRS = ("/tmp/*", "/var/tmp/*", "/dev/shm/*", "/run/shm/*")
 COMMAND_TYPES = {"process_exec", "sudo_command", "cron_job_run"}
+SETUID_TYPES = {"process_exec", "sudo_command"}  # chmod u+s needs root: sudo or a root exec
 
 
 class Config(RuleConfig):
@@ -96,10 +102,18 @@ class SuspiciousExec(Rule):
             argv0 = (e.command or "").split(" ", 1)[0]
             exe = e.actor_process if e.type == "process_exec" else None
             temp = next((p for p in (exe, argv0) if p and matches_any(p, cfg.temp_dirs)), None)
+            suid = setuid_targets(e.command) if e.type in SETUID_TYPES else []
             if hit:
                 kind, severity = hit
                 key = f"event:{e.id}"
                 title = f"{kind.replace('_', ' ').capitalize()}: {display(e.command, 100)}"
+            elif suid:
+                # A root-made setuid copy of a shell is a backdoor any user can run (F5).
+                kind = "setuid"
+                in_temp = any(matches_any(p, cfg.temp_dirs) for p in suid)
+                severity = Severity.CRITICAL if in_temp else Severity.HIGH
+                key = f"event:{e.id}"
+                title = f"Setuid bit set on {display(suid[0], 80)}: {display(e.command, 80)}"
             elif temp and not matches_any(temp, cfg.ignore_exes):
                 kind, severity = "temp_exec", Severity.MEDIUM
                 # One alert per program and server per day, not per execution.

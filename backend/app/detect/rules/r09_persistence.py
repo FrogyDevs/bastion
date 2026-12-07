@@ -5,7 +5,10 @@ Signals:
   /etc/cron.d/ or /var/spool/cron/ (needs `enroll.sh --with-auditd`);
 - a crontab replaced or deleted (`crontab -e`, `crontab file`), from cron's log;
 - a systemd service started for the first time on a server with enough history
-  (rolling 30-day baseline of started units per server).
+  (rolling 30-day baseline of started units per server);
+- a sudo command line that writes a cron, unit or init file
+  (`sudo bash -c '... > /etc/cron.d/x'`): without auditd the command is the only
+  trace (F5 of the 2026-12-06 attack simulation).
 """
 
 from __future__ import annotations
@@ -23,12 +26,20 @@ from app.detect.base import (
     RuleConfig,
     RuleContext,
     Severity,
+    arrived,
     display,
     matches_any,
 )
+from app.detect.commands import writes_under
 
 PERSISTENCE_KEY = "bastion_persistence"
 CRONTAB_CHANGES = {"crontab_replace", "crontab_delete"}  # END EDIT is followed by REPLACE
+PERSISTENCE_PATHS = (
+    "/etc/cron.d", "/etc/crontab", "/etc/cron.hourly", "/etc/cron.daily", "/etc/cron.weekly",
+    "/etc/cron.monthly", "/var/spool/cron", "/etc/systemd/system", "/lib/systemd/system",
+    "/usr/lib/systemd/system", "/etc/init.d", "/etc/rc.local", "/etc/profile.d",
+    "/etc/update-motd.d",
+)  # fmt: skip
 
 # Units that come and go on any Debian/Ubuntu server.
 TRANSIENT_UNITS = (
@@ -65,12 +76,14 @@ class Persistence(Rule):
     mitre = ("T1543.002", "T1053.003")  # Systemd Service, Scheduled Task: Cron
     default_severity = Severity.MEDIUM
     config_model = Config
-    event_types = frozenset({"file_access", "unit_started", *CRONTAB_CHANGES})
+    event_types = frozenset({"file_access", "unit_started", "sudo_command", *CRONTAB_CHANGES})
     outcomes = frozenset({"success"})
     lookback = timedelta(days=30)
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
         cfg: Config = self.config(ctx)
+        # Walk in arrival order: a backdated line can't slip in before the history (F6).
+        events = sorted(events, key=lambda e: (arrived(e), e.id))
         since = ctx.now - timedelta(hours=cfg.report_within_hours)
         ignore_units = (*cfg.ignore_units, *cfg.extra_ignore_units)
         first_seen: dict[str, datetime] = {}  # server -> earliest event (history depth)
@@ -92,10 +105,13 @@ class Persistence(Rule):
                 )
             )
 
+        # History depth by arrival, so a backdated line can't make a server look new (F6).
         for e in events:
             server = str(e.server_id)
-            first_seen.setdefault(server, e.time)
-            recent = e.time >= since
+            first_seen[server] = min(first_seen.get(server, arrived(e)), arrived(e))
+        for e in events:
+            server = str(e.server_id)
+            recent = arrived(e) >= since
             if e.type == "file_access":
                 if e.details.get("audit_key") != PERSISTENCE_KEY or not recent:
                     continue
@@ -108,6 +124,16 @@ class Persistence(Rule):
                 add(e, f"event:{e.id}", f"{kind} file written: {display(path, 80)}",
                     {"file": path, "by_user": e.actor_user, "process": e.actor_process,
                      "kind": f"{kind}_file"}, Severity.HIGH)  # fmt: skip
+            elif e.type == "sudo_command":
+                change = writes_under(e.command, PERSISTENCE_PATHS)
+                if change is None or not recent or matches_any(e.actor_user, cfg.ignore_users):
+                    continue
+                kind = "cron" if "cron" in change.path else "systemd"
+                title = f"{kind} file written with sudo: {display(change.path, 80)}"
+                add(e, f"event:{e.id}", title,
+                    {"file": change.path, "by_user": e.actor_user, "process": change.program,
+                     "command": e.command, "kind": f"{kind}_file", "signal": "sudo"},
+                    Severity.HIGH)  # fmt: skip
             elif e.type in CRONTAB_CHANGES:
                 if not recent or matches_any(e.actor_user, cfg.ignore_users):
                     continue
@@ -122,7 +148,7 @@ class Persistence(Rule):
                     continue
                 is_new = unit not in known_units[server]
                 known_units[server].add(unit)
-                established = e.time - first_seen[server] >= timedelta(days=cfg.baseline_days)
+                established = arrived(e) - first_seen[server] >= timedelta(days=cfg.baseline_days)
                 if is_new and established and recent:
                     add(e, f"unit:{server}:{unit}",
                         f"New service started: {display(unit, 80)}",

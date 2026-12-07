@@ -24,6 +24,7 @@ from app.detect.base import (
     RuleConfig,
     RuleContext,
     Severity,
+    arrived,
     bucket,
     display,
     matches_any,
@@ -65,6 +66,8 @@ class Packages(Rule):
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
         cfg: Config = self.config(ctx)
+        # Walk in arrival order: a backdated line can't slip in before the history (F6).
+        events = sorted(events, key=lambda e: (arrived(e), e.id))
         since = ctx.now - timedelta(hours=cfg.report_within_hours)
         hours: dict[str, set[int]] = defaultdict(set)
         days: dict[str, set[date]] = defaultdict(set)
@@ -104,8 +107,8 @@ class Packages(Rule):
             pkg = (e.target_package or "").partition(":")[0]
             if not pkg or e.type not in CHANGES:
                 continue
-            first.setdefault(server, e.time)
-            recent = e.time >= since
+            first.setdefault(server, arrived(e))
+            recent = arrived(e) >= since
             allowed = matches_any(pkg, cfg.allow_packages)
             if recent and not allowed:
                 if e.type == "package_install" and matches_any(pkg, cfg.offensive_packages):
@@ -117,7 +120,7 @@ class Packages(Rule):
                     flag(e, "security_removed", f"Security tool removed: {display(pkg, 64)}",
                          Severity.HIGH)  # fmt: skip
                 elif cfg.unusual_time:
-                    established = len(days[server]) >= cfg.baseline_min_days and e.time - first[
+                    established = len(days[server]) >= cfg.baseline_min_days and arrived(e) - first[
                         server
                     ] >= timedelta(days=cfg.baseline_span_days)
                     if established and e.time.hour not in hours[server]:

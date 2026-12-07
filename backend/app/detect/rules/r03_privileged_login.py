@@ -22,6 +22,7 @@ from app.detect.base import (
     RuleConfig,
     RuleContext,
     Severity,
+    arrived,
     display,
     in_networks,
 )
@@ -62,6 +63,8 @@ class PrivilegedLogin(Rule):
 
     def evaluate(self, events: Sequence[EventView], ctx: RuleContext) -> list[AlertDraft]:
         cfg: Config = self.config(ctx)
+        # Walk in arrival order: a backdated line can't slip in before the history (F6).
+        events = sorted(events, key=lambda e: (arrived(e), e.id))
         since = ctx.now - timedelta(hours=cfg.report_within_hours)
         disabled: dict[tuple[str, str], EventView] = {}  # (server, user) -> lock/delete event
         drafts = []
@@ -75,7 +78,7 @@ class PrivilegedLogin(Rule):
                         disabled.pop(key, None)
                 continue
             user = e.actor_user
-            if not user or user in cfg.allow_users or e.time < since:
+            if not user or user in cfg.allow_users or arrived(e) < since:
                 continue
             ip = e.src_ip or "unknown address"
             reason = None
