@@ -134,9 +134,7 @@ def post_executor_key(body: ExecutorKeyIn, auth: Admin, session: DbSession,
 
 # --- labeled incidents for /eval ---------------------------------------------------------------
 @router.get("/eval/export")
-def export(
-    auth: Admin, session: DbSession, since: datetime | None = None
-) -> JSONResponse:
+def export(auth: Admin, session: DbSession, since: datetime | None = None) -> JSONResponse:
     """Incidents with analyst feedback as redacted eval scenarios (admins only)."""
     result = export_labeled(session, auth.user.tenant_id, actor=actor(auth), since=since)
     when = now()

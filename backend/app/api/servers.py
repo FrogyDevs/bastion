@@ -145,5 +145,3 @@ def revoke(server_id: uuid.UUID, body: RevokeIn, auth: Admin,
     server = revoke_server(session, auth.user.tenant_id, server.id, actor=actor(auth),
                            reason=body.reason)  # fmt: skip
     return _detail(server, None)
-
-
