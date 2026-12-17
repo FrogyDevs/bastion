@@ -121,10 +121,10 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [x] Raw event storage, server last-seen/health, parsers per log source
 - [x] Event normalization schema, dedup, retention setting
 ### M2 — Detection engine (weeks 3–5) — done
-- [ ] Rule engine + first rules with tests
-- [ ] Alerts → incident grouping
-- [ ] Remaining rules, per-tenant thresholds
-- [ ] Synthetic attack + benign dataset in `/eval`
+- [x] Rule engine + first rules with tests
+- [x] Alerts → incident grouping
+- [x] Remaining rules, per-tenant thresholds
+- [x] Synthetic attack + benign dataset in `/eval`
 ### M3 — Triage, enrichment and AI seams (weeks 5–6)
 - [x] `Triager` and `ProposalProvider` interfaces, `TriageResult` schema
 - [x] `RuleBasedTriager`: severity logic, templated summaries, evidence builder with redaction
@@ -135,8 +135,8 @@ Policy engine (code): protected accounts and IPs, max actions per hour, action m
 - [x] SSH executor and server-side `bastion-action` script, undo, dry-run mode
 - [x] Approval workflow and audit trail
 ### M5 — UI (weeks 7–9, overlaps)
-- [ ] Incident list/detail, approve/reject, audit log view, servers and tenant settings
-- [ ] True/false-positive feedback buttons
+- [x] Incident list/detail, approve/reject, audit log view, servers and tenant settings
+- [x] True/false-positive feedback buttons
 - [ ] Email notifications
 - [ ] Admin login with TOTP (done in WP-21), HTTPS via reverse proxy (open, WP-26)
 ### M6 — Hardening and pilot (weeks 9–13)

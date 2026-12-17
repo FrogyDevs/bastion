@@ -100,6 +100,21 @@ playbook, a false positive becomes `verdict: benign` with the rules that fired
 in `exercises`, and `labeled_by: analyst:<id>` and `source: pilot` are set.
 Pilot scenarios carry redacted lines only.
 
+How to get the file: Settings → Labeled incidents → Download (admin), or
+`GET /eval/export[?since=…]`. The response is
+`{exported_at, schema_version, scenarios, skipped}`; each scenario is checked
+against `app/evalset/schema.py` before it is written, so a file that downloads
+replays with `run_eval.py`. Ids look like `atk-NNN-pilot-<8 hex>` (or `ben-…`),
+stable for the same incident. Redaction (`app/evalset/export.py`): server names
+become `srv-N`, account names `user-N` (well-known system accounts such as
+`root` stay), public addresses come from 203.0.113.0/24 and 198.51.100.0/24,
+private ones from 10.99.0.0/16, IPv6 from 2001:db8::/32, e-mail addresses,
+host names and key fingerprints get placeholders. The mapping is per scenario,
+so the same address stays the same within one incident and cannot be joined
+across incidents. Incidents without stored raw lines are listed in `skipped`
+with a reason. Check the file before it leaves the customer: redaction covers
+the known fields, free text in a log message may still name something.
+
 ## Scoring (WP-17)
 
 `cd backend && uv run python ../eval/run_eval.py --triager rules` replays every

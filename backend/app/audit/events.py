@@ -60,3 +60,4 @@ class EventType(enum.StrEnum):
     # Operations
     RETENTION_RUN = "retention.run"
     AUDIT_CHAIN_VERIFIED = "audit.chain_verified"
+    EVAL_EXPORTED = "eval.exported"  # labeled incidents downloaded (counts only)

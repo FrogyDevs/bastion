@@ -55,8 +55,13 @@ from app.ingest.enrollment import (
     revoke_server,
 )
 from app.ingest.normalize import recent_events
-from app.ingest.retention import MAX_DAYS, MIN_DAYS, retention_days, valid_days
-from app.ingest.retention import SETTING_KEY as RETENTION_KEY
+from app.ingest.retention import (
+    MAX_DAYS,
+    MIN_DAYS,
+    retention_days,
+    set_retention_days,
+    valid_days,
+)
 from app.ingest.storage import server_health, unknown_by_program
 from app.models import (
     OPEN_PROPOSALS,
@@ -333,15 +338,8 @@ def run(
             return f"{tenant.slug}: events are kept {current} days"
         if valid_days(args.days) is None:
             raise CliError(f"--days must be between {MIN_DAYS} and {MAX_DAYS}")
-        SettingRepository(session, tenant.id).set_value(RETENTION_KEY, args.days)
-        record(
-            session,
-            tenant.id,
-            actor=CLI_ACTOR,
-            event_type=EventType.SETTINGS_CHANGED,
-            target=f"tenant:{tenant.id}",
-            payload={"key": RETENTION_KEY, "old": current, "new": args.days},
-        )
+        set_retention_days(session, tenant.id, args.days,
+                           default=settings.retention_days_default, actor=CLI_ACTOR)  # fmt: skip
         return f"{tenant.slug}: events are kept {args.days} days (was {current})"
 
     if args.area == "tenant" and args.cmd == "protected":

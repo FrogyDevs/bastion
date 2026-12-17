@@ -46,6 +46,38 @@ export class MockApi {
   ]
   runs = new Map<string, Json[]>()
   role: 'admin' | 'viewer' = 'admin'
+  // --- WP-23 state ---
+  feedback: Json | null = null
+  audit: Json[] = [
+    { seq: 1, timestamp: NOW, actor_type: 'system', actor_id: 'cli', event_type: 'tenant.created', target: 'tenant:t1', payload: { name: 'Lab' } },
+  ]
+  rules: Json[] = [
+    { id: 'R01', name: 'SSH brute force', description: 'Many failed SSH logins from one address.', mitre: ['T1110'],
+      default_severity: 'medium', enabled: true, severity: 'medium', severity_overridden: false,
+      config: { attempts: 20, window_minutes: 10 }, defaults: { attempts: 20, window_minutes: 10 },
+      fields: { attempts: { type: 'integer', minimum: 2, title: 'Attempts' }, window_minutes: { type: 'integer', minimum: 1, title: 'Window Minutes' } },
+      customized: false },
+    { id: 'R02', name: 'Login after failures', description: 'A successful login right after failures.', mitre: ['T1110'],
+      default_severity: 'high', enabled: true, severity: 'high', severity_overridden: false, config: {}, defaults: {},
+      fields: {}, customized: false },
+  ]
+  protectedAccounts: string[] = []
+  retentionDays = 90
+  notifications: Json = { recipients: [], min_severity: 'high', mode: 'immediate', max_per_hour: 10 }
+  response: Json = { enabled: true, dry_run: false, protected_networks: [], soc_networks: ['192.0.2.10/32'],
+                     rate_limits: { per_hour: 10, per_server_per_hour: 5, isolate_per_hour: 1 },
+                     proposal_ttl_minutes: 1440, execute_within_minutes: 60, second_approval: false }
+  servers: Json[] = [{
+    id: SERVER_ID, name: 'web1', status: 'active', hostname: 'web1', os: 'Debian 12', last_seen_at: NOW,
+    cert_not_after: '2027-11-30T10:00:00Z', role: 'web', criticality: 'high', ssh_host: '198.51.100.10',
+    ssh_host_key_pinned: true, silence_threshold_s: 900, ssh_port: 22, ssh_host_key: 'SHA256:abc', maintenance_windows: [],
+    admin_networks: [], messages_15m: 412, unparsed_pct: 0.5, enrolled_at: NOW, revoked_at: null,
+  }]
+
+  private log(event: string, target: string, payload: Json): void {
+    this.audit.unshift({ seq: this.audit.length + 1, timestamp: NOW, actor_type: 'user', actor_id: 'u1',
+                         event_type: event, target, payload })
+  }
 
   async install(page: Page): Promise<void> {
     await page.route('**/api/**', (route) => this.handle(route))
@@ -64,7 +96,7 @@ export class MockApi {
       triage: { source: 'rules', triager: 'rules/1', severity: 'critical',
                 summary: 'deploy logged in from 203.0.113.66 after 14 failed attempts. <b>not bold</b>',
                 details: ['Address is a Tor exit node'], next_steps: ['Check the account'] },
-      feedback: null,
+      feedback: this.feedback,
     }
   }
 
@@ -130,6 +162,110 @@ export class MockApi {
                       flags: ['tor_exit'] },
       })
     }
+    // --- WP-23 ---------------------------------------------------------------------------------
+    const wp23 = /^\/(settings|servers|audit|eval|incidents\/[^/]+\/feedback)/.test(path)
+    const isWrite = wp23 && method !== 'GET'
+    const data = isWrite ? ((req.postDataJSON() ?? {}) as Json) : {}
+    if (isWrite && path !== '/audit/verify' && !/\/servers\/[^/]+\/test$/.test(path)) {
+      if (this.role !== 'admin') return fail(403, 'forbidden', 'admins only')
+      this.writes.push({ path, body: data })
+    }
+    if (path === `/incidents/${INCIDENT_ID}/feedback`) {
+      this.feedback = { ...data, by: 'u1', at: NOW }
+      this.log('incident.feedback', `incident:${INCIDENT_ID}`, data)
+      return json(200, { ...this.incident(), feedback: this.feedback })
+    }
+    if (path === '/settings/rules') return json(200, this.rules)
+    const rule = /^\/settings\/rules\/(R\d\d)$/.exec(path)
+    if (rule && method === 'PUT') {
+      const r = this.rules.find((x) => x.id === rule[1])
+      if (!r) return fail(404, 'not_found', 'not found')
+      const o = data.override as Json
+      const config = { ...(r.defaults as Json) }
+      for (const k of Object.keys(config)) if (k in o) config[k] = o[k]
+      Object.assign(r, { enabled: o.enabled !== false, severity: o.severity ?? r.default_severity, config,
+                         customized: Object.keys(o).length > 0 })
+      this.log('settings.changed', 'tenant:t1', { key: `rules.${rule[1]}`, new: o })
+      return json(200, r)
+    }
+    if (path === '/settings/protected-accounts') {
+      if (method === 'PUT') {
+        this.protectedAccounts = (data.accounts as string[]).filter((a) => !['root', 'bastion'].includes(a))
+        this.log('settings.changed', 'tenant:t1', { key: 'protected_accounts', new: this.protectedAccounts })
+      }
+      return json(200, { always: ['root', 'bastion'], accounts: this.protectedAccounts })
+    }
+    if (path === '/settings/retention') {
+      if (method === 'PUT') {
+        const days = data.days as number
+        if (days < 1 || days > 3650) return fail(400, 'bad_request', 'retention must be between 1 and 3650 days')
+        this.log('settings.changed', 'tenant:t1', { key: 'retention_days', old: this.retentionDays, new: days })
+        this.retentionDays = days
+      }
+      return json(200, { days: this.retentionDays, default: 90, min: 1, max: 3650 })
+    }
+    if (path === '/settings/notifications') {
+      if (method === 'PUT') {
+        this.notifications = { ...this.notifications, ...data }
+        this.log('settings.changed', 'tenant:t1', { key: 'notifications', new: this.notifications })
+      }
+      return json(200, this.notifications)
+    }
+    if (path === '/settings/response') {
+      if (method === 'PUT') {
+        this.response = { ...this.response, ...data }
+        this.log('settings.changed', 'tenant:t1', { key: 'response', new: this.response })
+      }
+      return json(200, this.response)
+    }
+    if (path === '/settings/response/install' || path === '/settings/response/executor-key') {
+      return json(200, {
+        executor_key: { public_key: 'ssh-ed25519 AAAATEST bastion-executor', fingerprint: 'SHA256:exec', created_at: NOW },
+        command: 'sudo sh install-response.sh --public-key "ssh-ed25519 AAAATEST bastion-executor" --allow 192.0.2.10/32',
+        files: ['server-kit/bastion-action', 'server-kit/install-response.sh'], soc_networks_set: true,
+      })
+    }
+    if (path === '/servers') {
+      if (method === 'POST') {
+        const s = { ...this.servers[0], id: `s-${String(data.name)}`, name: data.name, status: 'pending', hostname: null,
+                    os: null, last_seen_at: null, cert_not_after: null, messages_15m: 0, unparsed_pct: 0, enrolled_at: null }
+        this.servers.push(s)
+        this.log('server.created', `server:${s.id}`, { name: data.name })
+        return json(201, s)
+      }
+      return json(200, this.servers)
+    }
+    const srv = /^\/servers\/([^/]+)\/(enroll|test|revoke)$/.exec(path)
+    if (srv) {
+      const s = this.servers.find((x) => x.id === srv[1])
+      if (!s) return fail(404, 'not_found', 'not found')
+      if (srv[2] === 'enroll') {
+        return json(200, { command: `f=$(mktemp) && curl -fsSo "$f" https://soc.example/enroll/install.sh && sudo sh "$f" --token tok-${String(s.name)}`,
+                           expires_at: '2026-11-30T11:00:00Z', with_auditd: 'x --with-auditd' })
+      }
+      if (srv[2] === 'test') {
+        return json(200, { result: 'ok', checked_at: NOW, checks: [
+          { id: 'enrolled', result: 'ok', message: 'Enrolled with a client certificate.' },
+          { id: 'logs', result: 'ok', message: 'Last line 12 s ago.' },
+          { id: 'heartbeat', result: 'warn', message: 'No heartbeat in two days: re-run the install command to add it.' },
+        ] })
+      }
+      s.status = 'revoked'
+      this.log('server.revoked', `server:${String(s.id)}`, { reason: data.reason })
+      return json(200, s)
+    }
+    if (path === '/audit') {
+      if (this.role !== 'admin') return fail(403, 'forbidden', 'admins only')
+      const prefix = url.searchParams.get('event') ?? ''
+      const items = this.audit.filter((e) => String(e.event_type).startsWith(prefix))
+      return json(200, { items, total: items.length, limit: 25, offset: 0 })
+    }
+    if (path === '/audit/verify') {
+      this.log('audit.chain_verified', 'tenant:t1', { ok: true })
+      return json(200, { ok: true, entries: this.audit.length, broken_at_seq: null, reason: null, checked_at: NOW })
+    }
+    if (path === '/eval/export') return json(200, { scenarios: [{ id: 'atk-001-pilot-11111111' }], skipped: [] })
+
     const m = /^\/proposals\/([^/]+)(?:\/(approve|reject|execute|undo))?$/.exec(path)
     const p = m ? this.proposals.find((x) => x.id === m[1]) : undefined
     if (!m || !p) return fail(404, 'not_found', 'not found')
