@@ -12,7 +12,8 @@ from fastapi.responses import JSONResponse
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app import __version__
-from app.api import auth, enroll, errors, incidents, proposals, tenant
+from app.api import auth, enroll, errors, incidents, proposals, servers, tenant
+from app.api import settings as settings_api
 from app.api.guards import reject_cross_site_writes, reject_nul_in_query
 from app.api.security import (
     PeerAllowlistMiddleware,
@@ -47,7 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=proxies or ["127.0.0.1"])
     app.add_middleware(PeerAllowlistMiddleware,
                        networks=parse_networks(settings.api_allowed_peers))  # fmt: skip
-    for module in (enroll, auth, incidents, proposals, tenant):
+    for module in (enroll, auth, incidents, proposals, tenant, servers, settings_api):
         app.include_router(module.router)
 
     @app.get("/health", tags=["ops"])

@@ -68,7 +68,8 @@ def set_status(incident_id: uuid.UUID, body: StatusIn, auth: Admin,
 def feedback(incident_id: uuid.UUID, body: FeedbackIn, auth: Admin,
              session: DbSession) -> IncidentOut:  # fmt: skip
     incident = set_feedback(session, auth.user.tenant_id, incident_id, body.verdict,
-                            actor=actor(auth), note=body.note, now=now())  # fmt: skip
+                            actor=actor(auth), note=body.note, severity=body.severity,
+                            playbook=body.playbook, now=now())  # fmt: skip
     return IncidentOut.of(incident)
 
 

@@ -10,6 +10,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.api.guards import contains_nul
+from app.detect.base import Severity
 from app.detect.feedback import Verdict
 from app.models import (
     ActionProposal,
@@ -237,6 +238,9 @@ class StatusIn(Strict):
 class FeedbackIn(Strict):
     verdict: Verdict
     note: str = Field(default="", max_length=500)
+    # True positives only: what the incident should have been (eval labels).
+    severity: Severity | None = None
+    playbook: str | None = Field(default=None, max_length=40)
 
 
 class DecisionIn(Strict):
@@ -286,3 +290,95 @@ class ResponseSettingsIn(Strict):
 
 class OkOut(BaseModel):
     ok: Literal[True] = True
+
+
+# --- servers (WP-23) ---------------------------------------------------------------------------
+class ServerDetailOut(ServerOut):
+    silence_threshold_s: int
+    ssh_port: int
+    ssh_host_key: str | None  # fingerprint only
+    maintenance_windows: list[str]
+    admin_networks: list[str]
+    messages_15m: int
+    unparsed_pct: float
+    enrolled_at: datetime | None
+    revoked_at: datetime | None
+
+
+class ServerIn(Strict):
+    name: str = Field(min_length=1, max_length=100)
+    silence_threshold_s: int = Field(default=900, ge=60, le=7 * 86400)
+
+
+class EnrollIn(Strict):
+    ttl_s: int | None = Field(default=None, ge=60, le=86400)
+
+
+class EnrollOut(BaseModel):
+    command: str
+    expires_at: datetime
+    with_auditd: str
+
+
+class RevokeIn(Strict):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class ServerContextIn(Strict):
+    role: str | None = Field(default=None, max_length=32)
+    clear_role: bool = False
+    criticality: str | None = Field(default=None, max_length=16)
+    maintenance_windows: list[str] | None = Field(default=None, max_length=20)
+    admin_networks: list[str] | None = Field(default=None, max_length=50)
+
+
+class ServerSshIn(Strict):
+    host: str | None = Field(default=None, max_length=253)
+    port: int | None = None
+    host_key: str | None = Field(default=None, max_length=4000)
+
+
+class CheckOut(BaseModel):
+    id: str
+    result: str
+    message: str
+
+
+class ServerTestOut(BaseModel):
+    result: str
+    checks: list[CheckOut]
+    checked_at: datetime
+
+
+# --- settings (WP-23) --------------------------------------------------------------------------
+class RuleOverrideIn(Strict):
+    """The rule's whole override; {} goes back to the defaults."""
+
+    override: dict[str, Any] = Field(max_length=50)
+
+
+class ProtectedIn(Strict):
+    accounts: list[str] = Field(max_length=100)
+
+
+class RetentionIn(Strict):
+    days: int
+
+
+class NotificationsIn(Strict):
+    recipients: list[str] | None = Field(default=None, max_length=20)
+    min_severity: str | None = Field(default=None, max_length=16)
+    mode: str | None = Field(default=None, max_length=16)
+    max_per_hour: int | None = None
+
+
+class ExecutorKeyIn(Strict):
+    rotate: bool = False
+
+
+class AuditChainOut(BaseModel):
+    ok: bool
+    entries: int
+    broken_at_seq: int | None
+    reason: str | None
+    checked_at: datetime

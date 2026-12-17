@@ -94,7 +94,7 @@ export interface Incident {
   alert_count: number
   entities: Entities
   triage: Triage | null
-  feedback: Record<string, unknown> | null
+  feedback: Feedback | null
 }
 
 export interface Alert {
@@ -204,4 +204,133 @@ export interface Evidence {
 
 export interface ApiErrorBody {
   error: { code: string; message: string; fields?: { field: string; problem: string }[] }
+}
+
+// --- WP-23: feedback, servers, settings, audit ------------------------------------------------
+export type Verdict = 'true_positive' | 'false_positive'
+
+export interface Feedback {
+  verdict: Verdict
+  note?: string
+  by?: string | null
+  at?: string
+  severity?: Severity
+  playbook?: string
+}
+
+export const PLAYBOOKS: { id: string; title: string }[] = [
+  { id: 'account_takeover', title: 'Contain a taken-over account' },
+  { id: 'contain_execution', title: 'Contain malicious execution' },
+  { id: 'remove_persistence', title: 'Remove persistence' },
+  { id: 'remove_ssh_key', title: 'Remove an SSH key' },
+  { id: 'lock_user', title: 'Lock an account' },
+  { id: 'block_ip', title: 'Block a source address' },
+  { id: 'investigate', title: 'Investigate only' },
+]
+
+export interface ServerDetail extends Server {
+  silence_threshold_s: number
+  ssh_port: number
+  ssh_host_key: string | null
+  maintenance_windows: string[]
+  admin_networks: string[]
+  messages_15m: number
+  unparsed_pct: number
+  enrolled_at: string | null
+  revoked_at: string | null
+}
+
+export interface EnrollOffer {
+  command: string
+  expires_at: string
+  with_auditd: string
+}
+
+export type CheckResult = 'ok' | 'warn' | 'fail' | 'skip'
+
+export interface ServerTest {
+  result: CheckResult
+  checks: { id: string; result: CheckResult; message: string }[]
+  checked_at: string
+}
+
+export interface FieldSchema {
+  type?: string
+  title?: string
+  description?: string
+  default?: unknown
+  minimum?: number
+  maximum?: number
+  exclusiveMinimum?: number
+  items?: { type?: string }
+}
+
+export interface RuleSetting {
+  id: string
+  name: string
+  description: string
+  mitre: string[]
+  default_severity: Severity
+  enabled: boolean
+  severity: Severity
+  severity_overridden: boolean
+  config: Record<string, unknown>
+  defaults: Record<string, unknown>
+  fields: Record<string, FieldSchema>
+  customized: boolean
+}
+
+export interface ProtectedAccounts {
+  always: string[]
+  accounts: string[]
+}
+
+export interface Retention {
+  days: number
+  default: number
+  min: number
+  max: number
+}
+
+export interface Notifications {
+  recipients: string[]
+  min_severity: Severity
+  mode: 'immediate' | 'daily'
+  max_per_hour: number
+}
+
+export interface ResponseSettings {
+  enabled: boolean
+  dry_run: boolean
+  protected_networks: string[]
+  soc_networks: string[]
+  rate_limits: { per_hour: number; per_server_per_hour: number; isolate_per_hour: number }
+  proposal_ttl_minutes: number
+  execute_within_minutes: number
+  second_approval: boolean
+}
+
+export interface InstallInfo {
+  executor_key: { public_key: string; fingerprint: string; created_at: string } | null
+  command: string | null
+  files: string[]
+  soc_networks_set: boolean
+}
+
+export interface AuditEntry {
+  seq: number
+  timestamp: string
+  actor_type: string
+  actor_id: string | null
+  event_type: string
+  target: string | null
+  payload: unknown
+}
+
+export interface AuditChain {
+  ok: boolean
+  entries: number
+  broken_at_seq: number | null
+  reason: string | null
+  checked_at: string
 }

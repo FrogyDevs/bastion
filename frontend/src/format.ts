@@ -19,3 +19,24 @@ export function targetOf(p: Proposal): string {
   const { ip, user, path, fingerprint } = p.params
   return ip ?? user ?? path ?? fingerprint ?? Object.values(p.params)[0] ?? p.action
 }
+
+/** Save text as a file in the browser (no server round trip, nothing kept in storage). */
+export function downloadText(name: string, text: string, type = 'text/plain'): void {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => { URL.revokeObjectURL(url) }, 1000)
+}
+
+export function ago(iso: string | null | undefined, now = Date.now()): string {
+  if (!iso) return 'never'
+  const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000))
+  if (s < 120) return `${String(s)} s ago`
+  if (s < 7200) return `${String(Math.round(s / 60))} min ago`
+  if (s < 172800) return `${String(Math.round(s / 3600))} h ago`
+  return `${String(Math.round(s / 86400))} days ago`
+}

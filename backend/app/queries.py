@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Select, func, select
@@ -77,13 +78,20 @@ def alerts(session: Session, tenant_id: uuid.UUID, *, incident_id: uuid.UUID | N
 
 
 def audit_entries(session: Session, tenant_id: uuid.UUID, *, event_prefix: str | None = None,
-                  target: str | None = None, limit: int = 50,
-                  offset: int = 0) -> Page[AuditEntry]:  # fmt: skip
+                  target: str | None = None, actor_id: str | None = None,
+                  since: datetime | None = None, until: datetime | None = None,
+                  limit: int = 50, offset: int = 0) -> Page[AuditEntry]:  # fmt: skip
     stmt = select(AuditEntry).where(AuditEntry.tenant_id == tenant_id)
     if event_prefix:
         stmt = stmt.where(AuditEntry.event_type.startswith(event_prefix, autoescape=True))
     if target:
         stmt = stmt.where(AuditEntry.target == target)
+    if actor_id:
+        stmt = stmt.where(AuditEntry.actor_id == actor_id)
+    if since is not None:
+        stmt = stmt.where(AuditEntry.timestamp >= since)
+    if until is not None:
+        stmt = stmt.where(AuditEntry.timestamp < until)
     stmt = stmt.order_by(AuditEntry.seq.desc())
     return page(session, stmt, tenant_id, limit=limit, offset=offset)
 

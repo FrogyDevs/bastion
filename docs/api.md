@@ -94,7 +94,7 @@ tenant's ids answer 404.
 | `GET /incidents?status=new&limit=50&offset=0` | any | page of incidents, newest activity first |
 | `GET /incidents/{id}` | any | incident, its alerts and proposals |
 | `POST /incidents/{id}/status` `{"status": "resolved", "note": ""}` | admin | lifecycle (WP-13 rules) |
-| `POST /incidents/{id}/feedback` `{"verdict": "false_positive", "note": ""}` | admin | analyst label, audited; status unchanged |
+| `POST /incidents/{id}/feedback` `{"verdict": "true_positive", "note": "", "severity": "high", "playbook": "block_ip"}` | admin | analyst label, audited; status unchanged; severity and playbook only for true positives |
 | `GET /alerts?incident_id=&limit=&offset=` | any | page of alerts |
 | `GET /proposals?incident_id=&status=&open_only=true` | any | proposals (WP-20) |
 | `GET /proposals/{id}` | any | proposal with its runs |
@@ -104,6 +104,22 @@ tenant's ids answer 404.
 | `POST /proposals/{id}/undo` `{"confirm": false}` | admin | |
 | `GET /settings/response`, `PUT /settings/response` | any / admin | partial update, audited |
 | `GET /audit?event=response.&target=&limit=&offset=` | admin | newest first |
+| `POST /audit/verify` | admin | checks the hash chain now; `{ok, entries, broken_at_seq, reason, checked_at}`; audited |
+| `GET /audit?actor=<user id>&since=&until=` | admin | more filters on the audit list (WP-23) |
+| `GET /servers` | any | servers with health: lines in 15 min, unparsed %, certificate, SSH settings |
+| `POST /servers` `{"name": "web1"}` | admin | adds a pending server |
+| `POST /servers/{id}/enroll` `{"ttl_s": 3600}` | admin | one-time install command; shown once, never stored readable |
+| `POST /servers/{id}/test` | any | read-only checks: enrolled, certificate, logs, heartbeat, streams, response |
+| `PUT /servers/{id}/context` `{"role", "criticality", "maintenance_windows", "admin_networks"}` | admin | enrichment context |
+| `PUT /servers/{id}/ssh` `{"host", "port", "host_key"}` | admin | response target and pinned host key |
+| `POST /servers/{id}/revoke` `{"reason": "…"}` | admin | certificate refused from now on; not undoable |
+| `GET /settings/rules`, `PUT /settings/rules/{id}` `{"override": {"enabled": false, "severity": "low", …}}` | any / admin | per-tenant rule switch, severity and thresholds; `{}` resets |
+| `GET`/`PUT /settings/protected-accounts` `{"accounts": […]}` | any / admin | `root` and `bastion` are always protected |
+| `GET`/`PUT /settings/retention` `{"days": 90}` | any / admin | 1 to 3650 days |
+| `GET`/`PUT /settings/notifications` `{"recipients", "min_severity", "mode", "max_per_hour"}` | any / admin | used by WP-24 |
+| `GET /settings/response/install` | any | executor public key, fingerprint and the `install-response.sh` command |
+| `POST /settings/response/executor-key` `{"rotate": false}` | admin | creates (or replaces) the tenant's executor key; the private key never leaves the server |
+| `GET /eval/export?since=` | admin | labeled incidents as redacted `/eval` scenarios (file download); audited |
 
 Pages look like `{"items": [...], "total": 12, "limit": 50, "offset": 0}`
 (`limit` at most 200).

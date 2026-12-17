@@ -49,6 +49,21 @@ def retention_days(session: Session, tenant_id: uuid.UUID, default: int) -> int:
     return days
 
 
+def set_retention_days(session: Session, tenant_id: uuid.UUID, days: int, *, default: int,
+                       actor: Actor) -> int:  # fmt: skip
+    """Change how long events are kept (audited). Returns the new value."""
+    if valid_days(days) is None:
+        raise ValueError(f"retention must be between {MIN_DAYS} and {MAX_DAYS} days")
+    repo = SettingRepository(session, tenant_id)
+    current = retention_days(session, tenant_id, default)
+    if days != current or repo.get_value(SETTING_KEY) is None:
+        repo.set_value(SETTING_KEY, days)
+        record(session, tenant_id, actor=actor, event_type=EventType.SETTINGS_CHANGED,
+               target=f"tenant:{tenant_id}",
+               payload={"key": SETTING_KEY, "old": current, "new": days})  # fmt: skip
+    return days
+
+
 def _delete_older(
     session: Session, model: type[RawEvent] | type[Event], tenant_id: uuid.UUID, cutoff: datetime
 ) -> int:

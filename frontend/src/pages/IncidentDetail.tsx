@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useEvidence, useIncident, useTenant } from '../api/hooks'
 import type { Alert, Enrichment, Evidence, Proposal } from '../api/types'
 import { useSession } from '../auth/session'
+import { FeedbackPanel } from '../components/FeedbackPanel'
 import { ProposalCard } from '../components/ProposalCard'
 import { Badge, Chips, Empty, ErrorBox, Loading, Panel } from '../components/ui'
 import { formatTime, label } from '../format'
@@ -260,6 +261,7 @@ export function IncidentDetail() {
               </div>
             )}
           </Panel>
+          <FeedbackPanel key={i.id} incident={i} canEdit={canDecide} />
         </aside>
       </div>
     </article>

@@ -435,3 +435,53 @@ input[type='checkbox'] { width: 0.95rem; height: 0.95rem; padding: 0; margin: 0;
   .facts > div { flex: 1 1 45%; }
   .timeline li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
 }
+
+/* --- WP-23: servers, settings, audit, feedback ------------------------------------------- */
+.lang select { width: auto; height: 1.75rem; padding: 0 0.4rem; font-size: 0.78rem; background: transparent; color: var(--topbar-text); border-color: var(--topbar-border); }
+.lang select option { color: var(--text); background: var(--surface); }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.25rem 0 0.5rem; }
+.ok-text { color: var(--ok); font-weight: 500; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0 1rem; }
+.field.narrow input { max-width: 10rem; }
+.field small { font-size: 0.78rem; }
+.link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.command {
+  font-family: var(--mono); font-size: 0.8rem; background: var(--surface-3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; margin: 0.5rem 0; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.row-actions { white-space: nowrap; text-align: right; }
+.row-actions .btn + .btn { margin-left: 0.35rem; }
+.row-detail td { background: var(--surface-2); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+.checks li { display: flex; gap: 0.6rem; align-items: baseline; }
+.check-mark { min-width: 5.5rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.check-ok .check-mark { color: var(--ok); }
+.check-warn .check-mark { color: var(--warn); }
+.check-fail .check-mark { color: var(--danger); }
+.check-skip .check-mark { color: var(--muted); }
+.settings-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.settings-grid .col > .panel + .panel { margin-top: 1rem; }
+@media (max-width: 960px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } }
+.rules { list-style: none; margin: 0; padding: 0; }
+.rule { padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.rule:first-child { padding-top: 0; }
+.rule:last-child { border-bottom: 0; padding-bottom: 0; }
+.rule-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
+.rule-toggle { flex: 1 1 14rem; height: auto; }
+.rule-sev select { width: auto; min-width: 8.5rem; height: 1.9rem; }
+.rule-desc { margin: 0.2rem 0 0 1.4rem; }
+.rule-fields { margin: 0.6rem 0 0 1.4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; align-items: start; }
+.install-steps { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.install-steps ol { padding-left: 1.2rem; }
+.feedback .verdicts { border: 0; margin: 0 0 0.75rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choice {
+  display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer; padding: 0 0.75rem; height: 2.125rem;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface);
+}
+.choice.on { border-color: var(--accent); background: var(--accent-soft); }
+.choice input { width: auto; height: auto; accent-color: var(--accent); }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.chain .error { margin: 0; }
+.audit td.wrap { overflow-wrap: anywhere; max-width: 22rem; }
+.payload { font-family: var(--mono); font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.35rem 0 0; max-height: 16rem; overflow: auto; }
+.payload-inline { font-size: 0.75rem; overflow-wrap: anywhere; }
